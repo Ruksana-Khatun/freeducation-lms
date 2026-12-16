@@ -1,49 +1,152 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { FiBookOpen, FiSearch } from "react-icons/fi";
+import { Link, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import CourseCard from "../../Components/CourseCard";
 import Layout from "../../Layout/Layout";
 import { getAllCourses } from "../../Redux/courseSlice";
-import { useSearchParams } from "react-router-dom";
+import logo from "../../Assets/Images/QuotesPersonalityImage/logo.webp";
 
 const Courses = () => {
   const dispatch = useDispatch();
-  const { coursesData } = useSelector((state) => state.course);
+  const courses = useSelector((state) => state?.course?.coursesData || []);
   const [searchParams] = useSearchParams();
-  const selectedCategory = searchParams.get("category")?.trim().toLowerCase();
+  const selectedCategory = searchParams.get("category")?.trim().toLowerCase() || "";
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
-    (async () => {
-      await dispatch(getAllCourses());
-    })();
+    dispatch(getAllCourses());
   }, [dispatch]);
 
-  const filteredCourses = selectedCategory
-    ? coursesData.filter(
-        (course) => course.category?.trim().toLowerCase() === selectedCategory
-      )
-    : coursesData;
+  const filteredCourses = useMemo(() => {
+    const normalizedSearch = searchTerm.trim().toLowerCase();
+
+    return courses.filter((course) => {
+      const matchesCategory = !selectedCategory ||
+        course.category?.trim().toLowerCase() === selectedCategory;
+      const searchableText = `${course.title || ""} ${course.description || ""} ${course.category || ""} ${course.createdBy || ""}`.toLowerCase();
+      const matchesSearch = !normalizedSearch || searchableText.includes(normalizedSearch);
+
+      return matchesCategory && matchesSearch;
+    });
+  }, [courses, searchTerm, selectedCategory]);
+
+  const courseGroups = useMemo(() => {
+    const groups = new Map();
+
+    filteredCourses.forEach((course) => {
+      const category = course.category?.trim();
+      if (!category) return;
+
+      if (!groups.has(category)) {
+        groups.set(category, []);
+      }
+
+      groups.get(category).push(course);
+    });
+
+    return Array.from(groups.entries());
+  }, [filteredCourses]);
 
   return (
     <Layout>
-      {/* courses container for displaying the cards */}
-      <div className="min-h-[90vh] pt-20 px-4 sm:px-8 lg:px-16 flex flex-col gap-10 text-white">
-        <h1 className="text-center text-2xl sm:text-3xl font-semibold">
-          Explore the All courses {" "}
-          <span className="font-bold text-yellow-500"></span>
-        </h1>
+      <main className="min-h-screen bg-[#080b12] px-5 pb-16 pt-12 text-white sm:px-8 sm:pt-16">
+        <section className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-3xl text-center">
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-800 bg-[#111720] px-3 py-1.5 text-xs text-slate-300">
+              <img src={logo} alt="" className="h-6 w-6 rounded-full bg-white object-cover" />
+              <span>Programs by FreeEducation</span>
+            </div>
 
-        {/* wrapper for courses card */}
-        <div className="mb-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 justify-items-center">
-          {filteredCourses?.map((element) => {
-            return <CourseCard key={element._id} data={element} />;
-          })}
-        </div>
-        {selectedCategory && filteredCourses.length === 0 && (
-          <p className="mb-10 text-center text-gray-300">
-            No courses found in this category.
-          </p>
-        )}
-      </div>
+            <h1 className="mt-6 text-4xl font-extrabold tracking-tight sm:text-5xl">
+              Choose your <span className="bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent">learning path</span>
+            </h1>
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-slate-400 sm:text-base">
+              Explore practical courses and find a path that helps you build useful skills at your own pace.
+            </p>
+
+            <label className="mx-auto mt-7 flex max-w-xl items-center gap-3 rounded-md border border-slate-800 bg-[#111720] px-4 py-3 text-slate-400 focus-within:border-blue-500">
+              <FiSearch className="h-5 w-5 shrink-0" />
+              <input
+                type="search"
+                aria-label="Search courses"
+                placeholder="Search courses, topics, instructors..."
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
+              />
+            </label>
+          </div>
+
+          <div className="mt-16 space-y-12">
+            {courseGroups.map(([category, categoryCourses]) => (
+              <section key={category} aria-labelledby={`category-${category}`}>
+                <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <h2 id={`category-${category}`} className="text-lg font-bold text-slate-100 sm:text-xl">
+                    {category}
+                  </h2>
+                  <span className="rounded-full border border-blue-900/70 bg-blue-950/40 px-2.5 py-1 text-xs text-blue-300">
+                    {categoryCourses.length} {categoryCourses.length === 1 ? "course" : "courses"}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {categoryCourses.map((course) => (
+                    <article key={course._id} className="group overflow-hidden rounded-lg border border-slate-800 bg-[#0d1119] transition hover:-translate-y-1 hover:border-blue-500/60">
+                      <Link
+                        to="/course/description"
+                        state={{ ...course }}
+                        className="block"
+                        aria-label={`View ${course.title}`}
+                      >
+                        <div className="aspect-[16/9] overflow-hidden bg-gradient-to-br from-blue-900/60 to-slate-950">
+                          {course.thumbnail?.secure_url ? (
+                            <img
+                              src={course.thumbnail.secure_url}
+                              alt={course.title}
+                              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                            />
+                          ) : (
+                            <div className="flex h-full items-center justify-center text-blue-300">
+                              <FiBookOpen className="h-10 w-10" />
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="p-4">
+                          <span className="rounded-full border border-slate-700 px-2.5 py-1 text-xs text-slate-300">
+                            {category}
+                          </span>
+                          <h3 className="mt-3 line-clamp-2 min-h-12 text-base font-semibold text-slate-100">
+                            {course.title}
+                          </h3>
+                          <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-slate-400">
+                            {course.description}
+                          </p>
+
+                          <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-800 pt-3 text-xs text-slate-400">
+                            <span className="truncate">{course.createdBy}</span>
+                            <span className="shrink-0">
+                              {course.numberOfLectures || 0} {course.numberOfLectures === 1 ? "lecture" : "lectures"}
+                            </span>
+                          </div>
+                        </div>
+                      </Link>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+
+          {courseGroups.length === 0 && (
+            <div className="mt-16 rounded-xl border border-slate-800 bg-[#0d1119] px-6 py-12 text-center">
+              <FiBookOpen className="mx-auto h-9 w-9 text-slate-500" />
+              <p className="mt-4 text-base font-medium text-slate-200">No courses found</p>
+              <p className="mt-2 text-sm text-slate-400">Try another search or browse all available courses.</p>
+            </div>
+          )}
+        </section>
+      </main>
     </Layout>
   );
 };
