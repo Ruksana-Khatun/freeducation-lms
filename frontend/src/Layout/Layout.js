@@ -5,6 +5,7 @@ import { AiFillCloseCircle } from "react-icons/ai";
 import Footer from "../Components/Footer";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../Redux/authSlice";
+import logo from "../Assets/Images/QuotesPersonalityImage/logo.webp";
 
 const Layout = ({ children }) => {
   const dispatch = useDispatch();
@@ -50,7 +51,8 @@ const Layout = ({ children }) => {
     <div className="min-h-screen flex flex-col bg-black">
       {/* Top navbar for medium+ screens */}
       <header className="hidden md:flex fixed top-0 left-0 right-0 z-40 h-[76px] border-b border-white/10 bg-[#090c12]/95 text-white px-6 lg:px-8 items-center justify-between backdrop-blur">
-        <Link to="/" className="text-xl font-bold tracking-tight text-blue-400">
+        <Link to="/" className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-blue-400">
+          <img src={logo} alt="FreeEducation logo" className="h-9 w-9 rounded-full bg-white object-cover" />
           FreeEducation
         </Link>
 
@@ -141,7 +143,8 @@ const Layout = ({ children }) => {
 
       {/* Mobile navbar + slide-in menu */}
       <header className="md:hidden fixed top-0 left-0 right-0 z-40 bg-black/90 text-white px-4 py-3 flex items-center justify-between backdrop-blur">
-        <Link to="/" className="text-lg font-bold tracking-tight text-blue-400" onClick={closeMobileMenu}>
+        <Link to="/" className="flex items-center gap-2 text-lg font-bold tracking-tight text-blue-400" onClick={closeMobileMenu}>
+          <img src={logo} alt="FreeEducation logo" className="h-8 w-8 rounded-full bg-white object-cover" />
           FreeEducation
         </Link>
         <button onClick={openMobileMenu} aria-label="Open menu">
