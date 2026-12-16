@@ -1,0 +1,297 @@
+import cloudinary from "../config/cloudinary.config.js";
+import fs from "fs";
+import Course from "../models/course.model.js";
+import ErrorApp from "../utils/error.utils.js";
+import path from "path";
+
+
+const getAllCourses= async (req, res,next) => {
+    try{
+           const courses = await Course.find({}).select("-lectures");
+            res.status(200).json({
+             success: true,
+             message: "All courses fetched successfully",
+             courses,
+    });
+
+    }catch(e){
+        return next(new ErrorApp(e.message, 500));
+
+    }
+}
+const getLecturesCourseById = async (req, res, next) => {
+  try {
+    const id = req.params.id;
+    const course = await Course.findById(id);
+    if (!course) {
+      return next(new ErrorApp("Course not found", 404));
+    }
+    res.status(200).json({
+      success: true,
+      message: "All lectures fetched successfully",
+      course,
+    });
+  } catch (e) {
+    return next(new ErrorApp(e.message, 500));
+  }
+};
+const createCourse = async (req, res,next) => {
+  const { title, description,createdBy, category, thumbnail } = req.body;
+  console.log("BODY:", req.body);
+  if (!title || !description || !category || !createdBy || !req.file) {
+    return res.status(400).json({
+      success: false,
+      message: "Please provide all required fields",
+    });
+  }
+  try {
+    const course = await Course.create({
+      title,
+      description,
+      category,
+      createdBy,
+      thumbnail:{
+        public_id: "DummyId",
+        secure_url: "DummyUrl",
+      },
+    });
+    console.log("Course created:");
+    if (!course) {
+      return res.status(400).json({
+        success: false,
+        message: "Course could not be created",
+      });
+    }
+    console.log("Course created successfully:");
+  if (req.file) {
+      try {
+        console.log("Processing course thumbnail:", req.file);
+
+        const filePath = path.join(req.file.destination, req.file.filename);
+        const normalizedPath = filePath.replace(/\\/g, '/');
+
+        console.log("Uploading course thumbnail to Cloudinary:", normalizedPath);
+
+        const result = await cloudinary.uploader.upload(normalizedPath, {
+          folder: "courses",
+          width: 150,
+          crop: "scale",
+        });
+
+        if (result) {
+          course.thumbnail.public_id = result.public_id;
+          course.thumbnail.secure_url = result.secure_url;
+
+          fs.unlinkSync(normalizedPath);
+          console.log("Local file deleted successfully");
+        }
+      } catch (uploadError) {
+        console.error("Cloudinary Upload Error:", uploadError);
+        return next(new ErrorApp(uploadError.message, 500));
+      }
+    }
+  await course.save();
+    res.status(200).json({
+      success: true,
+      message: "Course created successfully",
+      course,
+    });
+  } catch (error) {
+    return next(new ErrorApp(error.message, 500));
+  }
+
+}
+console.log("Course created successfully2:");
+const updateCourse = async (req, res,next) => {
+  const { title, description, category, thumbnail } = req.body;
+  const id = req.params.id;
+  try {
+    const course = await Course.findByIdAndUpdate(
+      id,
+      {
+        $set: req.body,
+      },
+      {
+        new:true,
+        runValidators: true,
+      }
+    );
+    if (!course) {
+     return next(new ErrorApp("Course with given id does not", 404));
+    }
+    res.status(200).json({
+      success: true,
+      message: "Course updated successfully",
+      course,
+    });
+    } catch (error) {
+      return next(new ErrorApp(error.message, 500));
+    }
+}
+const removeCourse = async (req, res,next) => {
+  const id = req.params.id;
+  try {
+    const course = await Course.findById(id);
+    if (!course) {
+      return next(new ErrorApp("Course with given id does not exist", 404));
+    }
+    await course.deleteOne();
+    res.status(200).json({
+      success: true,
+      message: "Course deleted successfully",
+      course,
+    });
+  } catch (error) {
+    return next(new ErrorApp(error.message, 500));
+  }
+}
+const parseTelegramLink = (link) => {
+  if (!link || typeof link !== "string") return null;
+  const trimmedLink = link.trim();
+
+  const privateMatch = trimmedLink.match(/t\.me\/c\/(\d+)(?:\/\d+)?\/(\d+)/i);
+  if (privateMatch) {
+    return {
+      channelId: `-100${privateMatch[1]}`,
+      messageId: Number(privateMatch[2]),
+    };
+  }
+
+  const publicMatch = trimmedLink.match(/t\.me\/([a-zA-Z0-9_]+)(?:\/\d+)?\/(\d+)/i);
+  if (publicMatch) {
+    return {
+      channelId: publicMatch[1],
+      messageId: Number(publicMatch[2]),
+    };
+  }
+
+  return null;
+};
+
+const addLectureToCourseBYid = async (req, res, next) => {
+  try {
+    const { title, description, telegramLink, telegramChannelId, telegramMessageId } = req.body;
+    const id = req.params.id;
+    if (!title || !description) {
+      return next(new ErrorApp("Please provide all required fields", 400));
+    }
+    const course = await Course.findById(id);
+    if (!course) {
+      return next(new ErrorApp("Course with given id does not exist", 404));
+    }
+
+    const lectureData = {
+      title,
+      description,
+      fileType: "video",
+      file: {},
+    };
+
+    const parsedTg = parseTelegramLink(telegramLink) || (
+      telegramChannelId && telegramMessageId
+        ? { channelId: String(telegramChannelId).trim(), messageId: Number(telegramMessageId) }
+        : null
+    );
+
+    if (parsedTg && parsedTg.channelId && !Number.isNaN(parsedTg.messageId)) {
+      lectureData.fileType = "telegram";
+      lectureData.telegram = {
+        channelId: parsedTg.channelId,
+        messageId: parsedTg.messageId,
+      };
+      lectureData.file = {
+        public_id: `tg_${parsedTg.channelId}_${parsedTg.messageId}`,
+        secure_url: `/api/v1/telegram/stream/${encodeURIComponent(parsedTg.channelId)}/${parsedTg.messageId}`,
+      };
+    } else if (req.file) {
+      try {
+        const filePath = path.join(req.file.destination, req.file.filename);
+        const normalizedPath = filePath.replace(/\\/g, "/");
+        const ext = path.extname(req.file.originalname).toLowerCase();
+        const isPdf = ext === ".pdf";
+        lectureData.fileType = isPdf ? "pdf" : "video";
+
+        const result = await cloudinary.uploader.upload(normalizedPath, {
+          folder: "lectures",
+          resource_type: isPdf ? "raw" : "video",
+        });
+
+        if (result) {
+          lectureData.file.public_id = result.public_id;
+          lectureData.file.secure_url = result.secure_url;
+        }
+        if (fs.existsSync(normalizedPath)) {
+          fs.unlinkSync(normalizedPath);
+        }
+      } catch (uploadError) {
+        console.error("Cloudinary Upload Error:", uploadError);
+        return next(new ErrorApp(uploadError.message, 500));
+      }
+    } else {
+      return next(new ErrorApp("Please upload a video/PDF file or provide a Telegram link", 400));
+    }
+
+    course.lectures.push(lectureData);
+    course.numberOfLectures = course.lectures.length;
+    await course.save();
+    res.status(200).json({
+      success: true,
+      message: "Lecture added successfully",
+      course,
+    });
+  } catch (e) {
+    return next(new ErrorApp(e.message, 500));
+  }
+};
+
+const deleteLectureFromCourse = async (req, res, next) => {
+  try {
+    const { courseId, lectureId } = req.query;
+    if (!courseId || !lectureId) {
+      return next(new ErrorApp("courseId and lectureId are required", 400));
+    }
+    const course = await Course.findById(courseId);
+    if (!course) {
+      return next(new ErrorApp("Course with given id does not exist", 404));
+    }
+    const lectureIndex = course.lectures.findIndex(
+      (lec) => lec._id.toString() === lectureId.toString()
+    );
+    if (lectureIndex === -1) {
+      return next(new ErrorApp("Lecture does not exist", 404));
+    }
+
+    const lecture = course.lectures[lectureIndex];
+    if (lecture.fileType !== "telegram" && lecture.file?.public_id) {
+      try {
+        await cloudinary.uploader.destroy(lecture.file.public_id, {
+          resource_type: lecture.fileType === "pdf" ? "raw" : "video",
+        });
+      } catch (cloudErr) {
+        console.warn("Cloudinary delete warning:", cloudErr.message);
+      }
+    }
+
+    course.lectures.splice(lectureIndex, 1);
+    course.numberOfLectures = course.lectures.length;
+    await course.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Lecture deleted successfully",
+      course,
+    });
+  } catch (e) {
+    return next(new ErrorApp(e.message, 500));
+  }
+};
+
+export{
+    getAllCourses,
+    getLecturesCourseById,
+    createCourse,
+    updateCourse,
+    removeCourse,
+    addLectureToCourseBYid,
+    deleteLectureFromCourse
+}
