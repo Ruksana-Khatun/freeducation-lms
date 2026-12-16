@@ -112,7 +112,6 @@ const Homepage = () => {
 
         <section className="mx-auto mb-14 max-w-6xl px-5 sm:px-8">
           <div className="rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-8 sm:px-10 sm:py-10">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-100">Your learning starts here</p>
             <h2 className="mt-3 max-w-2xl text-2xl font-bold leading-tight sm:text-3xl">Learn by building skills you can use.</h2>
             <Link to="/courses" className="mt-5 inline-flex rounded-md bg-white px-4 py-2 text-sm font-semibold text-blue-800 transition hover:bg-blue-50">
               Browse courses
