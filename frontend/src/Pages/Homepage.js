@@ -1,46 +1,118 @@
-import React from "react";
-import Layout from "../Layout/Layout";
-import aboutMainImage from "../Assets/Images/aboutMainImage.png";
+import React, { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import Layout from "../Layout/Layout";
+import { getAllCourses } from "../Redux/courseSlice";
+
+const accentSets = [
+  "from-sky-500/30 via-blue-700/20 to-slate-950",
+  "from-violet-500/30 via-indigo-700/20 to-slate-950",
+  "from-cyan-500/30 via-teal-700/20 to-slate-950",
+];
 
 const Homepage = () => {
+  const dispatch = useDispatch();
+  const courses = useSelector((state) => state?.course?.coursesData || []);
+
+  useEffect(() => {
+    dispatch(getAllCourses());
+  }, [dispatch]);
+
+  const featuredCourses = courses.slice(0, 3);
+
   return (
     <Layout>
-      <div className="min-h-[90vh] px-4 sm:px-8 lg:px-16 pt-10 text-white flex flex-col-reverse lg:flex-row items-center justify-center gap-10">
-        {/* left: platform details */}
-        <div className="w-full lg:w-1/2 space-y-6 text-center lg:text-left">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold leading-snug">
-            Find out best{" "}
-            <span className="text-yellow-500 font-bold">Online Courses</span>
-          </h1>
-          <p className="text-base sm:text-lg lg:text-xl text-gray-200 max-w-xl mx-auto lg:mx-0">
-            We have a large library of courses taught by highly skilled and
-            qualified faculities at a very affordable cost.
-          </p>
-
-          {/* buttons */}
-          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4">
-            <Link to={"/courses"}>
-              <button className="bg-yellow-500 px-5 py-3 rounded-md font-semibold text-base sm:text-lg cursor-pointer hover:bg-yellow-600 transition-all ease-in-out duration-300 w-full sm:w-auto">
+      <div className="min-h-screen bg-[#080b12] text-white">
+        <section className="relative overflow-hidden px-5 pb-14 pt-20 sm:px-8 sm:pt-24">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(37,99,235,0.18),transparent_48%)]" />
+          <div className="relative mx-auto max-w-6xl text-center">
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-blue-300 sm:text-sm">
+              Learn. Build. Grow.
+            </p>
+            <h1 className="mx-auto max-w-4xl text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
+              <span className="bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent">
+                FreeEducation
+              </span>
+              <span className="text-slate-200"> for your next step</span>
+            </h1>
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-slate-400 sm:text-lg">
+              Build practical skills with clear, focused courses designed to help you move forward.
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link
+                to="/courses"
+                className="rounded-md bg-gradient-to-r from-blue-500 to-blue-700 px-6 py-3 text-sm font-semibold shadow-lg shadow-blue-950/40 transition hover:brightness-110"
+              >
                 Explore Courses
-              </button>
-            </Link>
-            <Link to={"/contact"}>
-              <button className="border border-yellow-500 px-5 py-3 rounded-md font-semibold text-base sm:text-lg cursor-pointer hover:border-yellow-600 transition-all ease-in-out duration-300 w-full sm:w-auto">
-                Contact Us
-              </button>
+              </Link>
+              <Link
+                to="/signup"
+                className="rounded-md bg-slate-100 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-white"
+              >
+                Get Started
+              </Link>
+            </div>
+            <nav aria-label="Popular course categories" className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm font-medium text-blue-300">
+              {["Web Development", "Programming", "Design", "Business", "Technology"].map((topic) => (
+                <Link key={topic} to="/courses" className="transition hover:text-white">
+                  {topic}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          <div className="relative mx-auto mt-12 grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredCourses.length > 0
+              ? featuredCourses.map((course, index) => (
+                  <Link
+                    key={course._id || course.title}
+                    to="/course/description"
+                    state={{ ...course }}
+                    className="group overflow-hidden rounded-xl border border-slate-800 bg-[#10151f] text-left transition hover:-translate-y-1 hover:border-blue-500/60"
+                  >
+                    <div className={`relative h-44 overflow-hidden bg-gradient-to-br ${accentSets[index % accentSets.length]}`}>
+                      {course?.thumbnail?.secure_url ? (
+                        <img
+                          src={course.thumbnail.secure_url}
+                          alt={course.title}
+                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-full items-end p-5">
+                          <span className="text-2xl font-bold text-white/90">{course.category || "Featured course"}</span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-4">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-blue-300">{course.category || "Featured course"}</p>
+                      <h2 className="mt-2 line-clamp-1 text-lg font-bold text-slate-100">{course.title}</h2>
+                      <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-400">{course.description}</p>
+                    </div>
+                  </Link>
+                ))
+              : ["Learn at your pace", "Build practical skills", "Start something new"].map((title, index) => (
+                  <Link
+                    key={title}
+                    to="/courses"
+                    className={`group flex min-h-52 flex-col justify-end overflow-hidden rounded-xl border border-slate-800 bg-gradient-to-br ${accentSets[index]} p-6 transition hover:-translate-y-1 hover:border-blue-500/60`}
+                  >
+                    <span className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-blue-200">FreeEducation</span>
+                    <span className="text-xl font-bold">{title}</span>
+                    <span className="mt-2 text-sm text-slate-300">Explore the course library</span>
+                  </Link>
+                ))}
+          </div>
+        </section>
+
+        <section className="mx-auto mb-14 max-w-6xl px-5 sm:px-8">
+          <div className="rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-8 sm:px-10 sm:py-10">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-blue-100">Your learning starts here</p>
+            <h2 className="mt-3 max-w-2xl text-2xl font-bold leading-tight sm:text-3xl">Learn by building skills you can use.</h2>
+            <Link to="/courses" className="mt-5 inline-flex rounded-md bg-white px-4 py-2 text-sm font-semibold text-blue-800 transition hover:bg-blue-50">
+              Browse courses
             </Link>
           </div>
-        </div>
-
-        {/* right: image */}
-        <div className="w-full lg:w-1/2 flex items-center justify-center">
-          <img
-            src={aboutMainImage}
-            alt="Homepage main visual"
-            className="w-full max-w-md sm:max-w-lg h-auto object-contain"
-          />
-        </div>
+        </section>
       </div>
     </Layout>
   );
