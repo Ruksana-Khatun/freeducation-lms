@@ -36,7 +36,7 @@ const Homepage = () => {
               <span className="text-slate-200"> for your next step</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-slate-400 sm:text-lg">
-              Discover new opportunities, develop in-demand skills, and gain practical knowledge through carefully designed courses. Learn at your own pace, enhance your expertise, and prepare yourself for the challenges of tomorrow. Take control of your learning journey and move closer to your dream career.
+              Learn new skills and discover fresh opportunities with courses made for real life. Study at your own pace and build knowledge you can use every day. Keep growing and take the next step toward the career you want.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link
