@@ -26,9 +26,6 @@ const Homepage = () => {
         <section className="relative overflow-hidden px-5 pb-14 pt-20 sm:px-8 sm:pt-24">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(37,99,235,0.18),transparent_48%)]" />
           <div className="relative mx-auto max-w-6xl text-center">
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.3em] text-blue-300 sm:text-sm">
-              Learn. Build. Grow.
-            </p>
             <h1 className="mx-auto max-w-4xl text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
               <span className="bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent">
                 FreeEducation

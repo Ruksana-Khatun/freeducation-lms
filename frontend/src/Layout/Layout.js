@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { FiChevronDown, FiLogOut, FiMenu, FiSearch, FiUser } from "react-icons/fi";
+import { FiChevronDown, FiLogOut, FiMenu, FiMoon, FiSearch, FiSun, FiUser } from "react-icons/fi";
 import { Link, useNavigate } from "react-router-dom";
 import { AiFillCloseCircle } from "react-icons/ai";
 import Footer from "../Components/Footer";
@@ -11,6 +11,7 @@ const Layout = ({ children }) => {
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem("theme") || "dark");
   const profileMenuRef = useRef(null);
 
   const isLoggedIn = useSelector((state) => state?.auth?.isLoggedIn);
@@ -19,6 +20,13 @@ const Layout = ({ children }) => {
 
   const userDisplayName = userData?.fullName || "Account";
   const userInitial = userDisplayName.charAt(0).toUpperCase();
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((current) => current === "dark" ? "light" : "dark");
 
   const openMobileMenu = () => setIsMobileMenuOpen(true);
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
@@ -60,6 +68,9 @@ const Layout = ({ children }) => {
         </label>
 
         <nav className="flex items-center gap-3 text-sm font-medium">
+          <button type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "white" : "dark"} theme`} title={`Switch to ${theme === "dark" ? "white" : "dark"} theme`} className="rounded-md p-2 text-slate-300 transition hover:bg-slate-800 hover:text-white">
+            {theme === "dark" ? <FiSun className="h-5 w-5" /> : <FiMoon className="h-5 w-5" />}
+          </button>
           {isLoggedIn && role === "ADMIN" && (
             <Link
               to="/admin/dashboard"
@@ -200,6 +211,11 @@ const Layout = ({ children }) => {
                 </Link>
               )}
             </nav>
+
+            <button type="button" onClick={toggleTheme} className="mt-4 flex items-center justify-center gap-2 rounded-md border border-zinc-700 px-4 py-2 text-sm text-white">
+              {theme === "dark" ? <FiSun /> : <FiMoon />}
+              Switch to {theme === "dark" ? "white" : "dark"} theme
+            </button>
 
             {/* Bottom actions */}
             <div className="mt-auto pt-6 space-y-3">
