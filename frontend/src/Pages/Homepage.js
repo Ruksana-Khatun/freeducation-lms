@@ -19,6 +19,9 @@ const Homepage = () => {
   }, [dispatch]);
 
   const featuredCourses = courses.slice(0, 3);
+  const categories = Array.from(
+    new Set(courses.map((course) => course.category?.trim()).filter(Boolean))
+  );
 
   return (
     <Layout>
@@ -49,13 +52,19 @@ const Homepage = () => {
                 Get Started
               </Link>
             </div>
-            <nav aria-label="Popular course categories" className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm font-medium text-blue-300">
-              {["Web Development", "Programming", "Design", "Business", "Technology"].map((topic) => (
-                <Link key={topic} to="/courses" className="transition hover:text-white">
-                  {topic}
-                </Link>
-              ))}
-            </nav>
+            {categories.length > 0 && (
+              <nav aria-label="Course categories" className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm font-medium text-blue-300">
+                {categories.map((category) => (
+                  <Link
+                    key={category}
+                    to={`/courses?category=${encodeURIComponent(category)}`}
+                    className="transition hover:text-white"
+                  >
+                    {category}
+                  </Link>
+                ))}
+              </nav>
+            )}
           </div>
 
           <div className="relative mx-auto mt-12 grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

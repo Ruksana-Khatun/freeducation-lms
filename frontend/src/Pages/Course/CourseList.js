@@ -3,16 +3,25 @@ import { useDispatch, useSelector } from "react-redux";
 import CourseCard from "../../Components/CourseCard";
 import Layout from "../../Layout/Layout";
 import { getAllCourses } from "../../Redux/courseSlice";
+import { useSearchParams } from "react-router-dom";
 
 const Courses = () => {
   const dispatch = useDispatch();
   const { coursesData } = useSelector((state) => state.course);
+  const [searchParams] = useSearchParams();
+  const selectedCategory = searchParams.get("category")?.trim().toLowerCase();
 
   useEffect(() => {
     (async () => {
       await dispatch(getAllCourses());
     })();
   }, [dispatch]);
+
+  const filteredCourses = selectedCategory
+    ? coursesData.filter(
+        (course) => course.category?.trim().toLowerCase() === selectedCategory
+      )
+    : coursesData;
 
   return (
     <Layout>
@@ -25,10 +34,15 @@ const Courses = () => {
 
         {/* wrapper for courses card */}
         <div className="mb-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 justify-items-center">
-          {coursesData?.map((element) => {
+          {filteredCourses?.map((element) => {
             return <CourseCard key={element._id} data={element} />;
           })}
         </div>
+        {selectedCategory && filteredCourses.length === 0 && (
+          <p className="mb-10 text-center text-gray-300">
+            No courses found in this category.
+          </p>
+        )}
       </div>
     </Layout>
   );
