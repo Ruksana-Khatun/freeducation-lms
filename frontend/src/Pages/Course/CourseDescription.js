@@ -43,7 +43,7 @@ const CourseDescription = () => {
 
             </section>
 
-            <aside className="w-full min-w-0 overflow-hidden rounded-xl border border-slate-700 bg-[#11161d] shadow-xl shadow-black/20 sm:sticky sm:top-24 sm:w-64 sm:shrink-0 lg:w-80 xl:w-[22rem]">
+            <aside className="h-fit w-full min-w-0 self-start overflow-hidden rounded-xl bg-[#11161d] shadow-xl shadow-black/20 sm:sticky sm:top-24 sm:w-64 sm:shrink-0 lg:w-80 xl:w-[22rem]">
               <div className="aspect-video bg-gradient-to-br from-blue-950 to-slate-900">
                 {course.thumbnail?.secure_url ? (
                   <img src={course.thumbnail.secure_url} alt={`${course.title} course thumbnail`} className="h-full w-full object-cover" />
