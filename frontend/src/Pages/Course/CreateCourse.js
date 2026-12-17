@@ -22,6 +22,7 @@ const CreateCourse = () => {
     category: initialCourseData?.category,
     createdBy: initialCourseData?.createdBy,
     description: initialCourseData?.description,
+    price: initialCourseData?.price ?? "",
     thumbnail: null,
     previewImage: initialCourseData?.thumbnail?.secure_url,
   });
@@ -72,7 +73,9 @@ const CreateCourse = () => {
         !userInput.category ||
         !userInput.createdBy ||
         !userInput.description ||
-        !userInput.thumbnail
+        !userInput.thumbnail ||
+        userInput.price === "" ||
+        Number(userInput.price) < 0
       ) {
         toast.error("All fields are mandatory");
         return;
@@ -88,7 +91,8 @@ const CreateCourse = () => {
         !userInput.title ||
         !userInput.category ||
         !userInput.createdBy ||
-        !userInput.description
+        !userInput.description ||
+        userInput.price === "" || Number(userInput.price) < 0
       ) {
         toast.error("All fields are mandatory");
         return;
@@ -123,7 +127,7 @@ const CreateCourse = () => {
         {/* card for creating the new card */}
         <form
           onSubmit={handleFormSubmit}
-          className="flex flex-col justify-center gap-5 rounded-lg p-4 text-white w-full max-w-4xl my-10 shadow-[0_0_10px_black] relative"
+          className="flex flex-col justify-center gap-5 rounded-lg p-4 text-white w-full max-w-4xl my-10 border border-slate-800 bg-[#0d1119] shadow-xl shadow-black/20 relative"
         >
           <Link
             to={"/admin/dashboard"}
@@ -185,7 +189,7 @@ const CreateCourse = () => {
                   name="title"
                   id="title"
                   placeholder="Enter the course title"
-                  className="bg-transparent px-2 py-1 border"
+                  className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-white outline-none focus:border-blue-500"
                   value={userInput.title}
                   onChange={handleUserInput}
                 />
@@ -207,10 +211,27 @@ const CreateCourse = () => {
                   name="createdBy"
                   id="createdBy"
                   placeholder="Enter the instructure name"
-                  className="bg-transparent px-2 py-1 border"
+                  className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-white outline-none focus:border-blue-500"
                   value={userInput.createdBy}
                   onChange={handleUserInput}
                 />
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label className="text-lg font-semibold" htmlFor="price">Course Price (₹)</label>
+                <input
+                  required
+                  min="0"
+                  step="1"
+                  type="number"
+                  name="price"
+                  id="price"
+                  placeholder="Enter course price"
+                  className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-white outline-none focus:border-blue-500"
+                  value={userInput.price}
+                  onChange={handleUserInput}
+                />
+                <p className="text-xs text-slate-400">Set 0 to make this course free.</p>
               </div>
 
               {/* adding the category */}
@@ -224,7 +245,7 @@ const CreateCourse = () => {
                   name="category"
                   id="category"
                   placeholder="Enter the category name"
-                  className="bg-transparent px-2 py-1 border"
+                  className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-white outline-none focus:border-blue-500"
                   value={userInput.category}
                   onChange={handleUserInput}
                 />
@@ -239,8 +260,8 @@ const CreateCourse = () => {
                   type="text"
                   name="description"
                   id="description"
-                  placeholder="Enter the course description"
-                  className="bg-transparent px-2 py-1 border h-24 overflow-y-scroll resize-none"
+                  placeholder={"Write the course description. Use a new line for each paragraph; start topic lines with - or • for bullets."}
+                  className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-white outline-none focus:border-blue-500 h-24 overflow-y-scroll resize-none"
                   value={userInput.description}
                   onChange={handleUserInput}
                 />
@@ -249,7 +270,7 @@ const CreateCourse = () => {
           </main>
 
           <button
-            className="w-full bg-yellow-600 hover:bg-yellow-500 transition-all ease-in-out duration-300 rounded-sm py-2 font-semibold text-lg cursor-pointer"
+            className="w-full bg-blue-600 hover:bg-blue-600 transition-all ease-in-out duration-300 rounded-sm py-2 font-semibold text-lg cursor-pointer"
             type="submit"
           >
             {!initialCourseData.newCourse ? "Update Course" : "Create Course"}

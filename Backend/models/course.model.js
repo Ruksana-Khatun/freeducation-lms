@@ -68,6 +68,11 @@ const courseSchema = new Schema(
       type: Number,
       default: 0,
     },
+    price: {
+      type: Number,
+      min: [0, 'Course price cannot be negative'],
+      default: 0,
+    },
     createdBy: {
       type: String,
       required: [true, 'Course instructor name is required'],

@@ -54,17 +54,17 @@ const DisplayLectures = () => {
   }, []);
   return (
     <Layout>
-      <div className="flex flex-col gap-10 items-center justify-center min-h-[90vh] py-10 text-white mx-[5%]">
+      <div className="flex min-h-[90vh] flex-col items-center justify-center gap-8 bg-[#080b12] px-4 py-8 text-white sm:px-6 lg:px-8">
         {/* displaying the course name */}
 
-        <h1 className="text-center text-2xl font-semibold text-yellow-500">
+        <h1 className="text-center text-2xl font-semibold text-blue-400">
           Course Name : {courseDetails?.title}
         </h1>
 
-        <div className="flex justify-center gap-10 w-full">
+        <div className="flex w-full max-w-6xl flex-col justify-center gap-6 lg:flex-row lg:gap-8">
           {/* left section for playing the video and displaying course details to admin */}
           {console.log(lectures[currentVideoIndex])}
-          <div className="space-y-5 w-[28rem] p-2 rounded-lg shadow-[0_0_10px_black]">
+          <div className="w-full min-w-0 space-y-5 rounded-xl border border-slate-800 bg-[#0d1119] p-4 shadow-lg shadow-black/20 lg:w-1/2">
             {lectures && lectures[currentVideoIndex]?.fileType === "pdf" ? (
               <div className="p-6 border border-gray-700 rounded-lg text-center space-y-4 bg-zinc-900/60">
                 <p className="text-sm font-medium text-gray-200">
@@ -75,14 +75,14 @@ const DisplayLectures = () => {
                     href={getLectureStreamUrl(lectures[currentVideoIndex]?.file?.secure_url)}
                     target="_blank"
                     rel="noreferrer"
-                    className="bg-yellow-500 hover:bg-yellow-400 text-black px-4 py-2 rounded-md font-semibold text-sm transition-colors"
+                    className="bg-blue-600 hover:bg-blue-500 text-black px-4 py-2 rounded-md font-semibold text-sm transition-colors"
                   >
                     Open PDF
                   </a>
                   <a
                     href={getLectureStreamUrl(lectures[currentVideoIndex]?.file?.secure_url)}
                     download
-                    className="border border-yellow-500 text-yellow-400 hover:bg-yellow-500 hover:text-black px-4 py-2 rounded-md font-semibold text-sm transition-colors"
+                    className="border border-blue-500 text-blue-300 hover:bg-blue-600 hover:text-black px-4 py-2 rounded-md font-semibold text-sm transition-colors"
                   >
                     Download PDF
                   </a>
@@ -99,12 +99,12 @@ const DisplayLectures = () => {
             )}
             <div>
               <h1>
-                <span className="text-yellow-500">Title : </span>
+                <span className="text-blue-400">Title : </span>
                 {lectures && lectures[currentVideoIndex]?.title}
               </h1>
               <p>
                 {" "}
-                <span className="text-yellow-500 line-clamp-4">
+                <span className="text-blue-400 line-clamp-4">
                   Description :{" "}
                 </span>
                 {lectures && lectures[currentVideoIndex]?.description}
@@ -115,7 +115,7 @@ const DisplayLectures = () => {
                   <a
                     href={getLectureDownloadUrl(lectures[currentVideoIndex])}
                     download
-                    className="mt-3 inline-block w-full text-center bg-yellow-500 hover:bg-yellow-400 text-black font-semibold py-2 px-4 rounded-md text-sm transition-colors"
+                    className="mt-3 inline-block w-full text-center bg-blue-600 hover:bg-blue-500 text-black font-semibold py-2 px-4 rounded-md text-sm transition-colors"
                   >
                     Download Lecture
                   </a>
@@ -124,8 +124,8 @@ const DisplayLectures = () => {
           </div>
 
           {/* right section for displaying all the lectures of the course */}
-          <ul className="w-[28rem] p-2 rounded-lg shadow-[0_0_10px_black] space-y-4">
-            <li className="font-semibold text-xl text-yellow-500 flex items-center justify-between">
+          <ul className="w-full min-w-0 space-y-4 rounded-xl border border-slate-800 bg-[#0d1119] p-4 shadow-lg shadow-black/20 lg:w-1/2">
+            <li className="font-semibold text-xl text-blue-400 flex items-center justify-between">
               <p>Lectures List</p>
               {role === "ADMIN" && (
                 <button
@@ -148,7 +148,7 @@ const DisplayLectures = () => {
                       className="cursor-pointer"
                       onClick={() => setCurrentVideoIndex(index)}
                     >
-                      <span className="text-yellow-500">
+                      <span className="text-blue-400">
                         {" "}
                         Lecture {index + 1} :{" "}
                       </span>

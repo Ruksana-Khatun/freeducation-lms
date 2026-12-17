@@ -37,8 +37,9 @@ const getLecturesCourseById = async (req, res, next) => {
 };
 const createCourse = async (req, res,next) => {
   const { title, description,createdBy, category, thumbnail } = req.body;
+  const price = Number(req.body.price);
   console.log("BODY:", req.body);
-  if (!title || !description || !category || !createdBy || !req.file) {
+  if (!title || !description || !category || !createdBy || !req.file || !Number.isFinite(price) || price < 0) {
     return res.status(400).json({
       success: false,
       message: "Please provide all required fields",
@@ -50,6 +51,7 @@ const createCourse = async (req, res,next) => {
       description,
       category,
       createdBy,
+      price,
       thumbnail:{
         public_id: "DummyId",
         secure_url: "DummyUrl",

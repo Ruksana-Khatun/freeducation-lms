@@ -22,7 +22,7 @@ const Profile = () => {
   return (
     <Layout>
       <div className="min-h-[90vh] flex items-center justify-center px-4 py-10">
-        <div className="my-10 flex flex-col gap-4 rounded-lg p-6 text-white w-full max-w-sm shadow-[0_0_10px_black]">
+        <div className="my-10 flex flex-col gap-4 rounded-lg p-6 text-white w-full max-w-sm border border-slate-800 bg-[#0d1119] shadow-xl shadow-black/20">
           <h3 className="text-xl font-semibold text-center capitalize">
             {userData?.fullName}
           </h3>

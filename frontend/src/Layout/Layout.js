@@ -65,7 +65,7 @@ const Layout = ({ children }) => {
           {isLoggedIn && role === "ADMIN" && (
             <Link
               to="/admin/dashboard"
-              className="hover:text-yellow-400 transition-colors"
+              className="hover:text-blue-300 transition-colors"
             >
               Admin Dashboard
             </Link>
@@ -211,14 +211,14 @@ const Layout = ({ children }) => {
                   <Link
                     to="/login"
                     onClick={closeMobileMenu}
-                    className="block w-full text-center px-4 py-2 rounded-md bg-yellow-500 text-black font-semibold"
+                    className="block w-full text-center px-4 py-2 rounded-md bg-blue-600 text-black font-semibold"
                   >
                     Login
                   </Link>
                   <Link
                     to="/signup"
                     onClick={closeMobileMenu}
-                    className="block w-full text-center px-4 py-2 rounded-md border border-yellow-500 font-semibold"
+                    className="block w-full text-center px-4 py-2 rounded-md border border-blue-500 font-semibold"
                   >
                     Join now
                   </Link>
@@ -230,7 +230,7 @@ const Layout = ({ children }) => {
                   <Link
                     to="/user/profile"
                     onClick={closeMobileMenu}
-                    className="block w-full text-center px-4 py-2 rounded-md bg-yellow-500 text-black font-semibold"
+                    className="block w-full text-center px-4 py-2 rounded-md bg-blue-600 text-black font-semibold"
                   >
                     Profile
                   </Link>

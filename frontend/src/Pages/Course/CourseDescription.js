@@ -1,98 +1,98 @@
 import React, { useEffect } from "react";
+import { FiBookOpen, FiCheck, FiClock, FiUser } from "react-icons/fi";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { useLocation, useNavigate } from "react-router-dom";
 import Layout from "../../Layout/Layout";
 
+const formatDescriptionLines = (description = "") =>
+  description
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
 const CourseDescription = () => {
-  const { state } = useLocation();
+  const { state: course } = useLocation();
   const navigate = useNavigate();
   const userData = useSelector((state) => state.auth.data);
   const enrolledCourseIds = userData?.enrolledCourses || [];
-  const isEnrolled = enrolledCourseIds.some(
-    (id) => String(id) === String(state?._id)
-  );
-  const canStartLearning = state?.isFree || isEnrolled;
+  const isEnrolled = enrolledCourseIds.some((id) => String(id) === String(course?._id));
+  const coursePrice = Number(course?.price ?? 0);
+  const canStartLearning = coursePrice === 0 || isEnrolled;
+  const descriptionLines = formatDescriptionLines(course?.description || "");
 
   useEffect(() => {
-    // scroll to the top on page render
     window.scrollTo(0, 0);
-  }, []);
+    if (!course) navigate("/courses", { replace: true });
+  }, [course, navigate]);
+
+  if (!course) return null;
 
   return (
     <Layout>
-      {/* wrapper for course description */}
-      <div className="min-h-[90vh] pt-20 px-4 sm:px-8 lg:px-16 flex flex-col items-center justify-center text-white">
-        {/* displaying the course details */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 py-10 relative w-full max-w-5xl">
-          {/* creating the left side of description box */}
-          <div className="space-y-5">
-            <img
-              className="w-full h-64 object-cover rounded-md"
-              src={state?.thumbnail?.secure_url}
-              alt="thumbnail"
-            />
+      <main className="min-h-screen bg-[#080b12] px-4 pb-16 pt-8 text-white sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+          <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-sm text-slate-400">
+            <Link to="/courses" className="transition hover:text-blue-300">Courses</Link>
+            <span aria-hidden="true">/</span>
+            <span className="truncate text-slate-200">{course.title}</span>
+          </nav>
 
-            {/* course details */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between text-xl">
-                <p className="font-semibold">
-                  <span className="text-yellow-500 font-bold">
-                    Total Lectures :{" "}
-                  </span>
-                  {state.numberOfLectures}
-                </p>
-                <p className="font-semibold">
-                  <span className="text-yellow-500 font-bold">
-                    Instructor :{" "}
-                  </span>
-                  {state.createdBy}
-                </p>
+          <div className="flex flex-col items-start gap-6 sm:flex-row sm:gap-6 xl:gap-12">
+            <section className="w-full min-w-0 py-2 sm:flex-1 sm:py-8">
+              {course.category && <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-400">{course.category}</p>}
+              <h1 className="mt-4 max-w-3xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{course.title}</h1>
+              <section className="mt-5 max-w-3xl" aria-labelledby="about-course-heading">
+                <h2 id="about-course-heading" className="text-lg font-semibold text-slate-100 sm:text-xl">About this course</h2>
+                <div className="mt-3 space-y-3 text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
+                  {descriptionLines.map((line, index) => {
+                    const isBullet = /^[-*•]\s+/.test(line);
+                    const content = isBullet ? line.replace(/^[-*•]\s+/, "") : line;
+                    return isBullet ? (
+                      <p key={`${index}-${line}`} className="flex gap-3"><span className="text-blue-400">•</span><span>{content}</span></p>
+                    ) : (
+                      <p key={`${index}-${line}`}>{line}</p>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-y border-slate-800 py-5 text-sm text-slate-300">
+                <span className="inline-flex items-center gap-2"><FiBookOpen className="text-blue-300" />{course.numberOfLectures || 0} lectures</span>
+                {course.createdBy && <span className="inline-flex items-center gap-2"><FiUser className="text-blue-300" />Instructor: {course.createdBy}</span>}
+                <span className="inline-flex items-center gap-2"><FiClock className="text-blue-300" />Learn at your pace</span>
               </div>
 
-              {/* adding the subscribe button */}
-              {canStartLearning ? (
-                <button
-                  onClick={() =>
-                    navigate("/course/displaylectures", {
-                      state: { ...state },
-                    })
-                  }
-                  className="bg-green-600 text-xl rounded-md font-bold px-5 py-3 w-full hover:bg-green-500 transition-all ease-in-out duration-300"
-                >
-                  Start Learning
-                </button>
-              ) : (
-                <button
-                  onClick={() =>
-                    navigate("/checkout", { state: { course: state } })
-                  }
-                  className="bg-yellow-600 text-xl rounded-md font-bold px-5 py-3 w-full hover:bg-yellow-500 transition-all ease-in-out duration-300"
-                >
-                  Buy Now
-                </button>
-              )}
-            </div>
-          </div>
+            </section>
 
-          {/* creating the right section of description box */}
-          <div className="space-y-2 text-base sm:text-lg lg:text-xl">
-            <h1 className="text-2xl sm:text-3xl font-bold text-yellow-500 text-center mb-4">
-              {state.title}
-            </h1>
-            <p className="text-yellow-500 font-bold">Course Description :</p>
-            <p>{state.description}</p>
-           <p className="text-2xl font-bold mt-4">
-  {/* {!state.isFree && (
-    <span className="text-yellow-500">₹ {state.price} only</span>
-  )} */}
-  {state.isFree && (
-    <span className="text-yellow-500">Included in ₹4000 subscription</span>
-  )}
-</p>
+            <aside className="h-fit w-full min-w-0 self-start overflow-hidden rounded-xl bg-[#11161d] shadow-xl shadow-black/20 sm:sticky sm:top-24 sm:w-64 sm:shrink-0 lg:w-80 xl:w-[22rem]">
+              <div className="aspect-video bg-gradient-to-br from-blue-950 to-slate-900">
+                {course.thumbnail?.secure_url ? (
+                  <img src={course.thumbnail.secure_url} alt={`${course.title} course thumbnail`} className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full items-center justify-center text-blue-300"><FiBookOpen className="h-12 w-12" /></div>
+                )}
+              </div>
+              <div className="p-5 sm:p-6">
+                <p className="text-xs text-slate-400">Course access</p>
+                <p className="mt-1 text-3xl font-bold tracking-tight">{canStartLearning ? "Included" : `₹${coursePrice.toLocaleString("en-IN")}`}</p>
+                <p className="mt-2 text-sm text-slate-400">{canStartLearning ? "You have access to this course." : "Access this course with a secure checkout."}</p>
 
+                {canStartLearning ? (
+                  <button onClick={() => navigate("/course/displaylectures", { state: { ...course } })} className="mt-5 w-full rounded-md bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-500">Start learning</button>
+                ) : (
+                  <button onClick={() => navigate("/checkout", { state: { course } })} className="mt-5 w-full rounded-md bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-500">Buy now</button>
+                )}
+
+                <ul className="mt-5 space-y-3 border-t border-slate-800 pt-5 text-sm text-slate-300">
+                  <li className="flex items-center gap-2"><FiCheck className="shrink-0 text-blue-400" />{course.numberOfLectures || 0} course lectures</li>
+                  <li className="flex items-center gap-2"><FiCheck className="shrink-0 text-blue-400" />Learn at your own pace</li>
+                  {course.createdBy && <li className="flex items-center gap-2"><FiCheck className="shrink-0 text-blue-400" />Taught by {course.createdBy}</li>}
+                </ul>
+              </div>
+            </aside>
           </div>
         </div>
-      </div>
+      </main>
     </Layout>
   );
 };

@@ -140,17 +140,17 @@ const Checkout = () => {
         onSubmit={handleBuyCourse}
         className="min-h-[90vh] flex items-center justify-center text-white px-4 py-10"
       >
-        <div className="w-full max-w-sm h-[26rem] flex flex-col justify-center shadow-[0_0_10px_black] rounded-lg relative">
-          <h1 className="bg-yellow-500 absolute top-0 w-full text-center py-4 text-2xl font-bold rounded-tl-lg rounded-tr-lg">
+        <div className="w-full max-w-sm h-[26rem] flex flex-col justify-center border border-slate-800 bg-[#0d1119] shadow-xl shadow-black/20 rounded-lg relative">
+          <h1 className="bg-blue-600 absolute top-0 w-full text-center py-4 text-2xl font-bold rounded-tl-lg rounded-tr-lg">
             Buy Course
           </h1>
 
           <div className="px-4 space-y-5 text-center">
-            <p className="text-[17px] font-semibold text-yellow-500 line-clamp-2">
+            <p className="text-[17px] font-semibold text-blue-400 line-clamp-2">
               {course.title}
             </p>
-            <p className="flex items-center justify-center gap-1 text-2xl font-bold text-yellow-500">
-              <BiRupee /> <span>4000</span> only
+            <p className="flex items-center justify-center gap-1 text-2xl font-bold text-blue-400">
+              <BiRupee /> <span>{Number(course.price ?? 0).toLocaleString("en-IN")}</span> only
             </p>
             <div className="text-gray-200">
               <p>100% refund at cancellation</p>
@@ -160,7 +160,7 @@ const Checkout = () => {
 
           <button
             type="submit"
-            className="bg-yellow-500 hover:bg-yellow-600 transition-all ease-in-out duration-300 absolute bottom-0 w-full text-center py-2 text-xl font-bold rounded-bl-lg rounded-br-lg"
+            className="bg-blue-600 hover:bg-blue-600 transition-all ease-in-out duration-300 absolute bottom-0 w-full text-center py-2 text-xl font-bold rounded-bl-lg rounded-br-lg"
           >
             Buy Now
           </button>
