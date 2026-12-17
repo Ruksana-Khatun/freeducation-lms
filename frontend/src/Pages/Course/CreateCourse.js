@@ -123,7 +123,7 @@ const CreateCourse = () => {
         {/* card for creating the new card */}
         <form
           onSubmit={handleFormSubmit}
-          className="flex flex-col justify-center gap-5 rounded-lg p-4 text-white w-full max-w-4xl my-10 shadow-[0_0_10px_black] relative"
+          className="flex flex-col justify-center gap-5 rounded-lg p-4 text-white w-full max-w-4xl my-10 border border-slate-800 bg-[#0d1119] shadow-xl shadow-black/20 relative"
         >
           <Link
             to={"/admin/dashboard"}
@@ -185,7 +185,7 @@ const CreateCourse = () => {
                   name="title"
                   id="title"
                   placeholder="Enter the course title"
-                  className="bg-transparent px-2 py-1 border"
+                  className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-white outline-none focus:border-blue-500"
                   value={userInput.title}
                   onChange={handleUserInput}
                 />
@@ -207,7 +207,7 @@ const CreateCourse = () => {
                   name="createdBy"
                   id="createdBy"
                   placeholder="Enter the instructure name"
-                  className="bg-transparent px-2 py-1 border"
+                  className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-white outline-none focus:border-blue-500"
                   value={userInput.createdBy}
                   onChange={handleUserInput}
                 />
@@ -224,7 +224,7 @@ const CreateCourse = () => {
                   name="category"
                   id="category"
                   placeholder="Enter the category name"
-                  className="bg-transparent px-2 py-1 border"
+                  className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-white outline-none focus:border-blue-500"
                   value={userInput.category}
                   onChange={handleUserInput}
                 />
@@ -240,7 +240,7 @@ const CreateCourse = () => {
                   name="description"
                   id="description"
                   placeholder="Enter the course description"
-                  className="bg-transparent px-2 py-1 border h-24 overflow-y-scroll resize-none"
+                  className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-white outline-none focus:border-blue-500 h-24 overflow-y-scroll resize-none"
                   value={userInput.description}
                   onChange={handleUserInput}
                 />
@@ -249,7 +249,7 @@ const CreateCourse = () => {
           </main>
 
           <button
-            className="w-full bg-yellow-600 hover:bg-yellow-500 transition-all ease-in-out duration-300 rounded-sm py-2 font-semibold text-lg cursor-pointer"
+            className="w-full bg-blue-600 hover:bg-blue-600 transition-all ease-in-out duration-300 rounded-sm py-2 font-semibold text-lg cursor-pointer"
             type="submit"
           >
             {!initialCourseData.newCourse ? "Update Course" : "Create Course"}

@@ -78,15 +78,15 @@ const AddLectures = () => {
   return (
     <Layout>
       <div className="text-white flex flex-col items-center justify-center gap-10 px-4 sm:px-8 lg:px-16 min-h-[90vh]">
-        <div className="flex flex-col gap-5 p-4 shadow-[0_0_10px_black] w-full max-w-lg rounded-lg">
+        <div className="flex flex-col gap-5 p-4 border border-slate-800 bg-[#0d1119] shadow-xl shadow-black/20 w-full max-w-lg rounded-lg">
           <header className="flex items-center justify-center relative">
             <button
               onClick={() => navigate(-1)}
-              className="absolute left-2 text-xl text-green-500"
+              className="absolute left-2 text-xl text-blue-400"
             >
               <AiOutlineArrowLeft />
             </button>
-            <h1 className="text-xl text-yellow-500 font-semibold">
+            <h1 className="text-xl text-blue-400 font-semibold">
               Add your new lecture
             </h1>
           </header>
@@ -97,7 +97,7 @@ const AddLectures = () => {
               value={userInput.title}
               onChange={handleInputChange}
               placeholder="Enter the title for lecture"
-              className="bg-transparent px-3 py-1 border"
+              className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-white outline-none focus:border-blue-500"
             />
 
             <textarea
@@ -105,7 +105,7 @@ const AddLectures = () => {
               value={userInput.description}
               onChange={handleInputChange}
               placeholder="Enter the description for lecture"
-              className="resize-none overflow-y-scroll h-24 bg-transparent px-3 py-1 border"
+              className="resize-none overflow-y-scroll h-24 rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-white outline-none focus:border-blue-500"
             />
             <div className="flex gap-2">
               <button
@@ -113,7 +113,7 @@ const AddLectures = () => {
                 onClick={() => setUserInput({ ...userInput, sourceType: "telegram", lecture: undefined, videoSrc: "" })}
                 className={`flex-1 py-1.5 text-sm font-semibold rounded border ${
                   userInput.sourceType === "telegram"
-                    ? "bg-yellow-500 text-black border-yellow-500"
+                    ? "bg-blue-600 text-black border-blue-500"
                     : "bg-transparent text-white border-gray-600"
                 }`}
               >
@@ -124,7 +124,7 @@ const AddLectures = () => {
                 onClick={() => setUserInput({ ...userInput, sourceType: "file", telegramLink: "" })}
                 className={`flex-1 py-1.5 text-sm font-semibold rounded border ${
                   userInput.sourceType === "file"
-                    ? "bg-yellow-500 text-black border-yellow-500"
+                    ? "bg-blue-600 text-black border-blue-500"
                     : "bg-transparent text-white border-gray-600"
                 }`}
               >

@@ -19,25 +19,25 @@ const CourseCard = ({ data }) => {
 
       {/* course details */}
       <div className="p-3 space-y-1 text-white">
-        <h2 className="text-xl font-bold text-yellow-500 line-clamp-2">
+        <h2 className="text-xl font-bold text-blue-400 line-clamp-2">
           {data?.title}
         </h2>
         <p className="line-clamp-2">{data?.description}</p>
         <p className="font-semibold">
-          <span className="text-yellow-500 font-bold">Category : </span>
+          <span className="text-blue-400 font-bold">Category : </span>
           {data?.category}
         </p>
         <p className="font-semibold">
-          <span className="text-yellow-500 font-bold">Total Lectures : </span>
+          <span className="text-blue-400 font-bold">Total Lectures : </span>
           {data?.numberOfLectures}
         </p>
         <p className="font-semibold">
-          <span className="text-yellow-500 font-bold">Instructor : </span>
+          <span className="text-blue-400 font-bold">Instructor : </span>
           {data?.createdBy}
         </p>
         <p className="font-bold text-lg mt-2">
           {!data.isFree && (
-            <span className="text-yellow-500">₹ 4000 only</span>
+            <span className="text-blue-400">₹ 4000 only</span>
           )}
           {data.isFree && (
             <span className="text-green-400">Free</span>

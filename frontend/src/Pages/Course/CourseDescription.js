@@ -36,13 +36,13 @@ const CourseDescription = () => {
             <div className="space-y-4">
               <div className="flex items-center justify-between text-xl">
                 <p className="font-semibold">
-                  <span className="text-yellow-500 font-bold">
+                  <span className="text-blue-400 font-bold">
                     Total Lectures :{" "}
                   </span>
                   {state.numberOfLectures}
                 </p>
                 <p className="font-semibold">
-                  <span className="text-yellow-500 font-bold">
+                  <span className="text-blue-400 font-bold">
                     Instructor :{" "}
                   </span>
                   {state.createdBy}
@@ -66,7 +66,7 @@ const CourseDescription = () => {
                   onClick={() =>
                     navigate("/checkout", { state: { course: state } })
                   }
-                  className="bg-yellow-600 text-xl rounded-md font-bold px-5 py-3 w-full hover:bg-yellow-500 transition-all ease-in-out duration-300"
+                  className="bg-blue-600 text-xl rounded-md font-bold px-5 py-3 w-full hover:bg-blue-600 transition-all ease-in-out duration-300"
                 >
                   Buy Now
                 </button>
@@ -76,17 +76,17 @@ const CourseDescription = () => {
 
           {/* creating the right section of description box */}
           <div className="space-y-2 text-base sm:text-lg lg:text-xl">
-            <h1 className="text-2xl sm:text-3xl font-bold text-yellow-500 text-center mb-4">
+            <h1 className="text-2xl sm:text-3xl font-bold text-blue-400 text-center mb-4">
               {state.title}
             </h1>
-            <p className="text-yellow-500 font-bold">Course Description :</p>
+            <p className="text-blue-400 font-bold">Course Description :</p>
             <p>{state.description}</p>
            <p className="text-2xl font-bold mt-4">
   {/* {!state.isFree && (
-    <span className="text-yellow-500">₹ {state.price} only</span>
+    <span className="text-blue-400">₹ {state.price} only</span>
   )} */}
   {state.isFree && (
-    <span className="text-yellow-500">Included in ₹4000 subscription</span>
+    <span className="text-blue-400">Included in ₹4000 subscription</span>
   )}
 </p>
 
