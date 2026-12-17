@@ -18,7 +18,9 @@ const Homepage = () => {
     dispatch(getAllCourses());
   }, [dispatch]);
 
-  const featuredCourses = courses.slice(0, 3);
+  const featuredCourses = [...courses]
+    .sort((first, second) => new Date(second.createdAt || 0) - new Date(first.createdAt || 0))
+    .slice(0, 3);
   const categories = Array.from(
     new Set(courses.map((course) => course.category?.trim()).filter(Boolean))
   );
