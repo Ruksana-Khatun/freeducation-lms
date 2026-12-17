@@ -182,7 +182,7 @@ export const createCourseOrder = async (req, res, next) => {
 
         const course = await Course.findById(courseId);
         if (!course) return next(new ErrorApp('Course not found', 404));
-        const amountInPaise = Math.round(Number(course.price ?? 0) * 100);
+        const amountInPaise = Math.round(Number(course.price ?? 4000) * 100);
         if (!Number.isFinite(amountInPaise) || amountInPaise <= 0) {
             return next(new ErrorApp('This course is free and does not need checkout', 400));
         }

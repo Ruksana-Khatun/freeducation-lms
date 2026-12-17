@@ -16,7 +16,7 @@ const CourseDescription = () => {
   const userData = useSelector((state) => state.auth.data);
   const enrolledCourseIds = userData?.enrolledCourses || [];
   const isEnrolled = enrolledCourseIds.some((id) => String(id) === String(course?._id));
-  const coursePrice = Number(course?.price ?? 0);
+  const coursePrice = Number(course?.price ?? 4000);
   const canStartLearning = coursePrice === 0 || isEnrolled;
   const descriptionLines = formatDescriptionLines(course?.description || "");
 

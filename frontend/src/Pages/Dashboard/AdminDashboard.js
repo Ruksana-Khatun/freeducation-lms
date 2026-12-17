@@ -194,7 +194,7 @@ const AdminDashboard = () => {
                       newCourse: true,
                       title: "",
                       category: "",
-                      price: 0,
+                      price: 4000,
                       createdBy: "",
                       description: "",
                       thumbnail: undefined,

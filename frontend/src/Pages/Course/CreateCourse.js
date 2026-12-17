@@ -22,7 +22,7 @@ const CreateCourse = () => {
     category: initialCourseData?.category,
     createdBy: initialCourseData?.createdBy,
     description: initialCourseData?.description,
-    price: initialCourseData?.price ?? 0,
+    price: initialCourseData?.price ?? 4000,
     thumbnail: null,
     previewImage: initialCourseData?.thumbnail?.secure_url,
   });

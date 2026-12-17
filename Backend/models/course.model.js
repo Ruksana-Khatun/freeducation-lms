@@ -66,7 +66,7 @@ const courseSchema = new Schema(
     },
     numberOfLectures: {
       type: Number,
-      default: 0,
+      default: 4000,
     },
     price: {
       type: Number,
