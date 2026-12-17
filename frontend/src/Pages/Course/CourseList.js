@@ -111,6 +111,11 @@ const Courses = () => {
                               {course.numberOfLectures || 0} {course.numberOfLectures === 1 ? "lecture" : "lectures"}
                             </span>
                           </div>
+                          <p className="mt-3 text-sm font-semibold text-blue-300">
+                            {Number(course.price ?? 0) > 0
+                              ? `₹${Number(course.price).toLocaleString("en-IN")}`
+                              : "Free"}
+                          </p>
                         </div>
                       </Link>
                     </article>

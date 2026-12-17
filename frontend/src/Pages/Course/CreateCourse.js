@@ -22,7 +22,7 @@ const CreateCourse = () => {
     category: initialCourseData?.category,
     createdBy: initialCourseData?.createdBy,
     description: initialCourseData?.description,
-    price: initialCourseData?.price ?? 4000,
+    price: initialCourseData?.price ?? "",
     thumbnail: null,
     previewImage: initialCourseData?.thumbnail?.secure_url,
   });
@@ -73,7 +73,9 @@ const CreateCourse = () => {
         !userInput.category ||
         !userInput.createdBy ||
         !userInput.description ||
-        !userInput.thumbnail
+        !userInput.thumbnail ||
+        userInput.price === "" ||
+        Number(userInput.price) < 0
       ) {
         toast.error("All fields are mandatory");
         return;
