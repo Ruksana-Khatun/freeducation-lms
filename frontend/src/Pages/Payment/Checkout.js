@@ -150,7 +150,7 @@ const Checkout = () => {
               {course.title}
             </p>
             <p className="flex items-center justify-center gap-1 text-2xl font-bold text-blue-400">
-              <BiRupee /> <span>4000</span> only
+              <BiRupee /> <span>{Number(course.price ?? 0).toLocaleString("en-IN")}</span> only
             </p>
             <div className="text-gray-200">
               <p>100% refund at cancellation</p>

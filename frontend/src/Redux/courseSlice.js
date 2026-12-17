@@ -54,6 +54,7 @@ export const createNewCourse = createAsyncThunk(
       formData.append("description", data?.description);
       formData.append("category", data?.category);
       formData.append("createdBy", data?.createdBy);
+      formData.append("price", data?.price);
       formData.append("thumbnail", data?.thumbnail);
 
       let res = axiosInstance.post("/course", formData);
@@ -110,6 +111,7 @@ export const updateCourse = createAsyncThunk("/course/update", async (data) => {
       category: data.category,
       createdBy: data.createdBy,
       description: data.description,
+      price: Number(data.price),
     });
 
     toast.promise(res, {

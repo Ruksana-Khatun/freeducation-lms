@@ -36,10 +36,9 @@ const CourseCard = ({ data }) => {
           {data?.createdBy}
         </p>
         <p className="font-bold text-lg mt-2">
-          {!data.isFree && (
-            <span className="text-blue-400">₹ 4000 only</span>
-          )}
-          {data.isFree && (
+          {Number(data?.price ?? 0) > 0 ? (
+            <span className="text-blue-400">₹ {Number(data?.price ?? 0).toLocaleString("en-IN")} only</span>
+          ) : (
             <span className="text-green-400">Free</span>
           )}
         </p>

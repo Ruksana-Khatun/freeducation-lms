@@ -22,6 +22,7 @@ const CreateCourse = () => {
     category: initialCourseData?.category,
     createdBy: initialCourseData?.createdBy,
     description: initialCourseData?.description,
+    price: initialCourseData?.price ?? 0,
     thumbnail: null,
     previewImage: initialCourseData?.thumbnail?.secure_url,
   });
@@ -88,7 +89,8 @@ const CreateCourse = () => {
         !userInput.title ||
         !userInput.category ||
         !userInput.createdBy ||
-        !userInput.description
+        !userInput.description ||
+        userInput.price === "" || Number(userInput.price) < 0
       ) {
         toast.error("All fields are mandatory");
         return;
@@ -211,6 +213,23 @@ const CreateCourse = () => {
                   value={userInput.createdBy}
                   onChange={handleUserInput}
                 />
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <label className="text-lg font-semibold" htmlFor="price">Course Price (₹)</label>
+                <input
+                  required
+                  min="0"
+                  step="1"
+                  type="number"
+                  name="price"
+                  id="price"
+                  placeholder="Enter course price"
+                  className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-white outline-none focus:border-blue-500"
+                  value={userInput.price}
+                  onChange={handleUserInput}
+                />
+                <p className="text-xs text-slate-400">Set 0 to make this course free.</p>
               </div>
 
               {/* adding the category */}

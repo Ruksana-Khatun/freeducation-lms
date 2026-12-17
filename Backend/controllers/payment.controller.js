@@ -159,8 +159,7 @@ export const cancelSubscribe = async (req, res, next) => {
 
 
 
-// One-time payment for a single course
-const COURSE_AMOUNT_PAISE = 4000 * 100; // ₹4000 in paise
+// Course order amounts come from the admin-managed course price.
 
 export const createCourseOrder = async (req, res, next) => {
     try {
@@ -181,8 +180,15 @@ export const createCourseOrder = async (req, res, next) => {
             return next(new ErrorApp('Course ID is required', 400));
         }
 
+        const course = await Course.findById(courseId);
+        if (!course) return next(new ErrorApp('Course not found', 404));
+        const amountInPaise = Math.round(Number(course.price ?? 0) * 100);
+        if (!Number.isFinite(amountInPaise) || amountInPaise <= 0) {
+            return next(new ErrorApp('This course is free and does not need checkout', 400));
+        }
+
         const order = await razorpay.orders.create({
-            amount: COURSE_AMOUNT_PAISE,
+            amount: amountInPaise,
             currency: 'INR',
             notes: {
                 userId: id.toString(),
@@ -254,7 +260,7 @@ export const checkCourseOrderStatus = async (req, res, next) => {
                 userId,
                 type: 'one-time',
                 courseId,
-                amount: COURSE_AMOUNT_PAISE,
+                amount: order.amount,
                 razorpay_payment_id: paidPayment.id,
                 razorpay_signature: 'server-verified-order-status',
                 status: 'paid',
@@ -300,6 +306,11 @@ export const verifyCoursePayment = async (req, res, next) => {
             return next(new ErrorApp('Course not found', 404));
         }
 
+        const order = await razorpay.orders.fetch(razorpay_order_id);
+        if (order.notes?.userId !== userId.toString() || order.notes?.courseId !== courseId.toString()) {
+            return next(new ErrorApp('Invalid payment order', 403));
+        }
+
         if (!user.enrolledCourses) {
             user.enrolledCourses = [];
         }
@@ -315,7 +326,7 @@ export const verifyCoursePayment = async (req, res, next) => {
             userId,
             type: 'one-time',
             courseId,
-            amount: COURSE_AMOUNT_PAISE,
+                amount: order.amount,
             razorpay_payment_id,
             razorpay_signature,
             status: 'paid',

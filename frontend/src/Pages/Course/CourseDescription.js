@@ -10,7 +10,8 @@ const CourseDescription = () => {
   const userData = useSelector((state) => state.auth.data);
   const enrolledCourseIds = userData?.enrolledCourses || [];
   const isEnrolled = enrolledCourseIds.some((id) => String(id) === String(course?._id));
-  const canStartLearning = course?.isFree || isEnrolled;
+  const coursePrice = Number(course?.price ?? 0);
+  const canStartLearning = coursePrice === 0 || isEnrolled;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -53,7 +54,7 @@ const CourseDescription = () => {
               </div>
               <div className="p-5 sm:p-6">
                 <p className="text-xs text-slate-400">Course access</p>
-                <p className="mt-1 text-3xl font-bold tracking-tight">{canStartLearning ? "Included" : "₹4,000"}</p>
+                <p className="mt-1 text-3xl font-bold tracking-tight">{canStartLearning ? "Included" : `₹${coursePrice.toLocaleString("en-IN")}`}</p>
                 <p className="mt-2 text-sm text-slate-400">{canStartLearning ? "You have access to this course." : "Access this course with a secure checkout."}</p>
 
                 {canStartLearning ? (
