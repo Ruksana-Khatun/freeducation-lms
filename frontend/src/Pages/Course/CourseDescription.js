@@ -4,43 +4,11 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import Layout from "../../Layout/Layout";
 
-const syllabusHeadings = [
-  "Complete 0-1 Syllabus",
-  "Complete 1-100 Syllabus",
-  "Foundation",
-  "Frontend",
-  "Basic Devops",
-  "Advanced Backend, System Design",
-  "Advanced Devops",
-  "Projects",
-];
-
-const splitCourseDescription = (description = "") => {
-  const text = description.replace(/\s+/g, " ").trim();
-  const syllabusIndex = text.toLowerCase().indexOf("syllabus");
-  if (syllabusIndex < 0) return { introduction: text, sections: [] };
-
-  const introduction = text.slice(0, syllabusIndex).trim();
-  const syllabus = text.slice(syllabusIndex).replace(/^syllabus\s*/i, "");
-  const headingPattern = new RegExp(`(${syllabusHeadings.join("|")})`, "gi");
-  const sections = [];
-  let currentHeading = "Course topics";
-  let currentBody = "";
-
-  syllabus.split(headingPattern).filter(Boolean).forEach((part) => {
-    const matchedHeading = syllabusHeadings.find((heading) => heading.toLowerCase() === part.toLowerCase());
-    if (matchedHeading) {
-      if (currentBody.trim()) sections.push({ heading: currentHeading, body: currentBody.trim() });
-      currentHeading = matchedHeading;
-      currentBody = "";
-    } else {
-      currentBody += ` ${part}`;
-    }
-  });
-  if (currentBody.trim()) sections.push({ heading: currentHeading, body: currentBody.trim() });
-
-  return { introduction, sections };
-};
+const formatDescriptionLines = (description = "") =>
+  description
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
 
 const CourseDescription = () => {
   const { state: course } = useLocation();
@@ -50,7 +18,7 @@ const CourseDescription = () => {
   const isEnrolled = enrolledCourseIds.some((id) => String(id) === String(course?._id));
   const coursePrice = Number(course?.price ?? 0);
   const canStartLearning = coursePrice === 0 || isEnrolled;
-  const descriptionContent = splitCourseDescription(course?.description || "");
+  const descriptionLines = formatDescriptionLines(course?.description || "");
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -75,29 +43,17 @@ const CourseDescription = () => {
               <h1 className="mt-4 max-w-3xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{course.title}</h1>
               <section className="mt-5 max-w-3xl" aria-labelledby="about-course-heading">
                 <h2 id="about-course-heading" className="text-lg font-semibold text-slate-100 sm:text-xl">About this course</h2>
-                {descriptionContent.introduction && <p className="mt-3 text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">{descriptionContent.introduction}</p>}
-                {descriptionContent.sections.length > 0 ? (
-                  <div className="mt-7 space-y-6">
-                    <h3 className="text-base font-semibold text-slate-100">What you’ll learn</h3>
-                    {descriptionContent.sections.map((section, index) => {
-                      const topics = section.body.split(/[,;•]+/).map((topic) => topic.trim()).filter(Boolean);
-                      return (
-                        <section key={`${section.heading}-${index}`}>
-                          <h4 className="font-semibold text-blue-300">{section.heading}</h4>
-                          {topics.length > 1 ? (
-                            <ul className="mt-2 grid gap-x-8 gap-y-2 text-sm leading-6 text-slate-300 sm:grid-cols-2">
-                              {topics.map((topic, topicIndex) => <li key={`${topic}-${topicIndex}`} className="flex gap-2"><span className="text-blue-400">•</span><span>{topic}</span></li>)}
-                            </ul>
-                          ) : (
-                            <p className="mt-2 text-sm leading-6 text-slate-300">{section.body}</p>
-                          )}
-                        </section>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="mt-3 whitespace-pre-line text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">{course.description}</p>
-                )}
+                <div className="mt-3 space-y-3 text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
+                  {descriptionLines.map((line, index) => {
+                    const isBullet = /^[-*•]\s+/.test(line);
+                    const content = isBullet ? line.replace(/^[-*•]\s+/, "") : line;
+                    return isBullet ? (
+                      <p key={`${index}-${line}`} className="flex gap-3"><span className="text-blue-400">•</span><span>{content}</span></p>
+                    ) : (
+                      <p key={`${index}-${line}`}>{line}</p>
+                    );
+                  })}
+                </div>
               </section>
 
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-y border-slate-800 py-5 text-sm text-slate-300">

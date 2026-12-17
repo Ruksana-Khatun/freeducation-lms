@@ -258,7 +258,7 @@ const CreateCourse = () => {
                   type="text"
                   name="description"
                   id="description"
-                  placeholder="Enter the course description"
+                  placeholder={"Write the course description. Use a new line for each paragraph; start topic lines with - or • for bullets."}
                   className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-white outline-none focus:border-blue-500 h-24 overflow-y-scroll resize-none"
                   value={userInput.description}
                   onChange={handleUserInput}
