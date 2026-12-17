@@ -57,20 +57,30 @@ const Contact = () => {
 
   return (
     <Layout>
-      <div className="flex items-center justify-center min-h-[90vh] px-4 py-10">
+      <div className="min-h-screen bg-[#080b12] px-5 py-14 text-white sm:px-8">
+        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+          <section>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-400">Contact us</p>
+            <h1 className="mt-3 text-4xl font-bold sm:text-5xl">We’re here to help.</h1>
+            <p className="mt-5 max-w-lg leading-7 text-slate-400">Have a question about courses, your account, or learning on FreeEducation? Send us a message and our team will get back to you.</p>
+            <div className="mt-8 rounded-xl border border-slate-800 bg-[#0d1119] p-5">
+              <p className="text-sm font-semibold text-white">Need help?</p>
+              <p className="mt-2 text-sm text-slate-400">Use the form and include enough detail so we can point you in the right direction.</p>
+            </div>
+          </section>
         <form
           onSubmit={handleFormSubmit}
-          className="flex flex-col items-center justify-center gap-3 p-5 rounded-md text-white shadow-[0_0_10px_black] w-full max-w-md"
+          className="flex w-full flex-col gap-5 rounded-xl border border-slate-800 bg-[#0d1119] p-6 text-white shadow-xl shadow-black/20 sm:p-8"
         >
-          <h1 className="text-2xl sm:text-3xl font-semibold text-center">
-            Contact Form
-          </h1>
+          <h2 className="text-2xl font-semibold">
+            Send a message
+          </h2>
           <div className="flex flex-col w-full gap-1">
             <label className="text-xl font-semibold" htmlFor="name">
               Name
             </label>
             <input
-              className="bg-transparent border px-2 py-1 rounded-sm"
+              className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2.5 outline-none placeholder:text-slate-500 focus:border-blue-500"
               id="name"
               type="text"
               name="name"
@@ -85,7 +95,7 @@ const Contact = () => {
               Email
             </label>
             <input
-              className="bg-transparent border px-2 py-1 rounded-sm"
+              className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2.5 outline-none placeholder:text-slate-500 focus:border-blue-500"
               id="email"
               type="email"
               name="email"
@@ -100,7 +110,7 @@ const Contact = () => {
               Message
             </label>
             <textarea
-              className="bg-transparent border px-2 py-1 rounded-sm resize-none h-40"
+              className="h-40 resize-none rounded-md border border-slate-700 bg-[#080b12] px-3 py-2.5 outline-none placeholder:text-slate-500 focus:border-blue-500"
               name="message"
               id="message"
               placeholder="Enter your message"
@@ -110,12 +120,13 @@ const Contact = () => {
           </div>
 
           <button
-            className="w-full bg-yellow-600 hover:bg-yellow-500 transition-all ease-in-out duration-300 rounded-sm py-2 font-semibold text-lg cursor-pointer"
+            className="w-full cursor-pointer rounded-md bg-gradient-to-r from-blue-500 to-blue-700 py-3 text-lg font-semibold transition hover:brightness-110"
             type="submit"
           >
             Submit
           </button>
         </form>
+        </div>
       </div>
     </Layout>
   );

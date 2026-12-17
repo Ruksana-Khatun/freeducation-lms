@@ -49,8 +49,8 @@ const AdminDashboard = () => {
       {
         label: "User Details",
         data: [allUsersCount, subscribedUsersCount],
-        backgroundColor: ["yellow", "green"],
-        borderColor: ["yellow", "green"],
+        backgroundColor: ["#3b82f6", "#22c55e"],
+        borderColor: ["#60a5fa", "#4ade80"],
         borderWidth: 1,
       },
     ],
@@ -71,13 +71,13 @@ const AdminDashboard = () => {
       "November",
       "December",
     ],
-    fontColor: "white",
+    color: "#cbd5e1",
     datasets: [
       {
         label: "Sales / Month",
         data: monthlySalesRecord,
-        backgroundColor: ["rgb(255, 99, 132)"],
-        borderColor: ["white"],
+        backgroundColor: ["rgba(59, 130, 246, 0.75)"],
+        borderColor: ["#60a5fa"],
         borderWidth: 2,
       },
     ],
@@ -108,15 +108,15 @@ const AdminDashboard = () => {
 
   return (
     <Layout>
-      <div className="min-h-[90vh] pt-5 flex flex-col flex-wrap gap-10 text-white px-4 sm:px-8 lg:px-16">
-        <h1 className="text-center text-2xl sm:text-3xl font-semibold text-yellow-500">
+      <div className="min-h-screen bg-[#080b12] pt-8 pb-12 flex flex-col flex-wrap gap-10 text-white px-4 sm:px-8 lg:px-16">
+        <h1 className="text-center text-2xl sm:text-3xl font-semibold text-blue-400">
           Admin Dashboard
         </h1>
 
         {/* creating the records card and chart for sales and user details */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 m-auto w-full max-w-6xl">
           {/* displaying the users chart and data */}
-          <div className="flex flex-col items-center gap-10 p-5 shadow-lg rounded-md">
+          <div className="flex flex-col items-center gap-10 rounded-xl border border-slate-800 bg-[#0d1119] p-5 shadow-lg shadow-black/20">
             {/* for displaying the pie chart */}
             <div className="w-full max-w-xs sm:max-w-sm md:max-w-md h-80">
               <Pie data={userData} />
@@ -125,16 +125,16 @@ const AdminDashboard = () => {
             {/* card for user data */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 w-full">
               {/* card for registered users */}
-              <div className="flex items-center justify-between py-5 px-5 gap-5 rounded-md shadow-md">
+                <div className="flex items-center justify-between py-5 px-5 gap-5 rounded-md border border-slate-800 bg-[#111720] shadow-md">
                 <div className="flex flex-col items-center">
                   <p className="font-semibold">Registered Users</p>
                   <h3 className="text-4xl font-bold">{allUsersCount}</h3>
                 </div>
-                <FaUsers className="text-yellow-500 text-5xl" />
+                <FaUsers className="text-blue-400 text-5xl" />
               </div>
 
               {/* card for enrolled users */}
-              <div className="flex items-center justify-between py-5 px-5 gap-5 rounded-md shadow-md">
+                <div className="flex items-center justify-between py-5 px-5 gap-5 rounded-md border border-slate-800 bg-[#111720] shadow-md">
                 <div className="flex flex-col items-center">
                   <p className="font-semibold">Subscribed Users</p>
                   <h3 className="text-4xl font-bold">{subscribedUsersCount}</h3>
@@ -145,7 +145,7 @@ const AdminDashboard = () => {
           </div>
 
           {/* displaying the sales chart and data */}
-          <div className="flex flex-col items-center gap-10 p-5 shadow-lg rounded-md">
+          <div className="flex flex-col items-center gap-10 rounded-xl border border-slate-800 bg-[#0d1119] p-5 shadow-lg shadow-black/20">
             {/* for displaying the bar chart */}
             <div className="h-80 relative w-full">
               <Bar className="absolute bottom-0 h-80 w-full" data={salesData} />
@@ -154,7 +154,7 @@ const AdminDashboard = () => {
             {/* card for user data */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 w-full">
               {/* card for registered users */}
-              <div className="flex items-center justify-between py-5 px-5 gap-5 rounded-md shadow-md">
+                <div className="flex items-center justify-between py-5 px-5 gap-5 rounded-md border border-slate-800 bg-[#111720] shadow-md">
                 <div className="flex flex-col items-center">
                   <p className="font-semibold">Subscriptions Count</p>
                   <h3 className="text-4xl font-bold">{allPayments?.count}</h3>
@@ -163,7 +163,7 @@ const AdminDashboard = () => {
               </div>
 
               {/* card for enrolled users */}
-              <div className="flex items-center justify-between py-5 px-5 gap-5 rounded-md shadow-md">
+                <div className="flex items-center justify-between py-5 px-5 gap-5 rounded-md border border-slate-800 bg-[#111720] shadow-md">
                 <div className="flex flex-col items-center">
                   <p className="font-semibold">Total Revenue</p>
                   <h3 className="text-4xl font-bold">
@@ -200,15 +200,15 @@ const AdminDashboard = () => {
                   },
                 });
               }}
-              className="w-fit bg-yellow-500 hover:bg-yellow-600 transition-all ease-in-out duration-300 rounded py-2 px-4 font-semibold text-lg cursor-pointer"
+              className="w-fit cursor-pointer rounded-md bg-gradient-to-r from-blue-500 to-blue-700 px-4 py-2 font-semibold text-lg transition hover:brightness-110"
             >
               Create New Course
             </button>
           </div>
 
-          <div className="bg-black border border-gray-700 rounded-lg overflow-hidden">
-            <table className="w-full bg-black admin-table">
-              <thead className="bg-gray-800">
+          <div className="w-full overflow-x-auto rounded-xl border border-slate-800 bg-[#0d1119]">
+            <table className="w-full min-w-[900px] admin-table">
+              <thead className="bg-[#111720]">
                 <tr>
                   <th className="text-white border-b border-gray-700 p-3 text-left">S No.</th>
                   <th className="text-white border-b border-gray-700 p-3 text-left">Course Title</th>
@@ -223,27 +223,27 @@ const AdminDashboard = () => {
         <tbody className="bg-black">
   {myCourses?.map((element, index) => {
     return (
-      <tr key={element?._id} className="border-b border-gray-700 hover:bg-gray-900 bg-black">
-        <td className="text-white p-3 bg-black">{index + 1}</td>
-        <td className="text-white p-3 bg-black">
+      <tr key={element?._id} className="border-b border-slate-800 hover:bg-[#111720] bg-[#0d1119]">
+        <td className="text-white p-3 bg-[#0d1119]">{index + 1}</td>
+        <td className="text-white p-3 bg-[#0d1119]">
           <textarea
             readOnly
-            className="w-40 h-auto bg-black resize-none text-white border-none outline-none"
+            className="w-40 h-auto bg-transparent resize-none text-white border-none outline-none"
             value={element?.title}
           ></textarea>
         </td>
-        <td className="text-white p-3 bg-black">{element?.category}</td>
-        <td className="text-white p-3 bg-black">{element?.createdBy}</td>
-        <td className="text-white p-3 bg-black">{element?.numberOfLectures}</td>
-        <td className="max-w-28 overflow-hidden text-ellipsis whitespace-nowrap text-white p-3 bg-black">
+        <td className="text-white p-3 bg-[#0d1119]">{element?.category}</td>
+        <td className="text-white p-3 bg-[#0d1119]">{element?.createdBy}</td>
+        <td className="text-white p-3 bg-[#0d1119]">{element?.numberOfLectures}</td>
+        <td className="max-w-28 overflow-hidden text-ellipsis whitespace-nowrap text-white p-3 bg-[#0d1119]">
           <textarea
             readOnly
-            className="w-80 h-auto bg-black resize-none text-white border-none outline-none"
+            className="w-80 h-auto bg-transparent resize-none text-white border-none outline-none"
             value={element?.description}
           ></textarea>
         </td>
 
-        <td className="flex items-center gap-4 p-3 bg-black">
+        <td className="flex items-center gap-4 p-3 bg-[#0d1119]">
           <button
             onClick={() =>
               navigate("/course/create", {
@@ -255,7 +255,7 @@ const AdminDashboard = () => {
                 },
               })
             }
-            className="bg-yellow-500 hover:bg-yellow-600 transition-all ease-in-out duration-300 text-xl py-2 px-4 rounded-md font-bold"
+            className="bg-blue-600 hover:bg-blue-500 transition text-xl py-2 px-4 rounded-md font-bold"
           >
             <MdOutlineModeEdit />
           </button>

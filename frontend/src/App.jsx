@@ -23,6 +23,7 @@ import DisplayLectures from "./Pages/Dashboard/DisplayLectures";
 import RequireAuth from "./Components/Auth/RequireAuth";
 import NotRequireAuth from "./Components/Auth/NotRequireAuth";
 import Denied from "./Pages/Denied";
+import LegalPage from "./Pages/LegalPage";
 
 const App = () => {
   return (
@@ -32,6 +33,9 @@ const App = () => {
         <Route path="/courses" element={<CourseList />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/about" element={<About />} />
+        <Route path="/terms" element={<LegalPage type="terms" />} />
+        <Route path="/privacy" element={<LegalPage type="privacy" />} />
+        <Route path="/refund" element={<LegalPage type="refund" />} />
         <Route path="/denied" element={<Denied />} />
         <Route path="/forgetpassword" element={<ForgetPassword />} />
         <Route path="/password-reset/:resetToken" element={<ResetPassword />} />

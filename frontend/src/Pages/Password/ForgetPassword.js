@@ -37,11 +37,11 @@ const ForgetPassword = () => {
   return (
     <Layout>
       {/* forget password container */}
-      <div className="flex items-center justify-center min-h-[90vh] px-4 py-10">
+      <div className="flex items-center justify-center min-h-[90vh] bg-[#080b12] px-4 py-10 text-slate-100">
         {/* forget password card */}
         <form
           onSubmit={handleFormSubmit}
-          className="flex flex-col justify-center gap-6 rounded-lg p-4 text-white w-full max-w-sm shadow-[0_0_10px_black]"
+          className="flex w-full max-w-sm flex-col justify-center gap-6 rounded-xl border border-slate-800 bg-[#10151f] p-6 text-slate-100 shadow-xl shadow-black/30"
         >
           <h1 className="text-center text-2xl sm:text-3xl font-bold">
             Forget Password
@@ -59,14 +59,14 @@ const ForgetPassword = () => {
               name="email"
               id="email"
               placeholder="Enter your registered email"
-              className="bg-transparent px-2 py-1 border"
+              className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-slate-100 outline-none placeholder:text-slate-500 focus:border-blue-500"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
             />
           </div>
 
           <button
-            className="w-full bg-yellow-600 hover:bg-yellow-500 transition-all ease-in-out duration-300 rounded-sm py-2 font-semibold text-lg cursor-pointer"
+            className="w-full rounded-md bg-gradient-to-r from-blue-500 to-blue-700 py-2.5 text-lg font-semibold text-white shadow-lg shadow-blue-950/40 transition hover:brightness-110 cursor-pointer"
             type="submit"
           >
             Get Verification Link
@@ -74,7 +74,7 @@ const ForgetPassword = () => {
 
           <p className="text-center">
             Already have an account ?{" "}
-            <Link to={"/login"} className="link text-accent cursor-pointer">
+            <Link to={"/login"} className="cursor-pointer text-blue-300 transition hover:text-blue-200">
               Login
             </Link>
           </p>

@@ -50,13 +50,13 @@ const Layout = ({ children }) => {
   return (
     <div className="min-h-screen flex flex-col bg-black">
       {/* Top navbar for medium+ screens */}
-      <header className="hidden md:flex fixed top-0 left-0 right-0 z-40 h-[76px] border-b border-white/10 bg-[#090c12]/95 text-white px-6 lg:px-8 items-center justify-between backdrop-blur">
+      <header className="hidden md:flex fixed top-0 left-0 right-0 z-40 h-[68px] border-b border-white/10 bg-[#080b12]/95 text-white px-6 lg:px-8 items-center justify-between backdrop-blur">
         <Link to="/" className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-blue-400">
           <img src={logo} alt="FreeEducation logo" className="h-9 w-9 rounded-full bg-white object-cover" />
           FreeEducation
         </Link>
 
-        <label className="flex w-full max-w-md items-center gap-3 rounded-md border border-slate-700/80 bg-[#111720] px-3 py-2 text-slate-400 focus-within:border-blue-500">
+        <label className="mx-8 flex w-full max-w-md items-center gap-3 rounded-md border border-slate-800 bg-[#111720] px-3 py-2 text-slate-400 focus-within:border-blue-500">
           <FiSearch className="h-4 w-4" />
           <input aria-label="Search courses" placeholder="Search courses" className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500" onKeyDown={(event) => event.key === "Enter" && navigate("/courses")} />
         </label>
@@ -142,7 +142,7 @@ const Layout = ({ children }) => {
       </header>
 
       {/* Mobile navbar + slide-in menu */}
-      <header className="md:hidden fixed top-0 left-0 right-0 z-40 bg-black/90 text-white px-4 py-3 flex items-center justify-between backdrop-blur">
+      <header className="md:hidden fixed top-0 left-0 right-0 z-40 border-b border-white/10 bg-[#080b12]/95 text-white px-4 py-3 flex items-center justify-between backdrop-blur">
         <Link to="/" className="flex items-center gap-2 text-lg font-bold tracking-tight text-blue-400" onClick={closeMobileMenu}>
           <img src={logo} alt="FreeEducation logo" className="h-8 w-8 rounded-full bg-white object-cover" />
           FreeEducation
@@ -255,7 +255,7 @@ const Layout = ({ children }) => {
       )}
 
       {/* Main content with top padding so it doesn't hide under navbar */}
-      <main className="flex-1 pt-16 md:pt-20">{children}</main>
+      <main className="flex-1 bg-[#080b12] pt-16 md:pt-[68px]">{children}</main>
 
       {/* Footer */}
       <Footer />
