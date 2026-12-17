@@ -29,7 +29,7 @@ const CourseDescription = () => {
             <span className="truncate text-slate-200">{course.title}</span>
           </nav>
 
-          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+          <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_20rem] md:gap-8 xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-12">
             <section className="min-w-0 py-2 sm:py-8">
               {course.category && <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-400">{course.category}</p>}
               <h1 className="mt-4 max-w-3xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{course.title}</h1>
@@ -47,7 +47,7 @@ const CourseDescription = () => {
               </section>
             </section>
 
-            <aside className="w-full overflow-hidden rounded-xl border border-slate-700 bg-[#11161d] shadow-xl shadow-black/20 lg:sticky lg:top-24">
+            <aside className="w-full min-w-0 overflow-hidden rounded-xl border border-slate-700 bg-[#11161d] shadow-xl shadow-black/20 md:sticky md:top-24">
               <div className="aspect-video bg-gradient-to-br from-blue-950 to-slate-900">
                 {course.thumbnail?.secure_url ? (
                   <img src={course.thumbnail.secure_url} alt={`${course.title} course thumbnail`} className="h-full w-full object-cover" />
