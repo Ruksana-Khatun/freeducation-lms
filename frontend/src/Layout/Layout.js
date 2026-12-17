@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
-import { FiChevronDown, FiLogOut, FiMenu, FiUser } from "react-icons/fi";
+import { FiChevronDown, FiLogOut, FiMenu, FiSearch, FiUser } from "react-icons/fi";
 import { Link, useNavigate } from "react-router-dom";
 import { AiFillCloseCircle } from "react-icons/ai";
 import Footer from "../Components/Footer";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../Redux/authSlice";
+import logo from "../Assets/Images/QuotesPersonalityImage/logo.webp";
 
 const Layout = ({ children }) => {
   const dispatch = useDispatch();
@@ -49,25 +50,18 @@ const Layout = ({ children }) => {
   return (
     <div className="min-h-screen flex flex-col bg-black">
       {/* Top navbar for medium+ screens */}
-      <header className="hidden md:flex fixed top-0 left-0 right-0 z-40 bg-black/90 text-white px-8 py-4 items-center justify-between backdrop-blur">
-        <Link to="/" className="text-xl font-bold tracking-wide">
-          Course<span className="text-yellow-400">Enrol</span>
+      <header className="hidden md:flex fixed top-0 left-0 right-0 z-40 h-[76px] border-b border-white/10 bg-[#090c12]/95 text-white px-6 lg:px-8 items-center justify-between backdrop-blur">
+        <Link to="/" className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-blue-400">
+          <img src={logo} alt="FreeEducation logo" className="h-9 w-9 rounded-full bg-white object-cover" />
+          FreeEducation
         </Link>
 
-        <nav className="flex items-center gap-6 text-sm font-medium">
-          <Link to="/" className="hover:text-yellow-400 transition-colors">
-            Home
-          </Link>
-          <Link to="/courses" className="hover:text-yellow-400 transition-colors">
-            All Courses
-          </Link>
-          <Link to="/contact" className="hover:text-yellow-400 transition-colors">
-            Contact Us
-          </Link>
-          <Link to="/about" className="hover:text-yellow-400 transition-colors">
-            About Us
-          </Link>
+        <label className="flex w-full max-w-md items-center gap-3 rounded-md border border-slate-700/80 bg-[#111720] px-3 py-2 text-slate-400 focus-within:border-blue-500">
+          <FiSearch className="h-4 w-4" />
+          <input aria-label="Search courses" placeholder="Search courses" className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500" onKeyDown={(event) => event.key === "Enter" && navigate("/courses")} />
+        </label>
 
+        <nav className="flex items-center gap-3 text-sm font-medium">
           {isLoggedIn && role === "ADMIN" && (
             <Link
               to="/admin/dashboard"
@@ -81,15 +75,15 @@ const Layout = ({ children }) => {
             <>
               <Link
                 to="/login"
-                className="px-4 py-1 rounded-md border border-yellow-500 hover:bg-yellow-500 hover:text-black transition-colors"
+                className="rounded-md bg-slate-100 px-4 py-2 text-slate-950 transition-colors hover:bg-white"
               >
                 Login
               </Link>
               <Link
                 to="/signup"
-                className="px-4 py-1 rounded-md bg-yellow-500 text-black hover:bg-yellow-400 transition-colors"
+                className="rounded-md bg-gradient-to-r from-blue-500 to-blue-700 px-4 py-2 text-white transition hover:brightness-110"
               >
-                Signup
+                Join now
               </Link>
             </>
           )}
@@ -149,8 +143,9 @@ const Layout = ({ children }) => {
 
       {/* Mobile navbar + slide-in menu */}
       <header className="md:hidden fixed top-0 left-0 right-0 z-40 bg-black/90 text-white px-4 py-3 flex items-center justify-between backdrop-blur">
-        <Link to="/" className="text-lg font-bold tracking-wide" onClick={closeMobileMenu}>
-          Course<span className="text-yellow-400">Enrol</span>
+        <Link to="/" className="flex items-center gap-2 text-lg font-bold tracking-tight text-blue-400" onClick={closeMobileMenu}>
+          <img src={logo} alt="FreeEducation logo" className="h-8 w-8 rounded-full bg-white object-cover" />
+          FreeEducation
         </Link>
         <button onClick={openMobileMenu} aria-label="Open menu">
           <FiMenu size={28} className="text-white" />
@@ -225,7 +220,7 @@ const Layout = ({ children }) => {
                     onClick={closeMobileMenu}
                     className="block w-full text-center px-4 py-2 rounded-md border border-yellow-500 font-semibold"
                   >
-                    Signup
+                    Join now
                   </Link>
                 </>
               )}
