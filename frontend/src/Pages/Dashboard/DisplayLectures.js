@@ -101,7 +101,9 @@ const DisplayLectures = () => {
             )}
             <div className="space-y-2">
               <h2 className="text-lg font-semibold text-white">{lectures?.[currentVideoIndex]?.title}</h2>
-              <p className="text-sm leading-6 text-slate-400">{lectures?.[currentVideoIndex]?.description}</p>
+              {lectures?.[currentVideoIndex]?.fileType !== "pdf" && lectures?.[currentVideoIndex]?.description && (
+                <p className="text-sm leading-6 text-slate-400">{lectures[currentVideoIndex].description}</p>
+              )}
               {lectures &&
                 lectures[currentVideoIndex]?.fileType !== "pdf" &&
                 lectures[currentVideoIndex]?.file?.secure_url && (
