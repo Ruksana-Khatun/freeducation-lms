@@ -24,10 +24,6 @@ const courseSchema = new Schema(
           type: String,
           required: [true, 'Lecture title is required'],
         },
-        description: {
-          type: String,
-          default: '',
-        },
         fileType: {
           type: String,
           enum: ['video', 'pdf', 'telegram'],
