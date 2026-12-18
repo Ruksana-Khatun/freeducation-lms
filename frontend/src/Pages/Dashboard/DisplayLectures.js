@@ -58,7 +58,6 @@ const DisplayLectures = () => {
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-5">
           <header className="flex flex-wrap items-end justify-between gap-2 border-b border-slate-800 pb-4">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-blue-400">Course classroom</p>
               <h1 className="mt-1 text-xl font-bold text-white sm:text-2xl">{courseDetails?.title}</h1>
             </div>
             <p className="text-sm text-slate-400">{lectures?.length || 0} lectures</p>
