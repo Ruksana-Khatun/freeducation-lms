@@ -39,7 +39,6 @@ export const addCourseLecture = createAsyncThunk(
       formData.append("telegramLink", data.telegramLink);
     }
     formData.append("title", data.title);
-    formData.append("description", data.description);
 
     try {
       let res = axiosInstance.post(`/course/${data.id}`, formData);

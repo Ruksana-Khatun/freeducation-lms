@@ -26,7 +26,7 @@ const courseSchema = new Schema(
         },
         description: {
           type: String,
-          required: [true, 'Lecture description is required'],
+          default: '',
         },
         fileType: {
           type: String,

@@ -18,7 +18,6 @@ const AddLectures = () => {
     telegramLink: "",
     sourceType: "telegram", // "telegram" | "file"
     title: "",
-    description: "",
     videoSrc: "",
   });
 
@@ -39,9 +38,8 @@ const AddLectures = () => {
   const handleFormSubmit = async (event) => {
     event.preventDefault();
 
-    // checking for the empty fields
-    if (!userInput.title || !userInput.description) {
-      toast.error("Title and description are mandatory");
+    if (!userInput.title.trim()) {
+      toast.error("Lecture title is required");
       return;
     }
 
@@ -63,7 +61,6 @@ const AddLectures = () => {
         telegramLink: "",
         sourceType: userInput.sourceType,
         title: "",
-        description: "",
         videoSrc: "",
       });
     }
@@ -100,13 +97,6 @@ const AddLectures = () => {
               className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-white outline-none focus:border-blue-500"
             />
 
-            <textarea
-              name="description"
-              value={userInput.description}
-              onChange={handleInputChange}
-              placeholder="Enter the description for lecture"
-              className="resize-none overflow-y-scroll h-24 rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-white outline-none focus:border-blue-500"
-            />
             <div className="flex gap-2">
               <button
                 type="button"

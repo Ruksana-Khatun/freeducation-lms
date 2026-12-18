@@ -172,10 +172,10 @@ const parseTelegramLink = (link) => {
 
 const addLectureToCourseBYid = async (req, res, next) => {
   try {
-    const { title, description, telegramLink, telegramChannelId, telegramMessageId } = req.body;
+    const { title, description = "", telegramLink, telegramChannelId, telegramMessageId } = req.body;
     const id = req.params.id;
-    if (!title || !description) {
-      return next(new ErrorApp("Please provide all required fields", 400));
+    if (!title?.trim()) {
+      return next(new ErrorApp("Lecture title is required", 400));
     }
     const course = await Course.findById(id);
     if (!course) {
