@@ -54,19 +54,21 @@ const DisplayLectures = () => {
   }, []);
   return (
     <Layout>
-      <div className="flex min-h-[90vh] flex-col items-center justify-center gap-8 bg-[#080b12] px-4 py-8 text-white sm:px-6 lg:px-8">
-        {/* displaying the course name */}
+      <div className="min-h-[90vh] bg-[#080b12] px-4 py-6 text-white sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-5">
+          <header className="flex flex-wrap items-end justify-between gap-2 border-b border-slate-800 pb-4">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-blue-400">Course classroom</p>
+              <h1 className="mt-1 text-xl font-bold text-white sm:text-2xl">{courseDetails?.title}</h1>
+            </div>
+            <p className="text-sm text-slate-400">{lectures?.length || 0} lectures</p>
+          </header>
 
-        <h1 className="text-center text-2xl font-semibold text-blue-400">
-          Course Name : {courseDetails?.title}
-        </h1>
-
-        <div className="flex w-full max-w-6xl flex-col justify-center gap-6 lg:flex-row lg:gap-8">
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,1fr)]">
           {/* left section for playing the video and displaying course details to admin */}
-          {console.log(lectures[currentVideoIndex])}
-          <div className="w-full min-w-0 space-y-5 rounded-xl border border-slate-800 bg-[#0d1119] p-4 shadow-lg shadow-black/20 lg:w-1/2">
+          <section className="h-fit min-w-0 space-y-4 rounded-xl border border-slate-800 bg-[#0d1119] p-3 shadow-lg shadow-black/20 sm:p-4">
             {lectures && lectures[currentVideoIndex]?.fileType === "pdf" ? (
-              <div className="p-6 border border-gray-700 rounded-lg text-center space-y-4 bg-zinc-900/60">
+              <div className="flex aspect-video flex-col items-center justify-center space-y-4 rounded-lg border border-slate-700 bg-[#080b12] p-6 text-center">
                 <p className="text-sm font-medium text-gray-200">
                   PDF Lecture / Notes
                 </p>
@@ -75,14 +77,14 @@ const DisplayLectures = () => {
                     href={getLectureStreamUrl(lectures[currentVideoIndex]?.file?.secure_url)}
                     target="_blank"
                     rel="noreferrer"
-                    className="bg-blue-600 hover:bg-blue-500 text-black px-4 py-2 rounded-md font-semibold text-sm transition-colors"
+                    className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-500"
                   >
                     Open PDF
                   </a>
                   <a
                     href={getLectureStreamUrl(lectures[currentVideoIndex]?.file?.secure_url)}
                     download
-                    className="border border-blue-500 text-blue-300 hover:bg-blue-600 hover:text-black px-4 py-2 rounded-md font-semibold text-sm transition-colors"
+                    className="rounded-md border border-blue-500 px-4 py-2 text-sm font-semibold text-blue-300 transition-colors hover:bg-blue-600 hover:text-white"
                   >
                     Download PDF
                   </a>
@@ -90,43 +92,33 @@ const DisplayLectures = () => {
               </div>
             ) : (
               <video
-                className="object-fill rounded-tl-lg rounded-tr-lg w-full"
+                className="aspect-video w-full rounded-lg bg-black object-contain"
                 src={getLectureStreamUrl(lectures && lectures[currentVideoIndex]?.file?.secure_url)}
                 controls
                 disablePictureInPicture
                 controlsList="nodownload"
               ></video>
             )}
-            <div>
-              <h1>
-                <span className="text-blue-400">Title : </span>
-                {lectures && lectures[currentVideoIndex]?.title}
-              </h1>
-              <p>
-                {" "}
-                <span className="text-blue-400 line-clamp-4">
-                  Description :{" "}
-                </span>
-                {lectures && lectures[currentVideoIndex]?.description}
-              </p>
+            <div className="space-y-2">
+              <h2 className="text-lg font-semibold text-white">{lectures?.[currentVideoIndex]?.title}</h2>
+              <p className="text-sm leading-6 text-slate-400">{lectures?.[currentVideoIndex]?.description}</p>
               {lectures &&
                 lectures[currentVideoIndex]?.fileType !== "pdf" &&
                 lectures[currentVideoIndex]?.file?.secure_url && (
                   <a
                     href={getLectureDownloadUrl(lectures[currentVideoIndex])}
                     download
-                    className="mt-3 inline-block w-full text-center bg-blue-600 hover:bg-blue-500 text-black font-semibold py-2 px-4 rounded-md text-sm transition-colors"
+                    className="mt-2 inline-block w-full rounded-md bg-blue-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-blue-500"
                   >
                     Download Lecture
                   </a>
                 )}
             </div>
-          </div>
+          </section>
 
-          {/* right section for displaying all the lectures of the course */}
-          <ul className="w-full min-w-0 space-y-4 rounded-xl border border-slate-800 bg-[#0d1119] p-4 shadow-lg shadow-black/20 lg:w-1/2">
-            <li className="font-semibold text-xl text-blue-400 flex items-center justify-between">
-              <p>Lectures List</p>
+          <section className="h-fit min-w-0 rounded-xl border border-slate-800 bg-[#0d1119] p-3 shadow-lg shadow-black/20 sm:p-4">
+            <header className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="font-semibold text-white">Course content</h2>
               {role === "ADMIN" && (
                 <button
                   onClick={() =>
@@ -134,40 +126,28 @@ const DisplayLectures = () => {
                       state: { ...courseDetails },
                     })
                   }
-                  className="btn-primary px-2 py-1 rounded-md font-semibold text-sm"
+                  className="rounded-md bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-500 sm:text-sm"
                 >
                   Add New Lecture
                 </button>
               )}
-            </li>
-            {lectures &&
-              lectures.map((element, index) => {
-                return (
-                  <li className="space-y-2" key={element._id}>
-                    <p
-                      className="cursor-pointer"
-                      onClick={() => setCurrentVideoIndex(index)}
-                    >
-                      <span className="text-blue-400">
-                        {" "}
-                        Lecture {index + 1} :{" "}
-                      </span>
-                      {element?.title}
-                    </p>
-                    {role === "ADMIN" && (
-                      <button
-                        onClick={() =>
-                          handleLectureDelete(courseDetails?._id, element?._id)
-                        }
-                        className="btn-primary px-2 py-1 rounded-md font-semibold text-sm"
-                      >
-                        Delete Lecture
-                      </button>
-                    )}
-                  </li>
-                );
-              })}
-          </ul>
+            </header>
+            <ol className="max-h-[32rem] space-y-2 overflow-y-auto pr-1">
+              {lectures?.map((element, index) => (
+                <li key={element._id}>
+                  <div className={`flex items-start gap-2 rounded-lg border p-2 transition ${currentVideoIndex === index ? "border-blue-500/60 bg-blue-950/30" : "border-transparent hover:border-slate-700 hover:bg-[#111720]"}`}>
+                    <button type="button" onClick={() => setCurrentVideoIndex(index)} aria-current={currentVideoIndex === index ? "true" : undefined} className="flex min-w-0 flex-1 items-start gap-3 text-left">
+                      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-semibold ${currentVideoIndex === index ? "bg-blue-600 text-white" : "bg-slate-800 text-slate-300"}`}>{index + 1}</span>
+                      <span className="min-w-0 pt-1 text-sm leading-5 text-slate-200">{element.title}</span>
+                    </button>
+                    {role === "ADMIN" && <button type="button" onClick={() => handleLectureDelete(courseDetails?._id, element?._id)} className="shrink-0 rounded px-2 py-1 text-xs font-medium text-red-300 transition hover:bg-red-500/10">Delete</button>}
+                  </div>
+                </li>
+              ))}
+              {!lectures?.length && <li className="rounded-lg border border-dashed border-slate-700 p-5 text-center text-sm text-slate-400">No lectures have been added yet.</li>}
+            </ol>
+          </section>
+          </div>
         </div>
       </div>
     </Layout>
