@@ -11,11 +11,11 @@ import {
 import { refreshUserData } from "../../Redux/authSlice";
 import { toast } from "react-hot-toast";
 
-const Checkout = () => {
+const Checkout = ({ selectedCourse, onClose }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { state: locationState } = useLocation();
-  const course = locationState?.course;
+  const course = selectedCourse || locationState?.course;
   const checkoutStarted = useRef(false);
   const [checkoutError, setCheckoutError] = useState("");
   const [orderReady, setOrderReady] = useState(false);
@@ -90,7 +90,8 @@ const Checkout = () => {
       modal: {
         ondismiss: () => {
           pollingActive = false;
-          navigate(-1);
+          if (onClose) onClose();
+          else navigate(-1);
         },
       },
       prefill: {
@@ -157,18 +158,22 @@ const Checkout = () => {
   }, [course, orderReady, razorPayKey, order_id, courseIdForOrder]);
 
   if (!course) return null;
+  if (!checkoutError) return null;
+
+  if (selectedCourse) {
+    return (
+      <div className="mt-3 space-y-2 text-sm">
+        <p role="alert" className="text-red-300">{checkoutError}</p>
+        <button type="button" onClick={onClose} className="ui-secondary-button">Close</button>
+      </div>
+    );
+  }
 
   return (
     <Layout>
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-4 text-center text-slate-200">
-        {checkoutError ? (
-          <>
-            <p role="alert">{checkoutError}</p>
-            <button type="button" onClick={() => navigate(-1)} className="ui-secondary-button">Back to course</button>
-          </>
-        ) : (
-          <p role="status">Opening Razorpay checkout…</p>
-        )}
+        <p role="alert">{checkoutError}</p>
+        <button type="button" onClick={() => navigate(-1)} className="ui-secondary-button">Back to course</button>
       </div>
     </Layout>
   );

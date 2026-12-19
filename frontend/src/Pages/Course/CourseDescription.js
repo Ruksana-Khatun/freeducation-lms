@@ -1,8 +1,9 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { FiBookOpen, FiCheck, FiClock, FiUser } from "react-icons/fi";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import Layout from "../../Layout/Layout";
+import Checkout from "../Payment/Checkout";
 
 const formatDescriptionLines = (description = "") =>
   description
@@ -13,6 +14,7 @@ const formatDescriptionLines = (description = "") =>
 const CourseDescription = () => {
   const { state: course } = useLocation();
   const navigate = useNavigate();
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const userData = useSelector((state) => state.auth.data);
   const enrolledCourseIds = userData?.enrolledCourses || [];
   const isEnrolled = enrolledCourseIds.some((id) => String(id) === String(course?._id));
@@ -80,8 +82,9 @@ const CourseDescription = () => {
                 {canStartLearning ? (
                   <button type="button" onClick={() => navigate("/course/displaylectures", { state: { ...course } })} className="ui-primary-button mt-5 w-full">Start learning</button>
                 ) : (
-                  <button type="button" onClick={() => navigate("/checkout", { state: { course } })} className="ui-primary-button mt-5 w-full">Buy now</button>
+                  <button type="button" onClick={() => setIsCheckoutOpen(true)} disabled={isCheckoutOpen} className="ui-primary-button mt-5 w-full disabled:opacity-60">Buy now</button>
                 )}
+                {isCheckoutOpen && <Checkout selectedCourse={course} onClose={() => setIsCheckoutOpen(false)} />}
 
                 <ul className="mt-5 space-y-3 border-t border-slate-800 pt-5 text-sm text-slate-300">
                   <li className="flex items-center gap-2"><FiCheck className="shrink-0 text-blue-400" />{course.numberOfLectures || 0} course lectures</li>
