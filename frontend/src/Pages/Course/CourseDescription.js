@@ -43,8 +43,7 @@ const CourseDescription = () => {
             <section className="min-w-0 py-2 sm:py-8">
               {course.category && <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-400">{course.category}</p>}
               <h1 className="mt-4 max-w-3xl break-words text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{course.title}</h1>
-              <section className="mt-5 max-w-3xl" aria-labelledby="about-course-heading">
-                <h2 id="about-course-heading" className="text-lg font-semibold text-slate-100 sm:text-xl">About this course</h2>
+              <section className="mt-5 max-w-3xl" aria-label="Course description">
                 <div className="mt-3 space-y-3 break-words text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
                   {descriptionLines.map((line, index) => {
                     const isBullet = /^[-*•]\s+/.test(line);
