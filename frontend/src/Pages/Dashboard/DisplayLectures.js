@@ -262,9 +262,9 @@ const DisplayLectures = () => {
                       href={getLectureDownloadUrl(currentLecture)}
                       aria-label="Download video"
                       title="Download video"
-                      className={`absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-blue-600 ${keyboardFocusStyles}`}
+                      className={`absolute bottom-8 right-12 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-blue-600 ${keyboardFocusStyles}`}
                     >
-                      <FiDownload className="h-5 w-5" aria-hidden="true" />
+                      <FiDownload className="h-4 w-4" aria-hidden="true" />
                     </a>
                   )}
                   {isVideoLoading && !hasVideoError && (
