@@ -668,22 +668,6 @@ const DisplayLectures = () => {
                   {studyStatus === "failed" && studyError && <p className="mt-2 text-sm text-amber-300" role="alert">Could not load saved notes: {studyError}</p>}
                 </section>
               )}
-              <div className="mb-4 rounded-lg border border-slate-800 bg-[#080b12] p-3">
-                <div className="flex items-center justify-between gap-3 text-xs">
-                  <span className="font-medium text-slate-300">Course progress</span>
-                  <span className="text-slate-400">{completedLessons} of {lectures.length} lessons · {courseProgressPercent}%</span>
-                </div>
-                <div
-                  className="mt-2 h-2 overflow-hidden rounded-full bg-slate-800"
-                  role="progressbar"
-                  aria-label="Course completion"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={courseProgressPercent}
-                >
-                  <div className="h-full rounded-full bg-blue-500 transition-all" style={{ width: `${courseProgressPercent}%` }} />
-                </div>
-              </div>
               {studyTab === "lessons" && (
                 <div className="mb-3 flex flex-col gap-2 sm:flex-row">
                   <label className="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-md border border-slate-700 bg-[#080b12] px-3 text-slate-400 focus-within:border-blue-500">
