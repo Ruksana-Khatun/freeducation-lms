@@ -257,6 +257,16 @@ const DisplayLectures = () => {
                       setHasVideoError(true);
                     }}
                   />
+                  {!hasVideoError && (
+                    <a
+                      href={getLectureDownloadUrl(currentLecture)}
+                      aria-label="Download video"
+                      title="Download video"
+                      className={`absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-blue-600 ${keyboardFocusStyles}`}
+                    >
+                      <FiDownload className="h-5 w-5" aria-hidden="true" />
+                    </a>
+                  )}
                   {isVideoLoading && !hasVideoError && (
                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/60 text-sm text-slate-200" role="status" aria-live="polite">Loading lesson video...</div>
                   )}
@@ -296,12 +306,6 @@ const DisplayLectures = () => {
                 </div>
               )}
 
-              {currentLecture && !isPdfLecture && lectureStreamUrl && !hasVideoError && (
-                <a href={getLectureDownloadUrl(currentLecture)} className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-slate-700 bg-[#111720] px-4 py-2.5 text-sm font-semibold text-slate-200 transition-colors hover:border-blue-500 hover:bg-blue-950/30 hover:text-white ${keyboardFocusStyles}`}>
-                  <FiDownload className="h-4 w-4" aria-hidden="true" />
-                  Download video
-                </a>
-              )}
             </section>
 
             <section className="h-fit min-w-0 rounded-xl border border-slate-800 bg-[#0d1119] p-3 shadow-lg shadow-black/20 sm:p-4 lg:sticky lg:top-24">
