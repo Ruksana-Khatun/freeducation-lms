@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { FiBookOpen, FiSearch } from "react-icons/fi";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import Layout from "../../Layout/Layout";
 import { getAllCourses } from "../../Redux/courseSlice";
 import logo from "../../Assets/Images/QuotesPersonalityImage/logo.webp";
+import CatalogCourseCard from "../../Components/CatalogCourseCard";
 
 const Courses = () => {
   const dispatch = useDispatch();
@@ -46,8 +47,8 @@ const Courses = () => {
   return (
     <Layout>
       <main className="min-h-screen bg-[#080b12] px-5 pb-16 pt-12 text-white sm:px-8 sm:pt-16">
-        <section className="mx-auto max-w-6xl">
-          <div className="mx-auto max-w-3xl text-center">
+        <section className="mx-auto max-w-7xl">
+          <div className="rounded-3xl border border-slate-800 bg-gradient-to-br from-[#14213b] via-[#101720] to-[#0b1018] px-5 py-9 text-left sm:px-10 sm:py-12">
             <div className="inline-flex items-center gap-2 rounded-full border border-slate-800 bg-[#111720] px-3 py-1.5 text-xs text-slate-300">
               <img src={logo} alt="" className="h-6 w-6 rounded-full bg-white object-cover" />
               <span>Programs by FreeEducation</span>
@@ -56,11 +57,11 @@ const Courses = () => {
             <h1 className="mt-6 text-4xl font-extrabold tracking-tight sm:text-5xl">
               Choose your <span className="bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent">learning path</span>
             </h1>
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-slate-400 sm:text-base">
+            <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-400 sm:text-base">
               Explore practical courses and find a path that helps you build useful skills at your own pace.
             </p>
 
-            <div className="mx-auto mt-7 flex max-w-2xl flex-col gap-3 sm:flex-row">
+            <div className="mt-7 flex max-w-2xl flex-col gap-3 sm:flex-row">
               <label className="flex min-w-0 flex-1 items-center gap-3 rounded-md border border-slate-800 bg-[#111720] px-4 py-3 text-slate-400 focus-within:border-blue-500">
                 <FiSearch className="h-5 w-5 shrink-0" />
                 <input
@@ -107,59 +108,9 @@ const Courses = () => {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {filteredCourses.map((course) => (
-                    <article key={course._id} className="group h-full overflow-hidden rounded-lg border border-slate-800 bg-[#0d1119] transition hover:-translate-y-1 hover:border-blue-500/60">
-                      <Link
-                        to="/course/description"
-                        state={{ ...course }}
-                        className="flex h-full flex-col"
-                        aria-label={`View ${course.title}`}
-                      >
-                        <div className="aspect-[16/9] overflow-hidden bg-gradient-to-br from-blue-900/60 to-slate-950">
-                          {course.thumbnail?.secure_url ? (
-                            <img
-                              src={course.thumbnail.secure_url}
-                              alt={course.title}
-                              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                            />
-                          ) : (
-                            <div className="flex h-full items-center justify-center text-blue-300">
-                              <FiBookOpen className="h-10 w-10" />
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="flex flex-1 flex-col p-4">
-                          <span className="rounded-full border border-slate-700 px-2.5 py-1 text-xs text-slate-300">
-                            {course.category}
-                          </span>
-                          <h3 className="mt-3 line-clamp-2 min-h-12 text-base font-semibold text-slate-100">
-                            {course.title}
-                          </h3>
-                          <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-slate-400">
-                            {course.description}
-                          </p>
-
-                          <div className="mt-auto">
-                            <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-800 pt-3 text-xs text-slate-400">
-                              <span className="truncate">{course.createdBy}</span>
-                              <span className="shrink-0">
-                                {course.numberOfLectures || 0} {course.numberOfLectures === 1 ? "lecture" : "lectures"}
-                              </span>
-                            </div>
-                            <div className="mt-3 flex items-center justify-between gap-3">
-                              <p className="text-sm font-semibold text-blue-300">
-                                {Number(course.price ?? 0) > 0
-                                  ? `₹${Number(course.price).toLocaleString("en-IN")}`
-                                  : "Free"}
-                              </p>
-                              <span className="text-sm font-semibold text-blue-300 transition group-hover:text-blue-200">View course <span aria-hidden="true">→</span></span>
-                            </div>
-                          </div>
-                        </div>
-                      </Link>
-                    </article>
+                <CatalogCourseCard key={course._id} course={course} />
               ))}
             </div>
           </section>
