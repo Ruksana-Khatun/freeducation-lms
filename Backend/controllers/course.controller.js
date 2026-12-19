@@ -76,8 +76,6 @@ const createCourse = async (req, res,next) => {
 
         const result = await cloudinary.uploader.upload(normalizedPath, {
           folder: "courses",
-          width: 150,
-          crop: "scale",
         });
 
         if (result) {
