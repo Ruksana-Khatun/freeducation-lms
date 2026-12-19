@@ -46,7 +46,7 @@ const Courses = () => {
 
   return (
     <Layout>
-      <main className="min-h-screen bg-[#080b12] px-5 pb-16 pt-12 text-white sm:px-8 sm:pt-16">
+      <main className="min-h-screen bg-[#080b12] px-5 pb-16 pt-8 text-white sm:px-8 sm:pt-12">
         <section className="mx-auto max-w-7xl">
           <div className="rounded-3xl border border-slate-800 bg-gradient-to-br from-[#14213b] via-[#101720] to-[#0b1018] px-5 py-9 text-left sm:px-10 sm:py-12">
             <div className="inline-flex items-center gap-2 rounded-full border border-slate-800 bg-[#111720] px-3 py-1.5 text-xs text-slate-300">
@@ -127,7 +127,7 @@ const Courses = () => {
                     setSearchTerm("");
                     setSearchParams({});
                   }}
-                  className="mt-5 rounded-md border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-blue-500 hover:text-white"
+                  className="ui-secondary-button mt-5"
                 >
                   Clear filters
                 </button>

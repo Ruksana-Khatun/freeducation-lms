@@ -16,7 +16,7 @@ const CatalogCourseCard = ({ course }) => {
       >
         <div className="relative aspect-video overflow-hidden bg-gradient-to-br from-blue-950 to-slate-900">
           {course.thumbnail?.secure_url ? (
-            <img src={course.thumbnail.secure_url} alt="" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
+            <img src={course.thumbnail.secure_url} alt="" loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
           ) : (
             <div className="flex h-full items-center justify-center text-blue-300"><FiBookOpen size={40} /></div>
           )}
