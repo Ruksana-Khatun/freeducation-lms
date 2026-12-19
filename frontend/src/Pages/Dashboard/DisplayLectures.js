@@ -446,16 +446,19 @@ const DisplayLectures = () => {
     <Layout>
       <main className="min-h-[90vh] bg-[#080b12] px-4 py-6 text-white sm:px-6 lg:px-8">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-5">
+          <a href="#lesson-player" className="sr-only rounded-md bg-blue-600 px-4 py-2 text-white focus:not-sr-only focus:self-start">
+            Skip to lesson player
+          </a>
           <header className="flex flex-wrap items-end justify-between gap-2 border-b border-slate-800 pb-4">
             <div className="min-w-0">
               <p className="text-xs font-medium uppercase tracking-wide text-blue-300">Course classroom</p>
-              <h1 className="mt-1 truncate text-xl font-bold text-white sm:text-2xl">{courseDetails?.title}</h1>
+              <h1 className="mt-1 break-words text-xl font-bold text-white sm:text-2xl">{courseDetails?.title}</h1>
             </div>
             <p className="text-sm text-slate-400">{lectures.length} {lectures.length === 1 ? "lecture" : "lectures"}</p>
           </header>
 
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,1fr)]">
-            <section className="min-w-0 space-y-4 rounded-xl border border-slate-800 bg-[#0d1119] p-3 shadow-lg shadow-black/20 sm:p-4" aria-label="Current lesson player">
+            <section id="lesson-player" tabIndex={-1} className="min-w-0 space-y-4 rounded-xl border border-slate-800 bg-[#0d1119] p-3 shadow-lg shadow-black/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 sm:p-4" aria-label="Current lesson player">
               {lectureStatus === "loading" && !currentLecture ? (
                 <div className="flex aspect-video items-center justify-center rounded-lg bg-[#080b12] text-sm text-slate-300" role="status">
                   Loading course lessons...
@@ -651,7 +654,7 @@ const DisplayLectures = () => {
                   </button>
                 )}
               </header>
-              <nav className="mb-4 grid grid-cols-5 gap-1 rounded-lg bg-[#080b12] p-1" aria-label="Study tools">
+              <nav className="mb-4 flex flex-wrap gap-1 rounded-lg bg-[#080b12] p-1" aria-label="Study tools">
                 {[
                   ["lessons", "Lessons"],
                   ["notes", "Notes"],
@@ -664,7 +667,7 @@ const DisplayLectures = () => {
                     type="button"
                     onClick={() => setStudyTab(tabId)}
                     aria-pressed={studyTab === tabId}
-                    className={`min-h-9 rounded-md px-2 text-xs font-semibold transition sm:text-sm ${studyTab === tabId ? "bg-blue-600 text-white" : "text-slate-400 hover:bg-slate-800 hover:text-white"} ${keyboardFocusStyles}`}
+                    className={`min-h-11 flex-1 basis-20 rounded-md px-2 text-xs font-semibold transition sm:text-sm ${studyTab === tabId ? "bg-blue-600 text-white" : "text-slate-400 hover:bg-slate-800 hover:text-white"} ${keyboardFocusStyles}`}
                   >
                     {tabLabel}
                   </button>
@@ -694,8 +697,8 @@ const DisplayLectures = () => {
                       type="search"
                       value={lessonSearch}
                       onChange={(event) => setLessonSearch(event.target.value)}
-                      placeholder="Search lessons"
-                      className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
+                      placeholder="Search lessons" aria-label="Search lessons"
+                      className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-blue-400"
                     />
                   </label>
                   <select
@@ -710,7 +713,7 @@ const DisplayLectures = () => {
                   </select>
                 </div>
               )}
-              <ol className="max-h-[32rem] space-y-2 overflow-y-auto pr-1 lg:max-h-[calc(100vh-10rem)]" aria-label="Course lessons">
+              <ol className="space-y-2 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto lg:pr-1" aria-label={`Course ${studyTab}`}>
                 {studyTab === "lessons" && lectureStatus === "loading" && (
                   <li className="rounded-lg border border-slate-800 p-4 text-sm text-slate-400" role="status">Loading course lessons...</li>
                 )}
@@ -722,13 +725,13 @@ const DisplayLectures = () => {
                   return (
                   <li key={lecture._id}>
                     <div className={`flex items-start gap-2 rounded-lg border p-2 transition ${currentVideoIndex === index ? "border-blue-500/60 bg-blue-950/30" : "border-transparent hover:border-slate-700 hover:bg-[#111720]"}`}>
-                      <button type="button" onClick={() => goToLesson(index)} aria-current={currentVideoIndex === index ? "true" : undefined} className={`flex min-w-0 flex-1 items-start gap-3 text-left ${keyboardFocusStyles}`}>
+                      <button type="button" onClick={() => goToLesson(index)} aria-current={currentVideoIndex === index ? "true" : undefined} className={`flex min-h-11 min-w-0 flex-1 items-start gap-3 text-left ${keyboardFocusStyles}`}>
                         <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-semibold ${completedLectureIds.includes(String(lecture._id)) ? "bg-emerald-500/15 text-emerald-300" : currentVideoIndex === index ? "bg-blue-600 text-white" : "bg-slate-800 text-slate-300"}`}>
                           {completedLectureIds.includes(String(lecture._id)) ? <FiCheck aria-hidden="true" /> : index + 1}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block break-words text-sm leading-5 text-slate-200">{lecture.title}</span>
-                          <span className="mt-1 block text-xs text-slate-500">
+                          <span className="mt-1 block text-xs text-slate-400">
                             {completedLectureIds.includes(String(lecture._id)) ? "Completed" : lecture.fileType === "pdf" ? "PDF" : "Video"}
                           </span>
                         </span>
