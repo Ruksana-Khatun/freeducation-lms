@@ -568,37 +568,25 @@ const DisplayLectures = () => {
               )}
 
               {currentLecture && (
-                <div className="flex flex-col gap-4 border-t border-slate-800 pt-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
+                <div className="flex flex-wrap items-start justify-between gap-4 border-t border-slate-800 pt-4">
+                  <div className="min-w-0 flex-1">
                     <p className="text-xs font-medium text-blue-300">
-                      Lesson {currentVideoIndex + 1} of {lectures.length}
+                      {isPdfLecture ? "PDF lesson" : "Video lesson"} · Lesson {currentVideoIndex + 1} of {lectures.length}
                       {!isPdfLecture && videoDuration > 0 && ` · ${formatDuration(videoDuration)}`}
                       {isPdfLecture && " · PDF"}
                     </p>
-                    <h2 className="mt-1 break-words text-lg font-semibold text-white">{currentLecture.title}</h2>
+                    <h2 className="mt-2 truncate text-2xl font-bold tracking-tight text-white sm:text-3xl" title={currentLecture.title}>{currentLecture.title}</h2>
                     {resumeMessage && <p className="mt-1 text-xs text-slate-400" role="status">{resumeMessage}</p>}
                     {!isPdfLecture && videoDuration > 0 && !hasVideoError && (
                       <p className="mt-1 text-xs text-slate-400" aria-live="off">{formatDuration(playbackTime)} / {formatDuration(videoDuration)}</p>
                     )}
                   </div>
-                  <div className="flex shrink-0 gap-2">
-                    <button type="button" onClick={() => goToLesson(currentVideoIndex - 1)} disabled={currentVideoIndex === 0} aria-label="Previous lesson" className={`inline-flex min-h-10 items-center gap-1 rounded-md border border-slate-700 px-3 text-sm font-medium text-slate-200 transition hover:border-blue-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 ${keyboardFocusStyles}`}>
-                      <FiChevronLeft aria-hidden="true" /> Previous
-                    </button>
-                    <button type="button" onClick={() => goToLesson(currentVideoIndex + 1)} disabled={currentVideoIndex >= lectures.length - 1} aria-label="Next lesson" className={`inline-flex min-h-10 items-center gap-1 rounded-md bg-blue-600 px-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40 ${keyboardFocusStyles}`}>
-                      Next <FiChevronRight aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              )}
 
-              {currentLecture && (
-                <div className="flex justify-end">
                   <button
                     type="button"
                     onClick={handleToggleLessonCompletion}
                     aria-pressed={isCurrentLessonComplete}
-                    className={`inline-flex min-h-10 items-center gap-2 rounded-md border px-3 text-sm font-semibold transition ${isCurrentLessonComplete ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20" : "border-slate-700 text-slate-200 hover:border-blue-500 hover:text-white"} ${keyboardFocusStyles}`}
+                    className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition ${isCurrentLessonComplete ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20" : "border-slate-700 text-slate-200 hover:border-blue-500 hover:text-white"} ${keyboardFocusStyles}`}
                   >
                     <FiCheckCircle aria-hidden="true" />
                     {isCurrentLessonComplete ? "Mark as incomplete" : "Mark lesson complete"}
@@ -606,7 +594,35 @@ const DisplayLectures = () => {
                 </div>
               )}
 
-              {currentLecture && (
+
+
+
+
+            </section>
+
+            <section className="h-fit min-w-0">
+
+              <><nav className="mb-4 flex gap-5 overflow-x-auto border-b border-slate-700" aria-label="Study tools">
+                {[
+                  ["practice", "Practice"],
+                  ["bookmarks", "Bookmarks"],
+                  ["resources", "Resources"],
+                  ["notes", "Notes"],
+                  ["discussions", "Discussions"],
+                  ["overview", "Overview"],
+                ].map(([tabId, tabLabel]) => (
+                  <button
+                    key={tabId}
+                    type="button"
+                    onClick={() => setStudyTab(tabId)}
+                    aria-pressed={studyTab === tabId}
+                    className={`min-h-12 shrink-0 border-b-2 px-1 text-sm font-semibold transition ${studyTab === tabId ? "border-red-500 text-white" : "border-transparent text-slate-400 hover:text-white"} ${keyboardFocusStyles}`}
+                  >
+                    {tabLabel}
+                  </button>
+                ))}
+              </nav>
+              {currentLecture && studyTab === "notes" && (
                 <section className="rounded-lg border border-slate-800 bg-[#080b12] p-4" aria-labelledby="lesson-notes-heading">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
@@ -660,30 +676,6 @@ const DisplayLectures = () => {
                   {studyStatus === "failed" && studyError && <p className="mt-2 text-sm text-amber-300" role="alert">Could not load saved notes: {studyError}</p>}
                 </section>
               )}
-
-            </section>
-
-            <section className="h-fit min-w-0 rounded-xl border border-white/10 bg-[#111720] p-3 sm:p-4">
-              <header className="mb-3"><h2 className="font-semibold text-white">Study tools</h2></header>
-              <><nav className="mb-4 flex gap-1 overflow-x-auto rounded-lg bg-[#080b12] p-1" aria-label="Study tools">
-                {[
-                  ["overview", "Overview"],
-                  ["notes", "Notes"],
-                  ["bookmarks", "Bookmarks"],
-                  ["resources", "Resources"],
-                  ["practice", "Practice"],
-                ].map(([tabId, tabLabel]) => (
-                  <button
-                    key={tabId}
-                    type="button"
-                    onClick={() => setStudyTab(tabId)}
-                    aria-pressed={studyTab === tabId}
-                    className={`min-h-11 flex-1 basis-20 rounded-md px-2 text-xs font-semibold transition sm:text-sm ${studyTab === tabId ? "bg-blue-600 text-white" : "text-slate-400 hover:bg-slate-800 hover:text-white"} ${keyboardFocusStyles}`}
-                  >
-                    {tabLabel}
-                  </button>
-                ))}
-              </nav>
               <div className="mb-4 rounded-lg border border-slate-800 bg-[#080b12] p-3">
                 <div className="flex items-center justify-between gap-3 text-xs">
                   <span className="font-medium text-slate-300">Course progress</span>
@@ -797,13 +789,13 @@ const DisplayLectures = () => {
                 {studyTab === "resources" && lectureResources.length === 0 && (
                   <li className="rounded-lg border border-dashed border-slate-700 p-5 text-center text-sm text-slate-400">No resources have been added to these lessons yet.</li>
                 )}
-                {studyTab === "practice" && (
+                {(studyTab === "practice" || studyTab === "discussions") && (
                   <li className="space-y-4">
                     {practice.status === "loading" && <p className="rounded-lg border border-slate-800 p-3 text-sm text-slate-400" role="status">Loading quizzes and discussions…</p>}
                     {practice.status === "failed" && <p className="rounded-lg border border-red-900/60 bg-red-950/20 p-3 text-sm text-red-200" role="alert">{practice.error || "Practice content could not be loaded."}</p>}
                     {practice.actionError && <p className="rounded-lg border border-red-900/60 bg-red-950/20 p-3 text-sm text-red-200" role="alert">{practice.actionError}</p>}
 
-                    <section className="space-y-3" aria-labelledby="lesson-quizzes-heading">
+                    {studyTab === "practice" && <section className="space-y-3" aria-labelledby="lesson-quizzes-heading">
                       <h3 id="lesson-quizzes-heading" className="flex items-center gap-2 font-semibold text-white"><FiTarget aria-hidden="true" /> Quizzes</h3>
                       {practice.status === "succeeded" && practice.quizzes.length === 0 && role !== "ADMIN" && <p className="text-sm text-slate-400">There are no quizzes for this lesson yet.</p>}
                       {practice.quizzes.map((quiz) => {
@@ -870,9 +862,9 @@ const DisplayLectures = () => {
                           <button type="submit" className={`min-h-10 w-full rounded-md bg-blue-600 px-3 text-sm font-semibold text-white hover:bg-blue-500 ${keyboardFocusStyles}`}>Publish quiz</button>
                         </form>
                       )}
-                    </section>
+                    </section>}
 
-                    <section className="space-y-3 border-t border-slate-800 pt-4" aria-labelledby="lesson-discussions-heading">
+                    {studyTab === "discussions" && <section className="space-y-3" aria-labelledby="lesson-discussions-heading">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 id="lesson-discussions-heading" className="flex items-center gap-2 font-semibold text-white"><FiMessageCircle aria-hidden="true" /> Lesson discussion</h3>
                         <select value={discussionSort} onChange={(event) => setDiscussionSort(event.target.value)} aria-label="Sort discussion" className="min-h-9 rounded-md border border-slate-700 bg-[#080b12] px-2 text-xs text-slate-200 outline-none focus:border-blue-500"><option value="latest">Newest first</option><option value="oldest">Oldest first</option></select>
@@ -898,7 +890,7 @@ const DisplayLectures = () => {
                           </article>
                         ))}
                       </div>
-                    </section>
+                    </section>}
                   </li>
                 )}
               </ol></>}
