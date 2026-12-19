@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { createPortal } from "react-dom";
+import CertificateArtwork from "./CertificateArtwork";
+import "./CourseCertificate.css";
 import Layout from "../../Layout/Layout";
 import axiosInstance from "../../Helper/axiosInstance";
 
@@ -37,7 +40,7 @@ const CourseCertificate = () => {
   const certificate = status?.certificate;
   return (
     <Layout>
-      <main className="mx-auto min-h-[75vh] max-w-3xl px-4 py-10 text-white">
+      <main className="mx-auto min-h-[75vh] max-w-5xl px-4 py-10 text-white">
         <Link to="/user/profile" className="text-sm font-semibold text-blue-300 print:hidden">Back to profile</Link>
         <h1 className="mt-4 text-2xl font-bold print:hidden">Course certificate</h1>
         {error && <p role="alert" className="mt-4 text-red-300 print:hidden">{error}</p>}
@@ -57,16 +60,15 @@ const CourseCertificate = () => {
         )}
         {certificate && (
           <>
-            <section className="mt-5 rounded-xl border-2 border-blue-500 bg-[#0d1119] p-8 text-center print:bg-white print:text-black">
-              <p className="text-sm font-semibold uppercase tracking-widest text-blue-400">FreeEducation</p>
-              <h2 className="mt-5 text-3xl font-bold">Certificate of completion</h2>
-              <p className="mt-6 text-slate-400">This certifies that</p>
-              <p className="mt-2 text-2xl font-bold">{certificate.learnerName}</p>
-              <p className="mt-4 text-slate-400">completed the requirements for</p>
-              <p className="mt-2 text-xl font-semibold">{certificate.courseTitle}</p>
-              <p className="mt-6 text-sm text-slate-400">Issued {new Date(certificate.createdAt).toLocaleDateString()}</p>
-              <p className="mt-2 break-all text-xs text-slate-400">Certificate ID {certificate._id}</p>
-            </section>
+            <div className="mt-5">
+              <CertificateArtwork certificate={certificate} />
+            </div>
+            {createPortal(
+              <div className="certificate-print">
+                <CertificateArtwork certificate={certificate} />
+              </div>,
+              document.body
+            )}
             <button onClick={() => window.print()} className="mt-4 rounded-md bg-blue-600 px-5 py-3 font-semibold print:hidden">Print or save as PDF</button>
           </>
         )}
