@@ -48,6 +48,12 @@ const courseSchema = new Schema(
             type: Number,
           },
         },
+        resources: [
+          {
+            title: { type: String, required: true, trim: true },
+            url: { type: String, required: true, trim: true },
+          },
+        ],
       },
     ],
     thumbnail: {

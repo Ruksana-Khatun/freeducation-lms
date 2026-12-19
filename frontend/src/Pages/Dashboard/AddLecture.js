@@ -19,6 +19,8 @@ const AddLectures = () => {
     sourceType: "telegram", // "telegram" | "file"
     title: "",
     videoSrc: "",
+    resourceTitle: "",
+    resourceUrl: "",
   });
 
   // function to handle the input box change
@@ -53,6 +55,11 @@ const AddLectures = () => {
       return;
     }
 
+    if (Boolean(userInput.resourceTitle.trim()) !== Boolean(userInput.resourceUrl.trim())) {
+      toast.error("Enter both the resource name and link, or leave both empty");
+      return;
+    }
+
     const res = await dispatch(addCourseLecture(userInput));
     if (res?.payload?.success) {
       setUserInput({
@@ -62,6 +69,8 @@ const AddLectures = () => {
         sourceType: userInput.sourceType,
         title: "",
         videoSrc: "",
+        resourceTitle: "",
+        resourceUrl: "",
       });
     }
   };
@@ -71,7 +80,7 @@ const AddLectures = () => {
     if (!courseDetails) {
       navigate(-1);
     }
-  }, []);
+  }, [courseDetails, navigate]);
   return (
     <Layout>
       <div className="text-white flex flex-col items-center justify-center gap-10 px-4 sm:px-8 lg:px-16 min-h-[90vh]">
@@ -158,6 +167,26 @@ const AddLectures = () => {
                 />
               </div>
             )}
+
+            <div className="grid gap-2 border-t border-slate-800 pt-3">
+              <p className="text-sm font-semibold text-slate-200">Optional lesson resource</p>
+              <input
+                type="text"
+                name="resourceTitle"
+                value={userInput.resourceTitle}
+                onChange={handleInputChange}
+                placeholder="Resource name (e.g. lesson slides)"
+                className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-sm text-white outline-none focus:border-blue-500"
+              />
+              <input
+                type="url"
+                name="resourceUrl"
+                value={userInput.resourceUrl}
+                onChange={handleInputChange}
+                placeholder="https://..."
+                className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-sm text-white outline-none focus:border-blue-500"
+              />
+            </div>
 
             <button className="btn-primary py-1 font-semibold text-lg">
               Add Lecture

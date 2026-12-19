@@ -4,11 +4,15 @@ import { useLocation, useNavigate } from "react-router-dom";
 import {
   FiCheck,
   FiCheckCircle,
+  FiBookmark,
+  FiBookOpen,
   FiChevronLeft,
   FiChevronRight,
   FiDownload,
   FiFileText,
   FiRefreshCw,
+  FiSave,
+  FiSearch,
 } from "react-icons/fi";
 import Layout from "../../Layout/Layout";
 import {
@@ -17,6 +21,7 @@ import {
 } from "../../Redux/lectureSlice";
 import axiosInstance from "../../Helper/axiosInstance";
 import { getCourseProgress, saveCourseProgress } from "../../Redux/courseProgressSlice";
+import { getLearnerStudy, saveLearnerNote, setLessonBookmark } from "../../Redux/learnerStudySlice";
 
 const keyboardFocusStyles = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d1119]";
 
@@ -70,6 +75,9 @@ const DisplayLectures = () => {
     (state) => state.lecture
   );
   const { role, data: userData } = useSelector((state) => state.auth);
+  const { notes, bookmarkedLectureIds, status: studyStatus, saveStatus: noteSaveStatus } = useSelector(
+    (state) => state.learnerStudy
+  );
   const {
     current: courseProgress,
     currentCourseId: progressCourseId,
@@ -85,6 +93,10 @@ const DisplayLectures = () => {
   const [playbackTime, setPlaybackTime] = useState(0);
   const [resumeMessage, setResumeMessage] = useState("");
   const [isProgressRestored, setIsProgressRestored] = useState(false);
+  const [studyTab, setStudyTab] = useState("lessons");
+  const [lessonSearch, setLessonSearch] = useState("");
+  const [lessonFilter, setLessonFilter] = useState("all");
+  const [noteDraft, setNoteDraft] = useState("");
 
   const currentLecture = lectures[currentVideoIndex];
   const hasCurrentLecture = Boolean(currentLecture);
@@ -96,6 +108,24 @@ const DisplayLectures = () => {
     ? Math.round((completedLessons / lectures.length) * 100)
     : 0;
   const isCurrentLessonComplete = completedLectureIds.includes(String(currentLecture?._id));
+  const isCurrentLessonBookmarked = bookmarkedLectureIds.some(
+    (lectureId) => String(lectureId) === String(currentLecture?._id)
+  );
+  const currentLessonNote = notes.find(
+    (note) => String(note.lectureId) === String(currentLecture?._id)
+  );
+  const bookmarkedLectures = lectures.filter((lecture) =>
+    bookmarkedLectureIds.some((lectureId) => String(lectureId) === String(lecture._id))
+  );
+  const lectureResources = lectures.flatMap((lecture) =>
+    (lecture.resources || []).map((resource) => ({ ...resource, lectureTitle: lecture.title }))
+  );
+  const filteredLectures = lectures.filter((lecture) => {
+    const matchesSearch = lecture.title.toLowerCase().includes(lessonSearch.trim().toLowerCase());
+    const isComplete = completedLectureIds.includes(String(lecture._id));
+    const matchesFilter = lessonFilter === "all" || (lessonFilter === "completed" ? isComplete : !isComplete);
+    return matchesSearch && matchesFilter;
+  });
   const playbackStorageKey = useMemo(() => {
     if (!learnerId || !courseId || !currentLecture?._id) return "";
     return `freeEducationPlayback:${learnerId}:${courseId}:${currentLecture._id}`;
@@ -109,7 +139,12 @@ const DisplayLectures = () => {
     dispatch(getCourseLecture(courseId));
     setIsProgressRestored(false);
     dispatch(getCourseProgress(courseId));
+    dispatch(getLearnerStudy(courseId));
   }, [courseId, dispatch, navigate]);
+
+  useEffect(() => {
+    setNoteDraft(currentLessonNote?.content || "");
+  }, [currentLecture?._id, currentLessonNote?.content]);
 
   useEffect(() => {
     if (
@@ -262,6 +297,28 @@ const DisplayLectures = () => {
     );
   };
 
+  const handleToggleBookmark = () => {
+    if (!currentLecture?._id) return;
+    dispatch(setLessonBookmark({
+      courseId,
+      lectureId: currentLecture._id,
+      bookmarked: !isCurrentLessonBookmarked,
+    }));
+  };
+
+  const handleSaveNote = () => {
+    if (!currentLecture?._id) return;
+    dispatch(saveLearnerNote({ courseId, lectureId: currentLecture._id, content: noteDraft }));
+  };
+
+  const selectLecture = (lectureId) => {
+    const lectureIndex = lectures.findIndex((lecture) => String(lecture._id) === String(lectureId));
+    if (lectureIndex >= 0) {
+      setStudyTab("lessons");
+      goToLesson(lectureIndex);
+    }
+  };
+
   const goToLesson = (lessonIndex) => {
     if (lessonIndex < 0 || lessonIndex >= lectures.length) return;
     savePlaybackPosition();
@@ -410,6 +467,47 @@ const DisplayLectures = () => {
                 </div>
               )}
 
+              {currentLecture && (
+                <section className="rounded-lg border border-slate-800 bg-[#080b12] p-4" aria-labelledby="lesson-notes-heading">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 id="lesson-notes-heading" className="font-semibold text-slate-100">My notes</h3>
+                      <p className="mt-1 text-xs text-slate-400">Private to your account and saved for this lesson.</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleToggleBookmark}
+                      aria-pressed={isCurrentLessonBookmarked}
+                      className={`inline-flex min-h-9 items-center gap-2 rounded-md border px-3 text-sm font-semibold transition ${isCurrentLessonBookmarked ? "border-blue-500/50 bg-blue-500/10 text-blue-200" : "border-slate-700 text-slate-300 hover:border-blue-500 hover:text-white"} ${keyboardFocusStyles}`}
+                    >
+                      <FiBookmark aria-hidden="true" />
+                      {isCurrentLessonBookmarked ? "Bookmarked" : "Bookmark lesson"}
+                    </button>
+                  </div>
+                  <textarea
+                    value={noteDraft}
+                    onChange={(event) => setNoteDraft(event.target.value)}
+                    maxLength={20000}
+                    rows={4}
+                    placeholder="Write a note for this lesson..."
+                    className="mt-3 w-full resize-y rounded-md border border-slate-700 bg-[#0d1119] p-3 text-sm leading-6 text-slate-100 outline-none placeholder:text-slate-500 focus:border-blue-500"
+                    aria-label="Notes for current lesson"
+                  />
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-xs text-slate-500">{noteDraft.length}/20,000</span>
+                    <button
+                      type="button"
+                      onClick={handleSaveNote}
+                      disabled={studyStatus === "loading" || noteSaveStatus === "saving"}
+                      className={`inline-flex min-h-9 items-center gap-2 rounded-md bg-blue-600 px-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-wait disabled:opacity-60 ${keyboardFocusStyles}`}
+                    >
+                      <FiSave aria-hidden="true" />
+                      {noteSaveStatus === "saving" ? "Saving..." : noteSaveStatus === "saved" ? "Saved" : "Save note"}
+                    </button>
+                  </div>
+                </section>
+              )}
+
             </section>
 
             <section className="h-fit min-w-0 rounded-xl border border-slate-800 bg-[#0d1119] p-3 shadow-lg shadow-black/20 sm:p-4 lg:sticky lg:top-24">
@@ -428,6 +526,23 @@ const DisplayLectures = () => {
                   </button>
                 )}
               </header>
+              <nav className="mb-4 grid grid-cols-3 gap-1 rounded-lg bg-[#080b12] p-1" aria-label="Study tools">
+                {[
+                  ["lessons", "Lessons"],
+                  ["bookmarks", "Bookmarks"],
+                  ["resources", "Resources"],
+                ].map(([tabId, tabLabel]) => (
+                  <button
+                    key={tabId}
+                    type="button"
+                    onClick={() => setStudyTab(tabId)}
+                    aria-pressed={studyTab === tabId}
+                    className={`min-h-9 rounded-md px-2 text-xs font-semibold transition sm:text-sm ${studyTab === tabId ? "bg-blue-600 text-white" : "text-slate-400 hover:bg-slate-800 hover:text-white"} ${keyboardFocusStyles}`}
+                  >
+                    {tabLabel}
+                  </button>
+                ))}
+              </nav>
               <div className="mb-4 rounded-lg border border-slate-800 bg-[#080b12] p-3">
                 <div className="flex items-center justify-between gap-3 text-xs">
                   <span className="font-medium text-slate-300">Course progress</span>
@@ -444,14 +559,40 @@ const DisplayLectures = () => {
                   <div className="h-full rounded-full bg-blue-500 transition-all" style={{ width: `${courseProgressPercent}%` }} />
                 </div>
               </div>
+              {studyTab === "lessons" && (
+                <div className="mb-3 flex flex-col gap-2 sm:flex-row">
+                  <label className="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-md border border-slate-700 bg-[#080b12] px-3 text-slate-400 focus-within:border-blue-500">
+                    <FiSearch aria-hidden="true" />
+                    <input
+                      type="search"
+                      value={lessonSearch}
+                      onChange={(event) => setLessonSearch(event.target.value)}
+                      placeholder="Search lessons"
+                      className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
+                    />
+                  </label>
+                  <select
+                    value={lessonFilter}
+                    onChange={(event) => setLessonFilter(event.target.value)}
+                    aria-label="Filter lessons by completion"
+                    className="min-h-10 rounded-md border border-slate-700 bg-[#080b12] px-3 text-sm text-slate-200 outline-none focus:border-blue-500"
+                  >
+                    <option value="all">All lessons</option>
+                    <option value="completed">Completed</option>
+                    <option value="incomplete">Not completed</option>
+                  </select>
+                </div>
+              )}
               <ol className="max-h-[32rem] space-y-2 overflow-y-auto pr-1 lg:max-h-[calc(100vh-10rem)]" aria-label="Course lessons">
-                {lectureStatus === "loading" && (
+                {studyTab === "lessons" && lectureStatus === "loading" && (
                   <li className="rounded-lg border border-slate-800 p-4 text-sm text-slate-400" role="status">Loading course lessons...</li>
                 )}
-                {lectureStatus === "failed" && (
+                {studyTab === "lessons" && lectureStatus === "failed" && (
                   <li className="rounded-lg border border-red-900/60 bg-red-950/20 p-4 text-sm text-red-200" role="alert">{getLectureLoadMessage()}</li>
                 )}
-                {lectureStatus === "succeeded" && lectures.map((lecture, index) => (
+                {studyTab === "lessons" && lectureStatus === "succeeded" && filteredLectures.map((lecture) => {
+                  const index = lectures.findIndex((courseLecture) => String(courseLecture._id) === String(lecture._id));
+                  return (
                   <li key={lecture._id}>
                     <div className={`flex items-start gap-2 rounded-lg border p-2 transition ${currentVideoIndex === index ? "border-blue-500/60 bg-blue-950/30" : "border-transparent hover:border-slate-700 hover:bg-[#111720]"}`}>
                       <button type="button" onClick={() => goToLesson(index)} aria-current={currentVideoIndex === index ? "true" : undefined} className={`flex min-w-0 flex-1 items-start gap-3 text-left ${keyboardFocusStyles}`}>
@@ -468,8 +609,35 @@ const DisplayLectures = () => {
                       {role === "ADMIN" && <button type="button" onClick={() => handleLectureDelete(lecture._id)} className={`shrink-0 rounded px-2 py-1 text-xs font-medium text-red-300 transition hover:bg-red-500/10 ${keyboardFocusStyles}`}>Delete</button>}
                     </div>
                   </li>
+                  );
+                })}
+                {studyTab === "lessons" && lectureStatus === "succeeded" && filteredLectures.length === 0 && (
+                  <li className="rounded-lg border border-dashed border-slate-700 p-5 text-center text-sm text-slate-400">
+                    {lectures.length === 0 ? "No lessons have been added yet." : "No lessons match these filters."}
+                  </li>
+                )}
+                {studyTab === "bookmarks" && bookmarkedLectures.map((lecture) => (
+                  <li key={lecture._id}>
+                    <button type="button" onClick={() => selectLecture(lecture._id)} className={`w-full rounded-lg border border-slate-800 p-3 text-left text-sm text-slate-200 hover:border-blue-500 ${keyboardFocusStyles}`}>
+                      <span className="block font-medium">{lecture.title}</span>
+                      <span className="mt-1 block text-xs text-slate-500">Open bookmarked lesson</span>
+                    </button>
+                  </li>
                 ))}
-                {lectureStatus === "succeeded" && lectures.length === 0 && <li className="rounded-lg border border-dashed border-slate-700 p-5 text-center text-sm text-slate-400">No lessons have been added yet.</li>}
+                {studyTab === "bookmarks" && bookmarkedLectures.length === 0 && (
+                  <li className="rounded-lg border border-dashed border-slate-700 p-5 text-center text-sm text-slate-400">No bookmarked lessons yet.</li>
+                )}
+                {studyTab === "resources" && lectureResources.map((resource) => (
+                  <li key={`${resource.lectureTitle}-${resource.url}`}>
+                    <a href={resource.url} target="_blank" rel="noreferrer" className={`block rounded-lg border border-slate-800 p-3 text-sm transition hover:border-blue-500 ${keyboardFocusStyles}`}>
+                      <span className="block font-medium text-blue-300">{resource.title}</span>
+                      <span className="mt-1 block text-xs text-slate-400">{resource.lectureTitle}</span>
+                    </a>
+                  </li>
+                ))}
+                {studyTab === "resources" && lectureResources.length === 0 && (
+                  <li className="rounded-lg border border-dashed border-slate-700 p-5 text-center text-sm text-slate-400">No resources have been added to these lessons yet.</li>
+                )}
               </ol>
             </section>
           </div>

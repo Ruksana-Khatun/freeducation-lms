@@ -172,7 +172,7 @@ const parseTelegramLink = (link) => {
 
 const addLectureToCourseBYid = async (req, res, next) => {
   try {
-    const { title, telegramLink, telegramChannelId, telegramMessageId } = req.body;
+    const { title, telegramLink, telegramChannelId, telegramMessageId, resourceTitle, resourceUrl } = req.body;
     const id = req.params.id;
     if (!title?.trim()) {
       return next(new ErrorApp("Lecture title is required", 400));
@@ -186,7 +186,20 @@ const addLectureToCourseBYid = async (req, res, next) => {
       title,
       fileType: "video",
       file: {},
+      resources: [],
     };
+
+    if (resourceTitle?.trim() || resourceUrl?.trim()) {
+      let isValidResourceUrl = false;
+      try {
+        const parsedResourceUrl = new URL(resourceUrl);
+        isValidResourceUrl = ["http:", "https:"].includes(parsedResourceUrl.protocol);
+      } catch {}
+      if (!resourceTitle?.trim() || !isValidResourceUrl) {
+        return next(new ErrorApp("Provide both a resource title and a valid web link", 400));
+      }
+      lectureData.resources.push({ title: resourceTitle.trim(), url: resourceUrl.trim() });
+    }
 
     const parsedTg = parseTelegramLink(telegramLink) || (
       telegramChannelId && telegramMessageId
