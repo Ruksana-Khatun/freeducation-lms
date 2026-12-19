@@ -123,7 +123,8 @@ const DisplayLectures = () => {
   const [playbackTime, setPlaybackTime] = useState(0);
   const [resumeMessage, setResumeMessage] = useState("");
   const [isProgressRestored, setIsProgressRestored] = useState(false);
-  const [studyTab, setStudyTab] = useState("lessons");
+  const [studyTab, setStudyTab] = useState("overview");
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [lessonSearch, setLessonSearch] = useState("");
   const [lessonFilter, setLessonFilter] = useState("all");
   const [noteDraft, setNoteDraft] = useState("");
@@ -376,7 +377,7 @@ const DisplayLectures = () => {
   const selectLecture = (lectureId) => {
     const lectureIndex = lectures.findIndex((lecture) => String(lecture._id) === String(lectureId));
     if (lectureIndex >= 0) {
-      setStudyTab("lessons");
+      setStudyTab("overview");
       goToLesson(lectureIndex);
     }
   };
@@ -457,8 +458,32 @@ const DisplayLectures = () => {
             <p className="text-sm text-slate-400">{lectures.length} {lectures.length === 1 ? "lecture" : "lectures"}</p>
           </header>
 
-          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(18rem,1fr)]">
-            <section id="lesson-player" tabIndex={-1} className="min-w-0 space-y-4 rounded-xl border border-slate-800 bg-[#0d1119] p-3 shadow-lg shadow-black/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 sm:p-4" aria-label="Current lesson player">
+          <div className={"grid items-start gap-5 " + (isSidebarCollapsed ? "lg:grid-cols-[3.5rem_minmax(0,1fr)]" : "lg:grid-cols-[20rem_minmax(0,1fr)]")}>
+            <aside aria-label="Course lessons" className="rounded-xl border border-white/10 bg-[#111720] p-3 lg:sticky lg:top-24">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className={isSidebarCollapsed ? "sr-only" : "font-semibold text-slate-100"}>Course content</h2>
+                <button type="button" onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)} aria-expanded={!isSidebarCollapsed} aria-label={isSidebarCollapsed ? "Expand lessons" : "Collapse lessons"} className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border border-slate-700 text-blue-300">
+                  {isSidebarCollapsed ? <FiChevronRight /> : <FiChevronLeft />}
+                </button>
+              </div>
+              {!isSidebarCollapsed && <div className="mt-4 space-y-4">
+                <div><p className="text-xs text-slate-300">{courseProgressPercent}% complete</p><div className="mt-2 h-1.5 rounded-full bg-slate-800" role="progressbar" aria-label="Course completion" aria-valuenow={courseProgressPercent} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full bg-blue-600" style={{ width: courseProgressPercent + "%" }} /></div></div>
+                <label className="flex items-center gap-2 rounded-md border border-slate-700 bg-[#080b12] px-3 text-slate-400"><FiSearch /><input type="search" aria-label="Search course lessons" placeholder="Search lessons" value={lessonSearch} onChange={(event) => setLessonSearch(event.target.value)} className="min-h-11 min-w-0 w-full bg-transparent text-sm text-white outline-none" /></label>
+                <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-semibold text-slate-200">Course lessons ({completedLessons}/{lectures.length})</h3>{role === "ADMIN" && <button type="button" onClick={() => navigate("/course/addlecture", { state: { ...courseDetails } })} className="text-xs font-semibold text-blue-300"><FiPlus aria-hidden="true" /> Add</button>}</div>
+                <ol className="max-h-[55vh] space-y-1 overflow-y-auto">
+                  {lectureStatus === "loading" && <li className="text-sm text-slate-400">Loading lessons...</li>}
+                  {lectureStatus === "failed" && <li role="alert" className="text-sm text-red-300">{getLectureLoadMessage()}</li>}
+                  {filteredLectures.map((lecture) => {
+                    const index = lectures.findIndex((item) => String(item._id) === String(lecture._id));
+                    const complete = completedLectureIds.includes(String(lecture._id));
+                    return <li key={lecture._id}><button type="button" onClick={() => goToLesson(index)} aria-current={index === currentVideoIndex ? "true" : undefined} className={"flex w-full items-start gap-3 rounded-md border-l-2 p-3 text-left focus-visible:ring-2 focus-visible:ring-blue-400 " + (index === currentVideoIndex ? "border-blue-600 bg-[#080b12]" : "border-transparent hover:bg-slate-800")}><span className="text-xs text-blue-300">{complete ? <FiCheck /> : index + 1}</span><span className="min-w-0"><span className="block break-words text-sm text-slate-100">{lecture.title}</span><span className="text-xs text-slate-400">{complete ? "Completed" : lecture.fileType === "pdf" ? "PDF" : "Video"}</span></span></button>{role === "ADMIN" && <button type="button" onClick={() => handleLectureDelete(lecture._id)} className="ml-3 text-xs text-red-300">Delete</button>}</li>;
+                  })}
+                  {lectureStatus === "succeeded" && filteredLectures.length === 0 && <li className="text-sm text-slate-400">No matching lessons.</li>}
+                </ol>
+              </div>}
+            </aside>
+            <div className="min-w-0 space-y-5">
+            <section id="lesson-player" tabIndex={-1} className="min-w-0 space-y-4 rounded-xl border border-white/10 bg-[#111720] p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 sm:p-4" aria-label="Current lesson player">
               {lectureStatus === "loading" && !currentLecture ? (
                 <div className="flex aspect-video items-center justify-center rounded-lg bg-[#080b12] text-sm text-slate-300" role="status">
                   Loading course lessons...
@@ -638,25 +663,11 @@ const DisplayLectures = () => {
 
             </section>
 
-            <section className="h-fit min-w-0 rounded-xl border border-slate-800 bg-[#0d1119] p-3 shadow-lg shadow-black/20 sm:p-4 lg:sticky lg:top-24">
-              <header className="mb-3 flex items-center justify-between gap-2">
-                <div>
-                  <h2 className="font-semibold text-white">Course content</h2>
-                  <p className="mt-1 text-xs text-slate-400">{currentLecture ? `Lesson ${currentVideoIndex + 1} selected` : "Choose a lesson to begin"}</p>
-                </div>
-                {role === "ADMIN" && (
-                  <button
-                    type="button"
-                    onClick={() => navigate("/course/addlecture", { state: { ...courseDetails } })}
-                    className={`rounded-md bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-500 sm:text-sm ${keyboardFocusStyles}`}
-                  >
-                    Add New Lecture
-                  </button>
-                )}
-              </header>
-              <nav className="mb-4 flex flex-wrap gap-1 rounded-lg bg-[#080b12] p-1" aria-label="Study tools">
+            <section className="h-fit min-w-0 rounded-xl border border-white/10 bg-[#111720] p-3 sm:p-4">
+              <header className="mb-3"><h2 className="font-semibold text-white">Study tools</h2></header>
+              <><nav className="mb-4 flex gap-1 overflow-x-auto rounded-lg bg-[#080b12] p-1" aria-label="Study tools">
                 {[
-                  ["lessons", "Lessons"],
+                  ["overview", "Overview"],
                   ["notes", "Notes"],
                   ["bookmarks", "Bookmarks"],
                   ["resources", "Resources"],
@@ -714,6 +725,7 @@ const DisplayLectures = () => {
                 </div>
               )}
               <ol className="space-y-2 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto lg:pr-1" aria-label={`Course ${studyTab}`}>
+                {studyTab === "overview" && <li className="text-sm leading-6 text-slate-300">{currentLecture?.description || "No description provided for this lesson."}</li>}
                 {studyTab === "lessons" && lectureStatus === "loading" && (
                   <li className="rounded-lg border border-slate-800 p-4 text-sm text-slate-400" role="status">Loading course lessons...</li>
                 )}
@@ -889,8 +901,9 @@ const DisplayLectures = () => {
                     </section>
                   </li>
                 )}
-              </ol>
+              </ol></>}
             </section>
+            </div>
           </div>
         </div>
       </main>
