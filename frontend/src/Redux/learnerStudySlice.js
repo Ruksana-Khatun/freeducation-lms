@@ -44,12 +44,22 @@ const initialState = {
   status: "idle",
   saveStatus: "idle",
   error: null,
+  saveError: null,
 };
 
 const learnerStudySlice = createSlice({
   name: "learnerStudy",
   initialState,
-  reducers: {},
+  reducers: {
+    noteDraftChanged(state) {
+      state.saveStatus = "idle";
+      state.saveError = null;
+    },
+    noteLessonChanged(state) {
+      state.saveStatus = "idle";
+      state.saveError = null;
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(getLearnerStudy.pending, (state, action) => {
@@ -71,16 +81,17 @@ const learnerStudySlice = createSlice({
       })
       .addCase(saveLearnerNote.pending, (state) => {
         state.saveStatus = "saving";
-        state.error = null;
+        state.saveError = null;
       })
       .addCase(saveLearnerNote.fulfilled, (state, action) => {
         if (String(state.courseId) !== String(action.payload.courseId)) return;
         state.notes = action.payload.notes || [];
         state.saveStatus = "saved";
+        state.saveError = null;
       })
       .addCase(saveLearnerNote.rejected, (state, action) => {
         state.saveStatus = "failed";
-        state.error = action.payload;
+        state.saveError = action.payload;
       })
       .addCase(setLessonBookmark.fulfilled, (state, action) => {
         if (String(state.courseId) !== String(action.payload.courseId)) return;
@@ -92,4 +103,5 @@ const learnerStudySlice = createSlice({
   },
 });
 
+export const { noteDraftChanged, noteLessonChanged } = learnerStudySlice.actions;
 export default learnerStudySlice.reducer;

@@ -21,7 +21,13 @@ import {
 } from "../../Redux/lectureSlice";
 import axiosInstance from "../../Helper/axiosInstance";
 import { getCourseProgress, saveCourseProgress } from "../../Redux/courseProgressSlice";
-import { getLearnerStudy, saveLearnerNote, setLessonBookmark } from "../../Redux/learnerStudySlice";
+import {
+  getLearnerStudy,
+  noteDraftChanged,
+  noteLessonChanged,
+  saveLearnerNote,
+  setLessonBookmark,
+} from "../../Redux/learnerStudySlice";
 
 const keyboardFocusStyles = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d1119]";
 
@@ -75,7 +81,14 @@ const DisplayLectures = () => {
     (state) => state.lecture
   );
   const { role, data: userData } = useSelector((state) => state.auth);
-  const { notes, bookmarkedLectureIds, status: studyStatus, saveStatus: noteSaveStatus } = useSelector(
+  const {
+    notes,
+    bookmarkedLectureIds,
+    status: studyStatus,
+    error: studyError,
+    saveStatus: noteSaveStatus,
+    saveError: noteSaveError,
+  } = useSelector(
     (state) => state.learnerStudy
   );
   const {
@@ -117,6 +130,7 @@ const DisplayLectures = () => {
   const bookmarkedLectures = lectures.filter((lecture) =>
     bookmarkedLectureIds.some((lectureId) => String(lectureId) === String(lecture._id))
   );
+  const savedNotes = notes.filter((note) => note.content?.trim());
   const lectureResources = lectures.flatMap((lecture) =>
     (lecture.resources || []).map((resource) => ({ ...resource, lectureTitle: lecture.title }))
   );
@@ -145,6 +159,10 @@ const DisplayLectures = () => {
   useEffect(() => {
     setNoteDraft(currentLessonNote?.content || "");
   }, [currentLecture?._id, currentLessonNote?.content]);
+
+  useEffect(() => {
+    dispatch(noteLessonChanged());
+  }, [currentLecture?._id, dispatch]);
 
   useEffect(() => {
     if (
@@ -309,6 +327,11 @@ const DisplayLectures = () => {
   const handleSaveNote = () => {
     if (!currentLecture?._id) return;
     dispatch(saveLearnerNote({ courseId, lectureId: currentLecture._id, content: noteDraft }));
+  };
+
+  const handleNoteDraftChange = (event) => {
+    setNoteDraft(event.target.value);
+    dispatch(noteDraftChanged());
   };
 
   const selectLecture = (lectureId) => {
@@ -486,7 +509,7 @@ const DisplayLectures = () => {
                   </div>
                   <textarea
                     value={noteDraft}
-                    onChange={(event) => setNoteDraft(event.target.value)}
+                    onChange={handleNoteDraftChange}
                     maxLength={20000}
                     rows={4}
                     placeholder="Write a note for this lesson..."
@@ -502,9 +525,11 @@ const DisplayLectures = () => {
                       className={`inline-flex min-h-9 items-center gap-2 rounded-md bg-blue-600 px-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-wait disabled:opacity-60 ${keyboardFocusStyles}`}
                     >
                       <FiSave aria-hidden="true" />
-                      {noteSaveStatus === "saving" ? "Saving..." : noteSaveStatus === "saved" ? "Saved" : "Save note"}
+                      {noteSaveStatus === "saving" ? "Saving..." : noteSaveStatus === "saved" ? "Saved" : noteSaveStatus === "failed" ? "Retry save" : "Save note"}
                     </button>
                   </div>
+                  {noteSaveError && <p className="mt-2 text-sm text-red-300" role="alert">{noteSaveError}</p>}
+                  {studyStatus === "failed" && studyError && <p className="mt-2 text-sm text-amber-300" role="alert">Could not load saved notes: {studyError}</p>}
                 </section>
               )}
 
@@ -526,9 +551,10 @@ const DisplayLectures = () => {
                   </button>
                 )}
               </header>
-              <nav className="mb-4 grid grid-cols-3 gap-1 rounded-lg bg-[#080b12] p-1" aria-label="Study tools">
+              <nav className="mb-4 grid grid-cols-4 gap-1 rounded-lg bg-[#080b12] p-1" aria-label="Study tools">
                 {[
                   ["lessons", "Lessons"],
+                  ["notes", "Notes"],
                   ["bookmarks", "Bookmarks"],
                   ["resources", "Resources"],
                 ].map(([tabId, tabLabel]) => (
@@ -626,6 +652,22 @@ const DisplayLectures = () => {
                 ))}
                 {studyTab === "bookmarks" && bookmarkedLectures.length === 0 && (
                   <li className="rounded-lg border border-dashed border-slate-700 p-5 text-center text-sm text-slate-400">No bookmarked lessons yet.</li>
+                )}
+                {studyTab === "notes" && savedNotes.map((note) => {
+                  const lecture = lectures.find((item) => String(item._id) === String(note.lectureId));
+                  if (!lecture) return null;
+                  return (
+                    <li key={note._id || note.lectureId}>
+                      <button type="button" onClick={() => selectLecture(lecture._id)} className={`w-full rounded-lg border border-slate-800 p-3 text-left transition hover:border-blue-500 ${keyboardFocusStyles}`}>
+                        <span className="block font-medium text-slate-100">{lecture.title}</span>
+                        <span className="mt-1 line-clamp-3 block whitespace-pre-wrap text-xs leading-5 text-slate-400">{note.content}</span>
+                        <span className="mt-2 block text-xs font-semibold text-blue-300">Open this lesson’s note</span>
+                      </button>
+                    </li>
+                  );
+                })}
+                {studyTab === "notes" && savedNotes.length === 0 && (
+                  <li className="rounded-lg border border-dashed border-slate-700 p-5 text-center text-sm text-slate-400">No saved notes yet. Add a note beside the lesson player.</li>
                 )}
                 {studyTab === "resources" && lectureResources.map((resource) => (
                   <li key={`${resource.lectureTitle}-${resource.url}`}>
