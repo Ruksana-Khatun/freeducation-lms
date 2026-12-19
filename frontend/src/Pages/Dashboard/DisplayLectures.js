@@ -893,7 +893,7 @@ const DisplayLectures = () => {
                     </section>}
                   </li>
                 )}
-              </ol></>}
+              </ol></>
             </section>
             </div>
           </div>
