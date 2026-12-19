@@ -23,6 +23,16 @@ const Profile = () => {
     enrolledCourseIds.includes(String(course._id))
   );
 
+  // Free courses can have saved progress without an enrollment record.
+  const learningCourses = [...enrolledCourses];
+  for (const progress of progressEntries) {
+    if (!progress.course) continue;
+    const alreadyListed = learningCourses.some(
+      (course) => String(course._id) === String(progress.courseId)
+    );
+    if (!alreadyListed) learningCourses.push(progress.course);
+  }
+
   const handleCourseCancelSubscription = async () => {
     await dispatch(cancelCourseBundle());
     await dispatch(getUserData());
@@ -75,9 +85,9 @@ const Profile = () => {
               <Link to="/courses" className="text-sm font-semibold text-blue-300 transition hover:text-white">Browse courses</Link>
             </div>
 
-            {enrolledCourses.length > 0 ? (
+            {learningCourses.length > 0 ? (
               <ul className="mt-5 grid gap-3 md:grid-cols-2">
-                {enrolledCourses.map((course) => {
+                {learningCourses.map((course) => {
                   const savedProgress = progressEntries.find(
                     (entry) => String(entry.courseId) === String(course._id)
                   );
@@ -114,7 +124,7 @@ const Profile = () => {
                             {savedProgress?.lastWatchedLectureId ? "Continue course" : "Start course"}
                             <FiArrowRight aria-hidden="true" />
                           </Link>
-                          <Link to={`/course/certificate/${course._id}`} className="ml-3 text-sm font-semibold text-blue-300 hover:text-white">Certificate</Link>
+                          <Link to={`/course/certificate/${course._id}`} className="ml-3 text-sm font-semibold text-blue-300 hover:text-white">View certificate</Link>
                         </div>
                       </article>
                     </li>
@@ -123,7 +133,7 @@ const Profile = () => {
               </ul>
             ) : (
               <p className="mt-5 rounded-lg border border-dashed border-slate-700 p-5 text-sm leading-6 text-slate-400">
-                Your enrolled courses will appear here. Browse the course library to find your next lesson.
+                Your enrolled courses and courses with saved progress will appear here.
               </p>
             )}
           </section>
