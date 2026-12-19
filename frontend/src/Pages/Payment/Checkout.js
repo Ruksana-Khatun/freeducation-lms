@@ -1,6 +1,5 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Layout from "../../Layout/Layout";
-import { BiRupee } from "react-icons/bi";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -17,6 +16,9 @@ const Checkout = () => {
   const navigate = useNavigate();
   const { state: locationState } = useLocation();
   const course = locationState?.course;
+  const checkoutStarted = useRef(false);
+  const [checkoutError, setCheckoutError] = useState("");
+  const [orderReady, setOrderReady] = useState(false);
 
   const razorPayKey = useSelector((state) => state.razorpay.key);
   const order_id = useSelector((state) => state.razorpay.order_id);
@@ -42,7 +44,7 @@ const Checkout = () => {
   };
 
   const handleBuyCourse = async (event) => {
-    event.preventDefault();
+    event?.preventDefault();
     if (!course) {
       toast.error("Please select a course first");
       return;
@@ -53,7 +55,10 @@ const Checkout = () => {
     }
 
     const scriptLoaded = await loadRazorpayScript();
-    if (!scriptLoaded && !window.Razorpay) return;
+    if (!scriptLoaded && !window.Razorpay) {
+      setCheckoutError("Payment gateway could not be loaded. Please try again.");
+      return;
+    }
 
     let pollingActive = true;
     const options = {
@@ -85,6 +90,7 @@ const Checkout = () => {
       modal: {
         ondismiss: () => {
           pollingActive = false;
+          navigate(-1);
         },
       },
       prefill: {
@@ -127,45 +133,43 @@ const Checkout = () => {
       return;
     }
     (async () => {
-      await dispatch(getRazorPayId());
-      await dispatch(createCourseOrder(course._id));
+      const keyResult = await dispatch(getRazorPayId());
+      if (keyResult.meta?.requestStatus === "rejected" || !keyResult.payload) {
+        setCheckoutError("Could not load payment checkout. Please return to the course and try again.");
+        return;
+      }
+      const orderResult = await dispatch(createCourseOrder(course._id));
+      if (orderResult.meta?.requestStatus === "rejected" || !orderResult.payload) {
+        setCheckoutError("Could not create the payment order. Please return to the course and try again.");
+        return;
+      }
+      setOrderReady(true);
     })();
   }, [course, dispatch, navigate]);
+
+  useEffect(() => {
+    if (!course || !orderReady || checkoutStarted.current) return;
+    if (!razorPayKey || !order_id || courseIdForOrder !== course._id) return;
+    checkoutStarted.current = true;
+    handleBuyCourse().catch(() => {
+      setCheckoutError("Could not open payment checkout. Please try again.");
+    });
+  }, [course, orderReady, razorPayKey, order_id, courseIdForOrder]);
 
   if (!course) return null;
 
   return (
     <Layout>
-      <form
-        onSubmit={handleBuyCourse}
-        className="min-h-[90vh] flex items-center justify-center text-white px-4 py-10"
-      >
-        <div className="w-full max-w-sm h-[26rem] flex flex-col justify-center border border-slate-800 bg-[#0d1119] shadow-xl shadow-black/20 rounded-lg relative">
-          <h1 className="bg-blue-600 absolute top-0 w-full text-center py-4 text-2xl font-bold rounded-tl-lg rounded-tr-lg">
-            Buy Course
-          </h1>
-
-          <div className="px-4 space-y-5 text-center">
-            <p className="text-[17px] font-semibold text-blue-400 line-clamp-2">
-              {course.title}
-            </p>
-            <p className="flex items-center justify-center gap-1 text-2xl font-bold text-blue-400">
-              <BiRupee /> <span>{Number(course.price ?? 0).toLocaleString("en-IN")}</span> only
-            </p>
-            <div className="text-gray-200">
-              <p>100% refund at cancellation</p>
-              <p>* Terms & Condition Applied</p>
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            className="bg-blue-600 hover:bg-blue-600 transition-all ease-in-out duration-300 absolute bottom-0 w-full text-center py-2 text-xl font-bold rounded-bl-lg rounded-br-lg"
-          >
-            Buy Now
-          </button>
-        </div>
-      </form>
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-4 text-center text-slate-200">
+        {checkoutError ? (
+          <>
+            <p role="alert">{checkoutError}</p>
+            <button type="button" onClick={() => navigate(-1)} className="ui-secondary-button">Back to course</button>
+          </>
+        ) : (
+          <p role="status">Opening Razorpay checkout…</p>
+        )}
+      </div>
     </Layout>
   );
 };
