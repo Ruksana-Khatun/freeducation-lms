@@ -5,7 +5,7 @@ import App from "./App.jsx";
 import { BrowserRouter } from "react-router-dom";
 import store from "./Redux/store";
 import { Provider } from "react-redux";
-import { Toaster } from "react-hot-toast";
+import { Toaster, ToastBar } from "react-hot-toast";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
@@ -13,7 +13,11 @@ root.render(
     <Provider store={store}>
       <BrowserRouter>
         <App />
-        <Toaster />
+        <Toaster>
+          {(notification) => notification.type === "error"
+            ? <ToastBar toast={notification} />
+            : <React.Fragment key={notification.id} />}
+        </Toaster>
       </BrowserRouter>
     </Provider>
   </React.StrictMode>

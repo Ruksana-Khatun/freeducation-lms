@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { FiChevronDown, FiLogOut, FiMenu, FiSearch, FiUser } from "react-icons/fi";
+import { FiBell, FiChevronDown, FiLogOut, FiMenu, FiSearch, FiUser } from "react-icons/fi";
 import { Link, useNavigate } from "react-router-dom";
 import { AiFillCloseCircle } from "react-icons/ai";
 import Footer from "../Components/Footer";
@@ -89,6 +89,11 @@ const Layout = ({ children }) => {
           )}
 
           {isLoggedIn && (
+            <Link to="/notifications" aria-label="Notifications" title="Notifications" className="rounded-lg p-2 text-slate-300 hover:bg-slate-800 hover:text-white">
+              <FiBell className="h-5 w-5" />
+            </Link>
+          )}
+          {isLoggedIn && (
             <div className="relative" ref={profileMenuRef}>
               <button
                 type="button"
@@ -147,9 +152,12 @@ const Layout = ({ children }) => {
           <img src={logo} alt="FreeEducation logo" className="h-8 w-8 rounded-full bg-white object-cover" />
           FreeEducation
         </Link>
-        <button onClick={openMobileMenu} aria-label="Open menu">
-          <FiMenu size={28} className="text-white" />
-        </button>
+        <div className="flex items-center gap-3">
+          {isLoggedIn && <Link to="/notifications" aria-label="Notifications"><FiBell size={22} /></Link>}
+          <button onClick={openMobileMenu} aria-label="Open menu">
+            <FiMenu size={28} className="text-white" />
+          </button>
+        </div>
       </header>
 
       {isMobileMenuOpen && (

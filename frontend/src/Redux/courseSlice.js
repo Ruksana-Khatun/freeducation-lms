@@ -27,15 +27,7 @@ const initialState = {
 export const getAllCourses = createAsyncThunk("/course/get", async () => {
   try {
     // ✅ यहाँ await लगाना ज़रूरी है
-    let res = axiosInstance.get("/course");
-
-    toast.promise(res, {
-      loading: "Loading courses data...",
-      success: "Courses loaded successfully",
-      error: "Failed to get courses",
-    });
-
-    const response = await res;
+    const response = await axiosInstance.get("/course");
     return response.data.courses;
   } catch (error) {
     toast.error(error?.response?.data?.message || "Something went wrong");
