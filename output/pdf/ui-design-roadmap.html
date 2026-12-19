@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FreeEducation UI Design Roadmap</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e8edf5;color:#17243b;font-family:Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{size:A4;margin:0}.page{width:210mm;min-height:297mm;padding:16mm 17mm;background:#f8faff;position:relative;break-after:page}.page:last-child{break-after:auto}
+.eyebrow{font-size:10px;letter-spacing:2px;font-weight:700;color:#245bd6;text-transform:uppercase}.top{display:flex;justify-content:space-between;border-bottom:1px solid #cbd7eb;padding-bottom:12px}.number{font-size:11px;color:#566781}
+h1{font-size:42px;line-height:1.08;letter-spacing:-2px;margin:27px 0 12px}h2{font-size:28px;letter-spacing:-1px;margin:22px 0 12px}h3{font-size:17px;margin:0 0 7px}p,li{font-size:13px;line-height:1.55;color:#40516b}p{margin:7px 0 12px}.hero{background:#101a30;color:white;border-radius:18px;padding:24px;margin:22px 0}.hero p{color:#b9c9e4}.hero .eyebrow{color:#83b4ff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.box{background:white;border:1px solid #d4def0;border-radius:13px;padding:15px;margin:0 0 12px}.tag{display:inline-block;background:#dce9ff;color:#174bb8;padding:4px 9px;border-radius:20px;font-size:10px;font-weight:bold;margin-bottom:8px}
+.swatches{display:flex;gap:8px;margin:15px 0}.swatch{flex:1;border-radius:10px;overflow:hidden;border:1px solid #cbd7eb;background:white}.color{height:46px}.swatch small{display:block;padding:6px;font-size:9px}
+.btn{display:inline-block;padding:11px 18px;border-radius:8px;background:#2563eb;color:white;font-size:13px;font-weight:bold}.secondary{background:#18243a;border:1px solid #7385a2;color:white}.sample{background:#101827;border-radius:14px;padding:16px;color:white;margin:12px 0}.sample p{color:#b6c5de}.sample h3{color:white}.nav{border-bottom:1px solid #34435d;padding-bottom:10px;font-size:12px;color:#acc4eb}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tile{background:#20324e;border-radius:8px;padding:10px;font-size:11px;color:#e0ebff}.tile b{display:block;height:45px;background:linear-gradient(135deg,#2864eb,#172b57);border-radius:5px;margin-bottom:7px}
+ol,ul{padding-left:20px;margin:8px 0}footer{border-top:1px solid #cbd7eb;margin-top:22px;padding-top:9px;color:#60708a;font-size:10px}
+</style>
+</head>
+<body>
+<section class="page">
+<div class="top"><span class="eyebrow">FreeEducation / Design plan</span><span class="number">01 / 07</span></div>
+<div class="hero"><div class="eyebrow">UI only · Design roadmap</div><h1>A clearer learning experience</h1><p>A responsive dark-blue visual system for the homepage, course discovery and classroom.</p></div>
+<h2>Reference review</h2>
+<div class="box"><span class="tag">100xDevs</span><h3>Best visual direction</h3><p>Blue accents, dark surfaces and thumbnail-led cards make discovery easy to scan. Use this as the primary visual reference with FreeEducation branding.</p></div>
+<div class="box"><span class="tag">Coder Army</span><h3>Best classroom navigation</h3><p>A persistent lesson list and progress indicator help learners move between lessons. Borrow the structure for desktop and collapse it on mobile.</p></div>
+<div class="box"><span class="tag">FreeEducation screenshot</span><h3>Keep existing learning tools</h3><p>Retain notes, bookmarks, resources, practice and progress. Improve their grouping and spacing around the video.</p></div>
+<footer>Design proposal · Based on the supplied screenshots. No website code changes planned in this document.</footer>
+</section>
+<section class="page">
+<div class="top"><span class="eyebrow">FreeEducation / Visual system</span><span class="number">02 / 07</span></div>
+<h2>Colors and buttons</h2><p>Use blue for primary actions, restrained borders for surfaces, and readable light text on dark backgrounds.</p>
+<div class="swatches">
+<div class="swatch"><div class="color" style="background:#080b12"></div><small>Background<br>#080B12</small></div>
+<div class="swatch"><div class="color" style="background:#111720"></div><small>Surface<br>#111720</small></div>
+<div class="swatch"><div class="color" style="background:#2563eb"></div><small>Primary<br>#2563EB</small></div>
+<div class="swatch"><div class="color" style="background:#93c5fd"></div><small>Accent<br>#93C5FD</small></div>
+<div class="swatch"><div class="color" style="background:#e2e8f0"></div><small>Text<br>#E2E8F0</small></div>
+</div>
+<div class="sample"><div class="nav">Button preview</div><p><span class="btn">Explore courses →</span> &nbsp; <span class="btn secondary">View curriculum</span></p><p>Primary for the main action. Secondary for supporting actions. Show a visible focus ring for keyboard users.</p></div>
+<div class="grid">
+<div class="box"><h3>States</h3><p>Hover brightens the primary button. Focus uses a visible outline. Disabled actions use subdued text and cannot be activated.</p></div>
+<div class="box"><h3>Sizes</h3><p>Use at least 44px touch targets for important actions. Keep icon buttons labelled for assistive technology.</p></div>
+<div class="box"><h3>Typography</h3><p>Use one sans-serif family. Clear heading hierarchy, readable body text and comfortable line height.</p></div>
+<div class="box"><h3>Spacing</h3><p>Use consistent spacing, rounded cards and subtle dividers. Avoid excessive empty space.</p></div>
+</div>
+<footer>Design tokens are proposed values. Apply consistently across screens.</footer>
+</section>
+<section class="page">
+<div class="top"><span class="eyebrow">FreeEducation / Screen layouts</span><span class="number">03 / 07</span></div>
+<h2>Homepage and course pages</h2>
+<div class="sample"><div class="nav">FreeEducation &nbsp; · &nbsp; Courses &nbsp; · &nbsp; Search &nbsp; · &nbsp; Account</div><h2 style="color:white">Learn with FreeEducation</h2><p>Practical courses at your own pace.</p><span class="btn">Explore courses →</span><h3 style="margin-top:20px">Recently added</h3><div class="tiles"><div class="tile"><b></b>Course title</div><div class="tile"><b></b>Course title</div><div class="tile"><b></b>Course title</div></div></div>
+<div class="box"><h3>Homepage</h3><p>Use a short hero with one primary action. Show the latest course and category links from live data. Display recent courses in a responsive grid.</p></div>
+<div class="box"><h3>All Courses</h3><p>Place search and category filters above the grid. Keep thumbnails consistent in aspect ratio. Show the real title, instructor, lecture count and price from course data.</p></div>
+<div class="box"><h3>Course details</h3><p>Place title and description on the left, thumbnail and purchase card on the right. Keep the card aligned to the top. Stack on narrow screens. Preserve enrollment and payment flows.</p></div>
+<footer>Wireframe labels are examples. Actual course content remains dynamic.</footer>
+</section>
+<section class="page">
+<div class="top"><span class="eyebrow">FreeEducation / Delivery</span><span class="number">04 / 07</span></div>
+<h2>Classroom and rollout</h2>
+<div class="box"><span class="tag">Phase 1</span><h3>Shared visual styles</h3><p>Apply colors, button states, typography and spacing to navigation and shared components. Check keyboard focus and contrast.</p></div>
+<div class="box"><span class="tag">Phase 2</span><h3>Homepage and catalog</h3><p>Implement the hero, responsive course grid, filters and empty states. Check mobile, tablet and desktop layouts.</p></div>
+<div class="box"><span class="tag">Phase 3</span><h3>Course details</h3><p>Align the purchase card on the right at desktop widths. Keep pricing and actions linked to existing course data and checkout.</p></div>
+<div class="box"><span class="tag">Phase 4</span><h3>Classroom</h3><p>Keep video prominent with lesson navigation beside it. Group notes, bookmarks, resources and practice. Preserve playback, fullscreen and download controls.</p></div>
+<div class="box"><span class="tag">Phase 5</span><h3>Review and polish</h3><p>Test at 375px, 768px and 1440px. Check touch targets, long titles, empty data, keyboard navigation and reduced motion. Run the production build.</p></div>
+<footer>Next step · Review the visual direction, then implement one phase at a time.</footer>
+</section>
+
+<section class="page">
+<div class="top"><span class="eyebrow">FreeEducation / Classroom specification</span><span class="number">05 / 07</span></div>
+<h2>Desktop workspace</h2>
+<p>Top navigation spans the screen at 56px. The lesson sidebar is 320px wide and collapsible. The main workspace fills the remaining width.</p>
+<div class="sample">
+<div class="nav">← Back &nbsp; · &nbsp; Course Title &nbsp;&nbsp; | &nbsp; Search lessons… &nbsp; · &nbsp; User</div>
+<div style="display:grid;grid-template-columns:32% 1fr;gap:10px;margin-top:12px">
+<div style="background:#18243a;padding:9px;border-radius:8px;font-size:10px;line-height:2">35% complete &nbsp; [≪]<div style="height:4px;background:#2563eb;width:35%;margin-bottom:12px"></div>⌄ 01 · Section (3/9)<br>✓ Lesson 1 · 12:40<br><span style="color:#93c5fd">▶ Lesson 2 · 08:15</span><br>○ Lesson 3 · 15:20<br>› 02 · Next section<br>› 03 · Final section<br>🔒 Certificate</div>
+<div><div style="background:#05080e;aspect-ratio:16/9;display:grid;place-items:center;border-radius:8px;color:#93c5fd;font-size:12px">Main video player</div><p>Section 1 · Lesson 2</p><h3>Current lesson title</h3><span class="btn">Next lecture →</span><p>Overview · Notes · Bookmarks</p></div>
+</div></div>
+<div class="box"><h3>Top bar</h3><p>Back to course or dashboard, dynamic course title, lesson search and user profile dropdown.</p></div>
+<div class="box"><h3>Lesson navigation</h3><p>Progress percentage and blue bar, search and collapse controls. Accordion sections show completion counts. Each lesson shows title, duration, completion and resource badges. Highlight the active lesson with a blue left border.</p></div>
+<div class="box"><h3>Certificate</h3><p>Sticky sidebar footer shows locked progress. Unlock the certificate at 100% completion.</p></div>
+<footer>Desktop wireframe · Proportions illustrate the layout.</footer>
+</section>
+<section class="page">
+<div class="top"><span class="eyebrow">FreeEducation / Classroom specification</span><span class="number">06 / 07</span></div>
+<h2>Player and study tools</h2>
+<div class="box"><h3>Video player</h3><p>Full-width 16:9 player. Support resume, captions and CC when available. Show loading, error and retry states. Keep fullscreen and existing playback controls accessible.</p></div>
+<div class="box"><h3>Lesson action bar</h3><p>Below the video show section and lesson number with the current title. Place Mark Complete / Completed in a green-tinted secondary control and Next Lecture in blue. Minimum primary button height is 44px.</p></div>
+<div class="sample"><div class="nav">Section 1 · Lesson 2 of 46</div><h3 style="margin-top:12px">Current lesson title</h3><p><span class="btn secondary">✓ Completed</span> &nbsp; <span class="btn">Next lecture →</span></p><div class="nav">Overview · Notes · Bookmarks · Resources · Quiz · Discussions</div><p>Active tab content appears here.</p></div>
+<div class="box"><h3>Study tabs</h3><p>Overview displays lesson information. Notes opens the editor. Bookmarks lists saved lessons. Resources lists available files. Quiz shows practice questions. Discussions contains lesson questions and replies.</p></div>
+<div class="box"><h3>Data behavior</h3><p>Use actual course, lesson and learner data. Preserve existing progress, notes and certificate rules. Show clear empty and error states for unavailable content.</p></div>
+<footer>Interaction plan · Existing learning functionality remains in scope for preservation.</footer>
+</section>
+<section class="page">
+<div class="top"><span class="eyebrow">FreeEducation / Classroom specification</span><span class="number">07 / 07</span></div>
+<h2>Mobile and color tokens</h2>
+<div class="box"><h3>375–768px layout</h3><p>Keep the video at the top in a 16:9 container. Use sticky positioning where space permits. Stack the title above side-by-side Completed and Next buttons with 44px touch targets.</p><p>Replace the sidebar with a Course Content (2/46) tab or drawer. Make study tabs horizontally scrollable.</p></div>
+<div class="swatches">
+<div class="swatch"><div class="color" style="background:#080b12"></div><small>Background<br>#080B12</small></div>
+<div class="swatch"><div class="color" style="background:#111720"></div><small>Surfaces<br>#111720</small></div>
+<div class="swatch"><div class="color" style="background:#2563eb"></div><small>Primary<br>#2563EB</small></div>
+<div class="swatch"><div class="color" style="background:#93c5fd"></div><small>Links<br>#93C5FD</small></div>
+<div class="swatch"><div class="color" style="background:#e2e8f0"></div><small>Text<br>#E2E8F0</small></div>
+</div>
+<div class="box"><h3>Surfaces and borders</h3><p>Use #111720 for cards, sidebar and top bar. Apply a subtle 1px border using rgba(255,255,255,0.08). Use blue for active tabs and primary actions.</p></div>
+<div class="box"><h3>Step-by-step implementation</h3><ol><li>Build top bar and responsive workspace.</li><li>Implement collapsible section and lesson navigation.</li><li>Arrange player and lesson action bar.</li><li>Move study tools into tabs.</li><li>Check mobile drawer, keyboard focus, video controls and progress.</li></ol></div>
+<footer>Approval checkpoint · Review this layout before implementing the classroom redesign.</footer>
+</section>
+</body></html>

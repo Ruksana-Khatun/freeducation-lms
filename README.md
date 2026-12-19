@@ -12,34 +12,7 @@ It provides a simple and organized system for managing courses, payments, and us
 
 ---
 
-## ✨ Features
 
-- User registration and login
-- Browse and explore courses
-- Course purchase using Razorpay
-- Course enrollment and progress tracking
-- User profile management
-- View course details and descriptions
-- Admin panel for course management
-- Admin can add, edit, and delete courses
-- Admin can manage users
-- Password reset and profile update
-- And more improvements coming...
-
----
-
-## 🎨 UI/UX Improvement Focus
-
-This project is focused on improving modern UI/UX.
-
-Contributors are welcome to:
-- Improve design and layout
-- Make the website fully responsive
-- Enhance buttons, cards, and components
-- Improve user experience and flow
-- Add modern styling and animations
-
----
 
 ## 🛠 Tech Stack
 
@@ -50,16 +23,6 @@ Contributors are welcome to:
 
 ---
 
-## 🤝 How to Contribute
-
-1. Fork the repository  
-2. Create a new branch (`feature-name`)  
-3. Make your changes  
-4. Commit your changes  
-5. Push to your branch  
-6. Create a Pull Request  
-
----
 
 ## 🚀 How to Run Locally
 
