@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { FiImage } from "react-icons/fi";
+import { downloadCertificateImage } from "./downloadCertificateImage";
 import { Link, useParams } from "react-router-dom";
 import { createPortal } from "react-dom";
 import CertificateArtwork from "./CertificateArtwork";
@@ -11,6 +13,8 @@ const CourseCertificate = () => {
   const [status, setStatus] = useState(null);
   const [error, setError] = useState("");
   const [issuing, setIssuing] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const artworkRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -38,6 +42,19 @@ const CourseCertificate = () => {
   };
 
   const certificate = status?.certificate;
+
+  const saveImage = async () => {
+    if (!artworkRef.current || !certificate) return;
+    setDownloading(true);
+    setError("");
+    try {
+      await downloadCertificateImage(artworkRef.current, certificate);
+    } catch (downloadError) {
+      setError(downloadError.message || "Could not download certificate image");
+    } finally {
+      setDownloading(false);
+    }
+  };
   return (
     <Layout>
       <main className="mx-auto min-h-[75vh] max-w-5xl px-4 py-10 text-white">
@@ -61,7 +78,7 @@ const CourseCertificate = () => {
         {certificate && (
           <>
             <div className="mt-5">
-              <CertificateArtwork certificate={certificate} />
+              <CertificateArtwork certificate={certificate} artworkRef={artworkRef} />
             </div>
             {createPortal(
               <div className="certificate-print">
@@ -69,6 +86,10 @@ const CourseCertificate = () => {
               </div>,
               document.body
             )}
+            <button type="button" onClick={saveImage} disabled={downloading}
+              className="mr-3 mt-4 inline-flex items-center gap-2 rounded-md bg-blue-600 px-5 py-3 font-semibold disabled:opacity-60">
+              <FiImage aria-hidden="true" /> {downloading ? "Downloading…" : "Download image"}
+            </button>
             <button onClick={() => window.print()} className="mt-4 rounded-md bg-blue-600 px-5 py-3 font-semibold print:hidden">Print or save as PDF</button>
           </>
         )}
