@@ -21,9 +21,6 @@ const Homepage = () => {
   const featuredCourses = [...courses]
     .sort((first, second) => new Date(second.createdAt || 0) - new Date(first.createdAt || 0))
     .slice(0, 3);
-  const categories = Array.from(
-    new Set(courses.map((course) => course.category?.trim()).filter(Boolean))
-  );
 
   return (
     <Layout>
@@ -54,19 +51,6 @@ const Homepage = () => {
                 Get Started
               </Link>
             </div>
-            {categories.length > 0 && (
-              <nav aria-label="Course categories" className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm font-medium text-blue-300">
-                {categories.map((category) => (
-                  <Link
-                    key={category}
-                    to={`/courses?category=${encodeURIComponent(category)}`}
-                    className="transition hover:text-white"
-                  >
-                    {category}
-                  </Link>
-                ))}
-              </nav>
-            )}
           </div>
 
           <div className="relative mx-auto mt-12 grid max-w-6xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -87,13 +71,12 @@ const Homepage = () => {
                         />
                       ) : (
                         <div className="flex h-full items-end p-5">
-                          <span className="text-2xl font-bold text-white/90">{course.category || "Featured course"}</span>
+                          <span className="text-2xl font-bold text-white/90">Featured course</span>
                         </div>
                       )}
                     </div>
                     <div className="p-4">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-blue-300">{course.category || "Featured course"}</p>
-                      <h2 className="mt-2 line-clamp-1 text-lg font-bold text-slate-100">{course.title}</h2>
+                      <h2 className="line-clamp-1 text-lg font-bold text-slate-100">{course.title}</h2>
                       <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-400">{course.description}</p>
                     </div>
                   </Link>

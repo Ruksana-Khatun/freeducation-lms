@@ -20,11 +20,6 @@ const CatalogCourseCard = ({ course }) => {
           ) : (
             <div className="flex h-full items-center justify-center text-blue-300"><FiBookOpen size={40} /></div>
           )}
-          {course.category && (
-            <span className="absolute bottom-3 left-3 max-w-[90%] truncate rounded-full border border-white/15 bg-[#080b12]/90 px-3 py-1 text-xs font-medium text-blue-200">
-              {course.category}
-            </span>
-          )}
         </div>
         <div className="flex flex-1 flex-col p-5">
           <h3 className="line-clamp-2 text-lg font-bold leading-snug text-slate-100">{course.title}</h3>

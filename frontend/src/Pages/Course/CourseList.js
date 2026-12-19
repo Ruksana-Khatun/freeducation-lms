@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { FiBookOpen, FiSearch } from "react-icons/fi";
-import { useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import Layout from "../../Layout/Layout";
 import { getAllCourses } from "../../Redux/courseSlice";
@@ -9,22 +8,7 @@ import CatalogCourseCard from "../../Components/CatalogCourseCard";
 const Courses = () => {
   const dispatch = useDispatch();
   const courses = useSelector((state) => state?.course?.coursesData || []);
-  const [searchParams, setSearchParams] = useSearchParams();
-  const selectedCategory = searchParams.get("category")?.trim().toLowerCase() || "";
   const [searchTerm, setSearchTerm] = useState("");
-
-  const categories = useMemo(() => {
-    const availableCategories = new Map();
-
-    courses.forEach((course) => {
-      const category = course.category?.trim();
-      if (category) availableCategories.set(category.toLowerCase(), category);
-    });
-
-    return Array.from(availableCategories.values()).sort((first, second) =>
-      first.localeCompare(second)
-    );
-  }, [courses]);
 
   useEffect(() => {
     dispatch(getAllCourses());
@@ -34,14 +18,12 @@ const Courses = () => {
     const normalizedSearch = searchTerm.trim().toLowerCase();
 
     return courses.filter((course) => {
-      const matchesCategory = !selectedCategory ||
-        course.category?.trim().toLowerCase() === selectedCategory;
       const searchableText = `${course.title || ""} ${course.description || ""} ${course.category || ""} ${course.createdBy || ""}`.toLowerCase();
       const matchesSearch = !normalizedSearch || searchableText.includes(normalizedSearch);
 
-      return matchesCategory && matchesSearch;
+      return matchesSearch;
     });
-  }, [courses, searchTerm, selectedCategory]);
+  }, [courses, searchTerm]);
 
   return (
     <Layout>
@@ -67,27 +49,6 @@ const Courses = () => {
                   className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
                 />
               </label>
-              <label className="sr-only" htmlFor="course-category-filter">Filter courses by category</label>
-              <select
-                id="course-category-filter"
-                aria-label="Filter courses by category"
-                value={selectedCategory}
-                onChange={(event) => {
-                  const nextSearchParams = new URLSearchParams(searchParams);
-                  if (event.target.value) {
-                    nextSearchParams.set("category", event.target.value);
-                  } else {
-                    nextSearchParams.delete("category");
-                  }
-                  setSearchParams(nextSearchParams);
-                }}
-                className="min-h-11 rounded-md border border-slate-800 bg-[#111720] px-3 text-sm text-slate-200 outline-none transition focus:border-blue-500 sm:w-52"
-              >
-                <option value="">All categories</option>
-                {categories.map((category) => (
-                  <option key={category} value={category.toLowerCase()}>{category}</option>
-                ))}
-              </select>
             </div>
           </div>
 
@@ -114,13 +75,10 @@ const Courses = () => {
               <FiBookOpen className="mx-auto h-9 w-9 text-slate-500" />
               <p className="mt-4 text-base font-medium text-slate-200">No courses found</p>
               <p className="mt-2 text-sm text-slate-400">Try another search or browse all available courses.</p>
-              {(searchTerm || selectedCategory) && (
+              {searchTerm && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setSearchTerm("");
-                    setSearchParams({});
-                  }}
+                  onClick={() => setSearchTerm("")}
                   className="ui-secondary-button mt-5"
                 >
                   Clear filters
