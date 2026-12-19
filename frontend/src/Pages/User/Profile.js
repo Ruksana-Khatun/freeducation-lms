@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import { FiActivity, FiAward, FiBookOpen, FiCheckCircle, FiLayers } from "react-icons/fi";
+import { FiActivity, FiBookOpen, FiCheckCircle, FiLayers } from "react-icons/fi";
 import Layout from "../../Layout/Layout";
 import { getUserData } from "../../Redux/authSlice";
 import { getAllCourses } from "../../Redux/courseSlice";
@@ -124,20 +124,10 @@ const Profile = () => {
           </nav>
           {progressStatus === "failed" && <p role="alert" className="text-sm text-amber-300">Learning progress could not be loaded. Refresh to try again.</p>}
           {activeTab === "Overview" && (
-            <>
-              <section className="rounded-xl border border-slate-800 bg-[#111720] p-5">
-                <h2 className="text-xl font-bold">Continue learning</h2>
-                {renderCourses(learningItems.filter((item) => !item.isComplete))}
-              </section>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <button onClick={() => setActiveTab("My Courses")} className="rounded-xl border border-slate-800 bg-[#111720] p-5 text-left">
-                  <FiBookOpen className="text-blue-300" /><span className="mt-2 block font-semibold">My Courses · {learningItems.length}</span>
-                </button>
-                <button onClick={() => setActiveTab("Certificates")} className="rounded-xl border border-slate-800 bg-[#111720] p-5 text-left">
-                  <FiAward className="text-blue-300" /><span className="mt-2 block font-semibold">Certificates · {certificateStatus === "loaded" ? certificates.length : "—"}</span>
-                </button>
-              </div>
-            </>
+            <section className="rounded-xl border border-slate-800 bg-[#111720] p-5">
+              <h2 className="text-xl font-bold">Continue learning</h2>
+              {renderCourses(learningItems.filter((item) => !item.isComplete))}
+            </section>
           )}
           {activeTab === "My Courses" && (
             <section className="rounded-xl border border-slate-800 bg-[#111720] p-5">
