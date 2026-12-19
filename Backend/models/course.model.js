@@ -75,6 +75,12 @@ const courseSchema = new Schema(
       min: [0, 'Course price cannot be negative'],
       default: 0,
     },
+    certificateCompletionPercentage: {
+      type: Number,
+      min: 1,
+      max: 100,
+      default: 100,
+    },
     createdBy: {
       type: String,
       required: [true, 'Course instructor name is required'],

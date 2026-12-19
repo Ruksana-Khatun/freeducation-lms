@@ -114,6 +114,7 @@ const Profile = () => {
                             {savedProgress?.lastWatchedLectureId ? "Continue course" : "Start course"}
                             <FiArrowRight aria-hidden="true" />
                           </Link>
+                          <Link to={`/course/certificate/${course._id}`} className="ml-3 text-sm font-semibold text-blue-300 hover:text-white">Certificate</Link>
                         </div>
                       </article>
                     </li>

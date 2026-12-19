@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import Layout from "../../Layout/Layout";
+import AdminLearningProgress from "./AdminLearningProgress";
 import {
   Chart as ChartJS,
   ArcElement,
@@ -178,6 +179,7 @@ const AdminDashboard = () => {
           </div>
         </div>
 
+        <AdminLearningProgress />
         {/* CRUD courses section */}
         <div className="mx-[10%] w-[80%] self-center flex flex-col items-center justify-center gap-10 mb-10">
           <div className="flex w-full items-center justify-between">
