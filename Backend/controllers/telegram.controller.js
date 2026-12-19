@@ -79,9 +79,14 @@ export const streamTelegramVideo = async (req, res, next) => {
 
     res.writeHead(statusCode, headers);
 
-    let isRequestAborted = false;
-    req.on("close", () => {
-      isRequestAborted = true;
+    let isResponseAborted = false;
+    req.on("aborted", () => {
+      isResponseAborted = true;
+    });
+    res.on("close", () => {
+      if (!res.writableEnded) {
+        isResponseAborted = true;
+      }
     });
 
     const requestSize = 512 * 1024;
@@ -102,7 +107,7 @@ export const streamTelegramVideo = async (req, res, next) => {
     let remainingResponseBytes = chunkLength;
 
     for await (const chunk of downloadIterator) {
-      if (isRequestAborted || res.writableEnded || remainingResponseBytes <= 0) {
+      if (isResponseAborted || res.writableEnded || remainingResponseBytes <= 0) {
         break;
       }
 

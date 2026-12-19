@@ -101,18 +101,17 @@ export const updateCourse = createAsyncThunk("/course/update", async (data) => {
     formData.append("category", data.category);
     formData.append("createdBy", data.createdBy);
     formData.append("description", data.description);
-    // backend is not allowing change of thumbnail
-    // if (data.thumbnail) {
-    //   formData.append("thumbnail", data.thumbnail);
-    // }
+    formData.append("price", data.price);
+    if (data.thumbnail) formData.append("thumbnail", data.thumbnail);
 
-    let res = axiosInstance.put(`/course/${data.id}`, {
+    const courseDetails = {
       title: data.title,
       category: data.category,
       createdBy: data.createdBy,
       description: data.description,
       price: Number(data.price),
-    });
+    };
+    let res = axiosInstance.put(`/course/${data.id}`, data.thumbnail ? formData : courseDetails);
 
     toast.promise(res, {
       loading: "Updating the course...",

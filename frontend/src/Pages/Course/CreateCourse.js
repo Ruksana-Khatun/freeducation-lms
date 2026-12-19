@@ -9,12 +9,10 @@ import { AiOutlineArrowLeft } from "react-icons/ai";
 const CreateCourse = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [thumbnailSize, setThumbnailSize] = useState(null);
 
   // for getting the data from location of previous component
   const { initialCourseData } = useLocation().state;
-
-  // for toggling disable of image input box
-  const [isDisabled, setIsDisabled] = useState(!initialCourseData?.newCourse);
 
   // for storing the user input
   const [userInput, setUserInput] = useState({
@@ -38,14 +36,15 @@ const CreateCourse = () => {
     if (uploadedImage) {
       // setUserInput({ ...userInput, thumbnail: uploadedImage });
       const fileReader = new FileReader();
-      fileReader.readAsDataURL(uploadedImage);
       fileReader.addEventListener("load", function () {
-        setUserInput({
-          ...userInput,
+        setThumbnailSize(null);
+        setUserInput((previousInput) => ({
+          ...previousInput,
           previewImage: this.result,
           thumbnail: uploadedImage,
-        });
+        }));
       });
+      fileReader.readAsDataURL(uploadedImage);
     }
   };
 
@@ -114,7 +113,6 @@ const CreateCourse = () => {
         previewImage: "",
       });
 
-      setIsDisabled(false);
 
       // redirecting the user to admin dashboard
       navigate("/admin/dashboard");
@@ -144,20 +142,18 @@ const CreateCourse = () => {
           <main className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* for course basic details */}
             <div className="space-y-6">
-              <div
-                onClick={() =>
-                  !initialCourseData.newCourse
-                    ? toast.error("Cannot update thumbnail image")
-                    : ""
-                }
-              >
+              <div>
                 {/* input for image file */}
                 <label className="cursor-pointer" htmlFor="image_uploads">
                   {userInput.previewImage ? (
                     <img
-                      className="w-full h-44 m-auto border"
+                      className="aspect-video w-full rounded-md border border-slate-700 object-contain bg-[#080b12]"
                       src={userInput.previewImage}
                       alt="preview image"
+                      onLoad={(event) => setThumbnailSize({
+                        width: event.currentTarget.naturalWidth,
+                        height: event.currentTarget.naturalHeight,
+                      })}
                     />
                   ) : (
                     <div className="w-full h-44 m-auto flex items-center justify-center border">
@@ -167,6 +163,17 @@ const CreateCourse = () => {
                     </div>
                   )}
                 </label>
+                {thumbnailSize && (
+                  <p className="mt-2 text-xs text-slate-400">
+                    Thumbnail resolution {thumbnailSize.width} × {thumbnailSize.height}px
+                    {thumbnailSize.width < 1280 && (
+                      <span className="mt-1 block text-amber-300">This image may look blurry on course cards. Select an original image at least 1280px wide.</span>
+                    )}
+                  </p>
+                )}
+                <label htmlFor="image_uploads" className="mt-2 inline-block cursor-pointer text-sm font-medium text-blue-300">
+                  {initialCourseData.newCourse ? "Choose thumbnail" : "Replace thumbnail"}
+                </label>
                 <input
                   onChange={getImage}
                   className="hidden"
@@ -174,7 +181,6 @@ const CreateCourse = () => {
                   id="image_uploads"
                   name="image_uploads"
                   accept=".jpg, .jpeg, .png"
-                  disabled={isDisabled}
                 />
               </div>
 

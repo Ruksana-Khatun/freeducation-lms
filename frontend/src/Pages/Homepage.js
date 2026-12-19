@@ -43,13 +43,13 @@ const Homepage = () => {
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link
                 to="/courses"
-                className="rounded-md bg-gradient-to-r from-blue-500 to-blue-700 px-6 py-3 text-sm font-semibold shadow-lg shadow-blue-950/40 transition hover:brightness-110"
+                className="ui-primary-button"
               >
                 Explore Courses
               </Link>
               <Link
                 to="/signup"
-                className="rounded-md bg-slate-100 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-white"
+                className="ui-secondary-button"
               >
                 Get Started
               </Link>
@@ -69,16 +69,16 @@ const Homepage = () => {
             )}
           </div>
 
-          <div className="relative mx-auto mt-12 grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="relative mx-auto mt-12 grid max-w-6xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {featuredCourses.length > 0
               ? featuredCourses.map((course, index) => (
                   <Link
                     key={course._id || course.title}
                     to="/course/description"
                     state={{ ...course }}
-                    className="group overflow-hidden rounded-xl border border-slate-800 bg-[#10151f] text-left transition hover:-translate-y-1 hover:border-blue-500/60"
+                    className="group overflow-hidden rounded-2xl border border-white/10 bg-[#111720] text-left transition hover:border-blue-500/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-300"
                   >
-                    <div className={`relative h-44 overflow-hidden bg-gradient-to-br ${accentSets[index % accentSets.length]}`}>
+                    <div className={`relative aspect-video overflow-hidden bg-gradient-to-br ${accentSets[index % accentSets.length]}`}>
                       {course?.thumbnail?.secure_url ? (
                         <img
                           src={course.thumbnail.secure_url}

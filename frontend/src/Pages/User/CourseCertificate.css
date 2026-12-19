@@ -1,0 +1,33 @@
+.certificate-frame {
+  width: 100%;
+}
+
+.certificate-sheet {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.certificate-print {
+  display: none;
+}
+
+@page course-certificate {
+  size: A4 landscape;
+  margin: 0;
+}
+
+@media print {
+  body:has(.certificate-print) #root {
+    display: none !important;
+  }
+
+  .certificate-print {
+    display: block;
+    page: course-certificate;
+    width: 297mm;
+    margin: 0;
+  }
+}

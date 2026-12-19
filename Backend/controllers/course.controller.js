@@ -76,8 +76,6 @@ const createCourse = async (req, res,next) => {
 
         const result = await cloudinary.uploader.upload(normalizedPath, {
           folder: "courses",
-          width: 150,
-          crop: "scale",
         });
 
         if (result) {
@@ -105,13 +103,28 @@ const createCourse = async (req, res,next) => {
 }
 console.log("Course created successfully2:");
 const updateCourse = async (req, res,next) => {
-  const { title, description, category, thumbnail } = req.body;
+  const { title, description, category, createdBy, price } = req.body;
   const id = req.params.id;
   try {
+    const updates = {};
+    if (title !== undefined) updates.title = title;
+    if (description !== undefined) updates.description = description;
+    if (category !== undefined) updates.category = category;
+    if (createdBy !== undefined) updates.createdBy = createdBy;
+    if (price !== undefined) updates.price = Number(price);
+    if (req.file) {
+      const filePath = path.join(req.file.destination, req.file.filename);
+      try {
+        const image = await cloudinary.uploader.upload(filePath, { folder: "courses" });
+        updates.thumbnail = { public_id: image.public_id, secure_url: image.secure_url };
+      } finally {
+        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+      }
+    }
     const course = await Course.findByIdAndUpdate(
       id,
       {
-        $set: req.body,
+        $set: updates,
       },
       {
         new:true,
@@ -172,10 +185,10 @@ const parseTelegramLink = (link) => {
 
 const addLectureToCourseBYid = async (req, res, next) => {
   try {
-    const { title, description, telegramLink, telegramChannelId, telegramMessageId } = req.body;
+    const { title, telegramLink, telegramChannelId, telegramMessageId, resourceTitle, resourceUrl } = req.body;
     const id = req.params.id;
-    if (!title || !description) {
-      return next(new ErrorApp("Please provide all required fields", 400));
+    if (!title?.trim()) {
+      return next(new ErrorApp("Lecture title is required", 400));
     }
     const course = await Course.findById(id);
     if (!course) {
@@ -184,10 +197,22 @@ const addLectureToCourseBYid = async (req, res, next) => {
 
     const lectureData = {
       title,
-      description,
       fileType: "video",
       file: {},
+      resources: [],
     };
+
+    if (resourceTitle?.trim() || resourceUrl?.trim()) {
+      let isValidResourceUrl = false;
+      try {
+        const parsedResourceUrl = new URL(resourceUrl);
+        isValidResourceUrl = ["http:", "https:"].includes(parsedResourceUrl.protocol);
+      } catch {}
+      if (!resourceTitle?.trim() || !isValidResourceUrl) {
+        return next(new ErrorApp("Provide both a resource title and a valid web link", 400));
+      }
+      lectureData.resources.push({ title: resourceTitle.trim(), url: resourceUrl.trim() });
+    }
 
     const parsedTg = parseTelegramLink(telegramLink) || (
       telegramChannelId && telegramMessageId

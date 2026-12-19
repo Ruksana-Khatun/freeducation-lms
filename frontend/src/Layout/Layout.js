@@ -50,7 +50,7 @@ const Layout = ({ children }) => {
   return (
     <div className="min-h-screen flex flex-col bg-black">
       {/* Top navbar for medium+ screens */}
-      <header className="hidden md:flex fixed top-0 left-0 right-0 z-40 h-[68px] border-b border-white/10 bg-[#080b12]/95 text-white px-6 lg:px-8 items-center justify-between backdrop-blur">
+      <header className="hidden md:flex fixed top-0 left-0 right-0 z-40 h-[68px] ui-topbar text-white px-6 lg:px-8 items-center justify-between backdrop-blur">
         <Link to="/" className="flex items-center gap-2.5 text-xl font-bold tracking-tight text-blue-400">
           <img src={logo} alt="FreeEducation logo" className="h-9 w-9 rounded-full bg-white object-cover" />
           FreeEducation
@@ -75,13 +75,13 @@ const Layout = ({ children }) => {
             <>
               <Link
                 to="/login"
-                className="rounded-md bg-slate-100 px-4 py-2 text-slate-950 transition-colors hover:bg-white"
+                className="ui-secondary-button"
               >
                 Login
               </Link>
               <Link
                 to="/signup"
-                className="rounded-md bg-gradient-to-r from-blue-500 to-blue-700 px-4 py-2 text-white transition hover:brightness-110"
+                className="ui-primary-button"
               >
                 Join now
               </Link>
@@ -142,7 +142,7 @@ const Layout = ({ children }) => {
       </header>
 
       {/* Mobile navbar + slide-in menu */}
-      <header className="md:hidden fixed top-0 left-0 right-0 z-40 border-b border-white/10 bg-[#080b12]/95 text-white px-4 py-3 flex items-center justify-between backdrop-blur">
+      <header className="md:hidden fixed top-0 left-0 right-0 z-40 ui-topbar text-white px-4 py-3 flex items-center justify-between backdrop-blur">
         <Link to="/" className="flex items-center gap-2 text-lg font-bold tracking-tight text-blue-400" onClick={closeMobileMenu}>
           <img src={logo} alt="FreeEducation logo" className="h-8 w-8 rounded-full bg-white object-cover" />
           FreeEducation

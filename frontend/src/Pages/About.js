@@ -1,177 +1,76 @@
-import React from "react";
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
+import { FiArrowLeft, FiArrowRight, FiBookOpen, FiCompass, FiHeart, FiUsers } from "react-icons/fi";
 import Layout from "../Layout/Layout";
 import aboutMainImage from "../Assets/Images/aboutMainImage.png";
-import apj from "../Assets/Images/QuotesPersonalityImage/apj.png";
-import billGates from "../Assets/Images/QuotesPersonalityImage/billGates.png";
-import einstein from "../Assets/Images/QuotesPersonalityImage/einstein.png";
-import nelsonMandela from "../Assets/Images/QuotesPersonalityImage/nelsonMandela.png";
-import steveJobs from "../Assets/Images/QuotesPersonalityImage/steveJobs.png";
+
+const educationQuotes = [
+  { author: "Nelson Mandela", text: "Education is the most powerful tool you can use to change the world." },
+  { author: "A. P. J. Abdul Kalam", text: "Learning gives creativity, creativity leads to thinking, thinking provides knowledge, knowledge makes you great." },
+  { author: "Albert Einstein", text: "Education is not the learning of facts, but the training of the mind to think." },
+  { author: "Steve Jobs", text: "Innovation distinguishes between a leader and a follower." },
+  { author: "Ruksana Sultan", text: "Be unique, be an original. Live your life the way you want to live." },
+];
 
 const About = () => {
+  const [quoteIndex, setQuoteIndex] = useState(0);
+  const quote = educationQuotes[quoteIndex];
+
+  const changeQuote = (direction) => {
+    setQuoteIndex((current) => (current + direction + educationQuotes.length) % educationQuotes.length);
+  };
+
   return (
     <Layout>
-      <div className="pt-20 px-4 sm:px-8 lg:px-16 flex flex-col text-white">
-        {/* creating the about page main section */}
-        <div className="flex flex-col lg:flex-row items-center gap-8">
-          {/* out moto section */}
-          <section className="w-full lg:w-1/2 space-y-6">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl text-yellow-500 font-semibold">
-              Affordable and Quality Education
-            </h1>
-            <p className="text-base sm:text-lg lg:text-xl text-gray-200">
-              Our goal is to provide the affordable and quality education to the
-              world. We are providing the platform for the aspiring teachers and
-              students to share their creativity, skills and knowledge to each
-              other to empower and contribute in the growth and wellness of the
-              mankind.
-            </p>
+      <div className="bg-[#080b12] px-4 py-8 text-slate-100 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl space-y-10">
+          <section className="grid items-center gap-6 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#111b2d] to-[#111720] p-6 sm:p-10 md:grid-cols-2">
+            <div>
+              <p className="text-sm font-semibold text-blue-300">About FreeEducation</p>
+              <h1 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">
+                Quality learning, accessible to everyone
+              </h1>
+              <p className="mt-4 max-w-xl text-base leading-7 text-slate-300">
+                FreeEducation brings learners and teachers together to share practical skills and knowledge through courses.
+                Our goal is to make quality education affordable and easy to explore.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link to="/courses" className="ui-primary-button">Explore courses <FiArrowRight aria-hidden="true" /></Link>
+                <Link to="/contact" className="ui-secondary-button">Contact us</Link>
+              </div>
+            </div>
+            <img src={aboutMainImage} alt="Illustration of a tree of learning"
+              className="mx-auto w-full max-w-xs object-contain sm:max-w-sm" />
           </section>
 
-          {/* our moto image section */}
-          <div className="w-full lg:w-1/2 flex justify-center">
-            <img
-              id="test1"
-              style={{
-                filter: "drop-shadow(0px 10px 10px rgb(0, 0, 0))",
-              }}
-              className="drop-shadow-2xl "
-              src={aboutMainImage}
-              alt="aboutMainImage"
-            />
-          </div>
-        </div>
+          <section aria-labelledby="about-mission">
+            <h2 id="about-mission" className="text-2xl font-bold">Our mission</h2>
+            <div className="mt-4 grid gap-4 md:grid-cols-3">
+              {[
+                { title: "Affordable education", icon: FiHeart, text: "Make learning more accessible through free and paid courses." },
+                { title: "Practical skills", icon: FiBookOpen, text: "Help learners build knowledge through structured lessons and practice." },
+                { title: "Shared knowledge", icon: FiUsers, text: "Give teachers and learners a place to share ideas and skills." },
+              ].map(({ title, icon: Icon, text }) => (
+                <article key={title} className="rounded-xl border border-white/10 bg-[#111720] p-5">
+                  <Icon className="h-6 w-6 text-blue-300" aria-hidden="true" />
+                  <h3 className="mt-3 font-semibold">{title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-400">{text}</p>
+                </article>
+              ))}
+            </div>
+          </section>
 
-        {/* top personalities quotes section */}
-        <div className="carousel m-auto w-full lg:w-2/3 my-16">
-          <div id="slide1" className="carousel-item relative w-full">
-            <div className="flex flex-col items-center justify-center gap-4 px-[15%]">
-              {/* for personality image */}
-              <img
-                className="w-40 rounded-full border-2 border-gray-400"
-                src={nelsonMandela}
-                alt="Nelson Mandela"
-              />
-              {/* for writting the quotes */}
-              <p className="text-xl text-gray-200">
-                "Education is the most powerful tool you can use to change the
-                world."
-              </p>
-              {/* for personality name */}
-              <h3 className="text-2xl font-semibold">Nelson Mandela</h3>
+          <section aria-label="Education quotes" className="rounded-xl border border-white/10 bg-[#111720] p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2 font-semibold"><FiCompass className="text-blue-300" /> Education quotes</h2>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => changeQuote(-1)} aria-label="Previous quote" className="ui-secondary-button"><FiArrowLeft /></button>
+                <button type="button" onClick={() => changeQuote(1)} aria-label="Next quote" className="ui-secondary-button"><FiArrowRight /></button>
+              </div>
             </div>
-            <div className="absolute flex justify-between transform -translate-y-1/2 left-5 right-5 top-1/2">
-              <a href="#slide5" className="btn btn-circle">
-                ❮
-              </a>
-              <a href="#slide2" className="btn btn-circle">
-                ❯
-              </a>
-            </div>
-          </div>
-
-          <div id="slide2" className="carousel-item relative w-full">
-            <div className="flex flex-col items-center justify-center gap-4 px-[15%]">
-              {/* for personality image */}
-              <img
-                className="w-40 rounded-full border-2 border-gray-400"
-                src={apj}
-                alt="APJ Abdul Kalam"
-              />
-              {/* for writting the quotes */}
-              <p className="text-xl text-gray-200">
-                "Learning gives creativity, creativity leads to thinking,
-                thinking provides knowledge, knowledge makes you great."
-              </p>
-              {/* for personality name */}
-              <h3 className="text-2xl font-semibold">A. P. J. Abdul Kalam</h3>
-            </div>
-            <div className="absolute flex justify-between transform -translate-y-1/2 left-5 right-5 top-1/2">
-              <a href="#slide1" className="btn btn-circle">
-                ❮
-              </a>
-              <a href="#slide3" className="btn btn-circle">
-                ❯
-              </a>
-            </div>
-          </div>
-
-          <div id="slide3" className="carousel-item relative w-full">
-            <div className="flex flex-col items-center justify-center gap-4 px-[15%]">
-              {/* for personality image */}
-              <img
-                className="w-40 rounded-full border-2 border-gray-400"
-                src={einstein}
-                alt="einstein"
-              />
-              {/* for writting the quotes */}
-              <p className="text-xl text-gray-200">
-                "Education is not the learning of facts, but the training of the
-                mind to think."
-              </p>
-              {/* for personality name */}
-              <h3 className="text-2xl font-semibold">Albert Einstein</h3>
-            </div>
-            <div className="absolute flex justify-between transform -translate-y-1/2 left-5 right-5 top-1/2">
-              <a href="#slide2" className="btn btn-circle">
-                ❮
-              </a>
-              <a href="#slide4" className="btn btn-circle">
-                ❯
-              </a>
-            </div>
-          </div>
-
-          <div id="slide4" className="carousel-item relative w-full">
-            <div className="flex flex-col items-center justify-center gap-4 px-[15%]">
-              {/* for personality image */}
-              <img
-                className="w-40 rounded-full border-2 border-gray-400"
-                src={steveJobs}
-                alt="Steve Jobs"
-              />
-              {/* for writting the quotes */}
-              <p className="text-xl text-gray-200">
-                Innovation distinguishes between a leader and a follower.
-              </p>
-              {/* for personality name */}
-              <h3 className="text-2xl font-semibold">Steve Jobs</h3>
-            </div>
-            <div className="absolute flex justify-between transform -translate-y-1/2 left-5 right-5 top-1/2">
-              <a href="#slide3" className="btn btn-circle">
-                ❮
-              </a>
-              <a href="#slide5" className="btn btn-circle">
-                ❯
-              </a>
-            </div>
-          </div>
-
-          <div id="slide5" className="carousel-item relative w-full">
-            <div className="flex flex-col items-center justify-center gap-4 px-[15%]">
-              {/* for personality image */}
-              <img
-                className="w-40 rounded-full border-2 border-gray-400"
-                src={billGates}
-                alt="Bill Gates"
-              />
-              {/* for writting the quotes */}
-              <p className="text-xl text-gray-200">
-                Don't compare yourself with anyone in this world.
-                 If you do so, you are insulting yourself. Be unique, be an original
-                Live your life thay way you want to live.
-              </p>
-              {/* for personality name */}
-              <h3 className="text-2xl font-semibold">Ruksana Sultan</h3>
-            </div>
-            <div className="absolute flex justify-between transform -translate-y-1/2 left-5 right-5 top-1/2">
-              <a href="#slide4" className="btn btn-circle">
-                ❮
-              </a>
-              <a href="#slide1" className="btn btn-circle">
-                ❯
-              </a>
-            </div>
-          </div>
+            <blockquote className="mt-3 text-lg leading-7 text-slate-200">“{quote.text}”</blockquote>
+            <p className="mt-2 text-sm text-slate-400">{quote.author} · {quoteIndex + 1} of {educationQuotes.length}</p>
+          </section>
         </div>
       </div>
     </Layout>

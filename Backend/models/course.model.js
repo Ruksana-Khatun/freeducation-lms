@@ -24,10 +24,6 @@ const courseSchema = new Schema(
           type: String,
           required: [true, 'Lecture title is required'],
         },
-        description: {
-          type: String,
-          required: [true, 'Lecture description is required'],
-        },
         fileType: {
           type: String,
           enum: ['video', 'pdf', 'telegram'],
@@ -52,6 +48,12 @@ const courseSchema = new Schema(
             type: Number,
           },
         },
+        resources: [
+          {
+            title: { type: String, required: true, trim: true },
+            url: { type: String, required: true, trim: true },
+          },
+        ],
       },
     ],
     thumbnail: {
@@ -72,6 +74,12 @@ const courseSchema = new Schema(
       type: Number,
       min: [0, 'Course price cannot be negative'],
       default: 0,
+    },
+    certificateCompletionPercentage: {
+      type: Number,
+      min: 1,
+      max: 100,
+      default: 100,
     },
     createdBy: {
       type: String,

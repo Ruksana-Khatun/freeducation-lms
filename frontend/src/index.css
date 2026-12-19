@@ -2,13 +2,73 @@
 @tailwind components;
 @tailwind utilities;
 
-body{
-    @apply bg-black text-white;
-   position: relative;
-   max-width: 1440px;
-   margin: auto;
-  
+:root {
+  --page-background: #080b12;
+  --surface-background: #111720;
+  --primary-blue: #2563eb;
+  --highlight-blue: #93c5fd;
+  --primary-text: #e2e8f0;
+  --surface-border: rgba(255, 255, 255, 0.08);
+}
 
+@layer components {
+  .ui-topbar {
+    background-color: var(--surface-background);
+    border-bottom: 1px solid var(--surface-border);
+  }
+
+  .ui-primary-button,
+  .ui-secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.625rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: background-color 150ms, border-color 150ms;
+  }
+
+  .ui-primary-button {
+    background-color: var(--primary-blue);
+    color: white;
+  }
+
+  .ui-primary-button:hover {
+    background-color: #1d4ed8;
+  }
+
+  .ui-secondary-button {
+    background-color: var(--surface-background);
+    border: 1px solid var(--surface-border);
+    color: var(--primary-text);
+  }
+
+  .ui-secondary-button:hover {
+    background-color: #1e293b;
+  }
+
+  .ui-primary-button:focus-visible,
+  .ui-secondary-button:focus-visible {
+    outline: 2px solid var(--highlight-blue);
+    outline-offset: 3px;
+  }
+
+  .ui-primary-button:disabled,
+  .ui-secondary-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+body {
+  background-color: var(--page-background);
+  color: var(--primary-text);
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
 }
 
 /* Custom table styles to ensure black background */
@@ -28,4 +88,15 @@ body{
 
 .admin-table tbody tr:hover {
   background-color: #1f2937 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
