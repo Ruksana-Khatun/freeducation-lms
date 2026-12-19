@@ -4,25 +4,27 @@ import axiosInstance from "../Helper/axiosInstance";
 
 const initialState = {
   lectures: [],
+  status: "idle",
+  error: null,
 };
 
 // function to get all the lectures
 export const getCourseLecture = createAsyncThunk(
   "/course/lecture/get",
-  async (courseId) => {
+  async (courseId, { rejectWithValue }) => {
     try {
-      let res = axiosInstance.get(`/course/${courseId}`);
-
-      toast.promise(res, {
+      const request = axiosInstance.get(`/course/${courseId}`);
+      const response = await toast.promise(request, {
         loading: "Fetching the lectures...",
         success: "Lectures fetched successfully",
-        error: "Failed to fetch lectures",
+        error: (error) => error?.response?.data?.message || "Failed to fetch lectures",
       });
-
-      const response = await res;
       return response.data;
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      return rejectWithValue({
+        message: error?.response?.data?.message || "Failed to fetch lectures",
+        status: error?.response?.status,
+      });
     }
   }
 );
@@ -88,8 +90,21 @@ const lectureSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
+      .addCase(getCourseLecture.pending, (state) => {
+        state.status = "loading";
+        state.error = null;
+        state.lectures = [];
+      })
       .addCase(getCourseLecture.fulfilled, (state, action) => {
-        state.lectures = action?.payload?.course?.lectures;
+        state.status = "succeeded";
+        state.error = null;
+        state.lectures = action?.payload?.course?.lectures || [];
+      })
+      .addCase(getCourseLecture.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload || {
+          message: action.error?.message || "Failed to fetch lectures",
+        };
       })
       .addCase(addCourseLecture.fulfilled, (state, action) => {
         state.lectures = action?.payload?.course?.lectures;
@@ -102,5 +117,4 @@ const lectureSlice = createSlice({
   },
 });
 
-export const {} = lectureSlice.actions;
 export default lectureSlice.reducer;
