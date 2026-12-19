@@ -93,7 +93,13 @@ export const updateCertificateRule = async (req, res, next) => {
 export const getAdminLearningProgress = async (req, res, next) => {
   try {
     const courses = await Course.find().select("title lectures._id certificateCompletionPercentage").lean();
-    const records = await CourseProgress.find().select("courseId completedLectureIds").lean();
+    const [records, certificateCounts, recentCertificates] = await Promise.all([
+      CourseProgress.find().select("courseId completedLectureIds").lean(),
+      CourseCertificate.aggregate([{ $group: { _id: "$courseId", count: { $sum: 1 } } }]),
+      CourseCertificate.find().select("learnerName courseTitle completionPercentage createdAt")
+        .sort({ createdAt: -1 }).limit(20).lean(),
+    ]);
+    const issuedByCourse = new Map(certificateCounts.map((entry) => [String(entry._id), entry.count]));
     const summaries = courses.map((course) => {
       const courseRecords = records.filter((record) => String(record.courseId) === String(course._id));
       const completions = courseRecords.map((record) => getCompletion(course, record));
@@ -105,10 +111,15 @@ export const getAdminLearningProgress = async (req, res, next) => {
         totalLessons: (course.lectures || []).length,
         activeLearners: completions.length,
         eligibleLearners: completions.filter((completion) => completion.eligible).length,
+        completedLearners: completions.filter((completion) => completion.totalLessons > 0 && completion.percentage === 100).length,
+        issuedCertificates: issuedByCourse.get(String(course._id)) || 0,
         averageProgress: completions.length ? Math.round(totalPercentage / completions.length) : 0,
       };
     });
-    res.json({ success: true, courses: summaries });
+    res.json({
+      success: true, courses: summaries, recentCertificates,
+      issuedCount: certificateCounts.reduce((sum, entry) => sum + entry.count, 0),
+    });
   } catch (error) {
     return next(new ErrorApp(error.message || "Could not load learning summaries", 500));
   }
