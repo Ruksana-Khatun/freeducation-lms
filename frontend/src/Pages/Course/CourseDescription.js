@@ -29,7 +29,7 @@ const CourseDescription = () => {
 
   return (
     <Layout>
-      <main className="min-h-screen bg-[#080b12] px-4 pb-16 pt-8 text-white sm:px-6 lg:px-8">
+      <div className="min-h-screen bg-[#080b12] px-4 pb-16 pt-8 text-slate-200 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-6xl">
           <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-sm text-slate-400">
             <Link to="/courses" className="transition hover:text-blue-300">Courses</Link>
@@ -37,13 +37,13 @@ const CourseDescription = () => {
             <span className="truncate text-slate-200">{course.title}</span>
           </nav>
 
-          <div className="flex flex-col items-start gap-6 md:flex-row md:gap-6 xl:gap-12">
-            <section className="w-full min-w-0 py-2 sm:flex-1 sm:py-8">
+          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-12">
+            <section className="min-w-0 py-2 sm:py-8">
               {course.category && <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-400">{course.category}</p>}
-              <h1 className="mt-4 max-w-3xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{course.title}</h1>
+              <h1 className="mt-4 max-w-3xl break-words text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{course.title}</h1>
               <section className="mt-5 max-w-3xl" aria-labelledby="about-course-heading">
                 <h2 id="about-course-heading" className="text-lg font-semibold text-slate-100 sm:text-xl">About this course</h2>
-                <div className="mt-3 space-y-3 text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
+                <div className="mt-3 space-y-3 break-words text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
                   {descriptionLines.map((line, index) => {
                     const isBullet = /^[-*•]\s+/.test(line);
                     const content = isBullet ? line.replace(/^[-*•]\s+/, "") : line;
@@ -64,7 +64,7 @@ const CourseDescription = () => {
 
             </section>
 
-            <aside className="h-fit w-full min-w-0 self-start overflow-hidden rounded-xl bg-[#11161d] shadow-xl shadow-black/20 md:sticky md:top-24 md:w-64 md:shrink-0 lg:w-80 xl:w-[22rem]">
+            <aside aria-label="Course access" className="h-fit w-full min-w-0 self-start overflow-hidden rounded-2xl border border-white/10 bg-[#111720] shadow-xl shadow-black/20 lg:sticky lg:top-24">
               <div className="aspect-video bg-gradient-to-br from-blue-950 to-slate-900">
                 {course.thumbnail?.secure_url ? (
                   <img src={course.thumbnail.secure_url} alt={`${course.title} course thumbnail`} className="h-full w-full object-cover" />
@@ -78,9 +78,9 @@ const CourseDescription = () => {
                 <p className="mt-2 text-sm text-slate-400">{canStartLearning ? "You have access to this course." : "Access this course with a secure checkout."}</p>
 
                 {canStartLearning ? (
-                  <button onClick={() => navigate("/course/displaylectures", { state: { ...course } })} className="mt-5 w-full rounded-md bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-500">Start learning</button>
+                  <button type="button" onClick={() => navigate("/course/displaylectures", { state: { ...course } })} className="ui-primary-button mt-5 w-full">Start learning</button>
                 ) : (
-                  <button onClick={() => navigate("/checkout", { state: { course } })} className="mt-5 w-full rounded-md bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-500">Buy now</button>
+                  <button type="button" onClick={() => navigate("/checkout", { state: { course } })} className="ui-primary-button mt-5 w-full">Buy now</button>
                 )}
 
                 <ul className="mt-5 space-y-3 border-t border-slate-800 pt-5 text-sm text-slate-300">
@@ -92,7 +92,7 @@ const CourseDescription = () => {
             </aside>
           </div>
         </div>
-      </main>
+      </div>
     </Layout>
   );
 };
