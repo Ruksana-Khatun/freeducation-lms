@@ -5,7 +5,7 @@ import CourseCertificate from "../models/courseCertificate.model.js";
 import ErrorApp from "../utils/error.utils.js";
 
 const getCompletion = (course, progress) => {
-  const lessonIds = new Set(course.lectures.map((lesson) => String(lesson._id)));
+  const lessonIds = new Set((course.lectures || []).map((lesson) => String(lesson._id)));
   const completedIds = new Set((progress?.completedLectureIds || []).map(String));
   const completedCount = [...completedIds].filter((id) => lessonIds.has(id)).length;
   const totalLessons = lessonIds.size;
@@ -92,7 +92,7 @@ export const getAdminLearningProgress = async (req, res, next) => {
         courseId: course._id,
         title: course.title,
         requiredPercentage: course.certificateCompletionPercentage ?? 100,
-        totalLessons: course.lectures.length,
+        totalLessons: (course.lectures || []).length,
         activeLearners: completions.length,
         eligibleLearners: completions.filter((completion) => completion.eligible).length,
         averageProgress: completions.length ? Math.round(totalPercentage / completions.length) : 0,

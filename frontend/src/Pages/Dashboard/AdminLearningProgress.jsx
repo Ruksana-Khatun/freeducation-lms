@@ -7,17 +7,28 @@ const AdminLearningProgress = () => {
   const [loading, setLoading] = useState(true);
   const [savingCourseId, setSavingCourseId] = useState(null);
 
-  useEffect(() => {
-    let active = true;
-    axiosInstance.get("/certificates/admin/progress")
-      .then((response) => { if (active) setCourses(response.data.courses || []); })
-      .catch((requestError) => {
-        if (active) setError(requestError.response?.data?.message || "Could not load learning progress");
-      })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, []);
+  const loadProgress = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await axiosInstance.get("/certificates/admin/progress");
+      setCourses(response.data.courses || []);
+    } catch (requestError) {
+      if (!requestError.response) {
+        setError("Cannot connect to the backend. Check that it is running and try again.");
+      } else if (requestError.response.status === 404) {
+        setError("The learning progress endpoint was not found. Restart the updated backend.");
+      } else {
+        setError(requestError.response.data?.message || "Could not load learning progress");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
+    loadProgress();
+  }, []);
   const saveRule = async (course) => {
     const requiredPercentage = Number(course.requiredPercentage);
     if (!Number.isInteger(requiredPercentage) || requiredPercentage < 1 || requiredPercentage > 100) {
@@ -47,7 +58,14 @@ const AdminLearningProgress = () => {
     <section className="mx-auto w-full max-w-6xl rounded-xl border border-slate-800 bg-[#0d1119] p-5 sm:p-6">
       <h2 className="text-xl font-semibold">Learning progress and certificates</h2>
       <p className="mt-1 text-sm text-slate-400">Progress averages include learners with saved lesson activity.</p>
-      {error && <p role="alert" className="mt-3 text-red-300">{error}</p>}
+      {error && (
+        <div role="alert" className="mt-3">
+          <p className="text-red-300">{error}</p>
+          <button onClick={loadProgress} className="mt-2 rounded-md border border-slate-700 px-3 py-2 text-sm">
+            Retry
+          </button>
+        </div>
+      )}
       {loading && <p className="mt-4 text-slate-400">Loading progress…</p>}
       {!loading && !error && courses.length === 0 && <p className="mt-4 text-slate-400">No courses yet.</p>}
       <div className="mt-4 grid gap-3">
