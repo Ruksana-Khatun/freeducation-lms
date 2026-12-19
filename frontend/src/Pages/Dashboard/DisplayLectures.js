@@ -13,6 +13,7 @@ import {
   FiRefreshCw,
   FiSave,
   FiSearch,
+  FiTrash2,
 } from "react-icons/fi";
 import Layout from "../../Layout/Layout";
 import {
@@ -127,6 +128,7 @@ const DisplayLectures = () => {
   const currentLessonNote = notes.find(
     (note) => String(note.lectureId) === String(currentLecture?._id)
   );
+  const hasSavedCurrentLessonNote = Boolean(currentLessonNote?.content?.trim());
   const bookmarkedLectures = lectures.filter((lecture) =>
     bookmarkedLectureIds.some((lectureId) => String(lectureId) === String(lecture._id))
   );
@@ -329,6 +331,16 @@ const DisplayLectures = () => {
     dispatch(saveLearnerNote({ courseId, lectureId: currentLecture._id, content: noteDraft }));
   };
 
+  const handleDeleteNote = async () => {
+    if (!currentLecture?._id || !hasSavedCurrentLessonNote) return;
+    const result = await dispatch(
+      saveLearnerNote({ courseId, lectureId: currentLecture._id, content: "" })
+    );
+    if (result.meta.requestStatus === "fulfilled") {
+      setNoteDraft("");
+    }
+  };
+
   const handleNoteDraftChange = (event) => {
     setNoteDraft(event.target.value);
     dispatch(noteDraftChanged());
@@ -518,15 +530,27 @@ const DisplayLectures = () => {
                   />
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
                     <span className="text-xs text-slate-500">{noteDraft.length}/20,000</span>
-                    <button
-                      type="button"
-                      onClick={handleSaveNote}
-                      disabled={studyStatus === "loading" || noteSaveStatus === "saving"}
-                      className={`inline-flex min-h-9 items-center gap-2 rounded-md bg-blue-600 px-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-wait disabled:opacity-60 ${keyboardFocusStyles}`}
-                    >
-                      <FiSave aria-hidden="true" />
-                      {noteSaveStatus === "saving" ? "Saving..." : noteSaveStatus === "saved" ? "Saved" : noteSaveStatus === "failed" ? "Retry save" : "Save note"}
-                    </button>
+                    <div className="flex items-center gap-2">
+                      {hasSavedCurrentLessonNote && (
+                        <button
+                          type="button"
+                          onClick={handleDeleteNote}
+                          disabled={noteSaveStatus === "saving"}
+                          className={`inline-flex min-h-9 items-center gap-2 rounded-md border border-red-900/70 px-3 text-sm font-semibold text-red-300 transition hover:bg-red-950/40 disabled:cursor-wait disabled:opacity-60 ${keyboardFocusStyles}`}
+                        >
+                          <FiTrash2 aria-hidden="true" /> Delete note
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleSaveNote}
+                        disabled={studyStatus === "loading" || noteSaveStatus === "saving"}
+                        className={`inline-flex min-h-9 items-center gap-2 rounded-md bg-blue-600 px-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-wait disabled:opacity-60 ${keyboardFocusStyles}`}
+                      >
+                        <FiSave aria-hidden="true" />
+                        {noteSaveStatus === "saving" ? "Saving..." : noteSaveStatus === "saved" ? "Saved" : noteSaveStatus === "failed" ? "Retry save" : "Save note"}
+                      </button>
+                    </div>
                   </div>
                   {noteSaveError && <p className="mt-2 text-sm text-red-300" role="alert">{noteSaveError}</p>}
                   {studyStatus === "failed" && studyError && <p className="mt-2 text-sm text-amber-300" role="alert">Could not load saved notes: {studyError}</p>}
