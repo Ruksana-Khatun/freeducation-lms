@@ -2,13 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
-body{
-    @apply bg-black text-white;
-   position: relative;
-   max-width: 1440px;
-   margin: auto;
-  
-
+body {
+  @apply bg-black text-white;
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
 }
 
 /* Custom table styles to ensure black background */

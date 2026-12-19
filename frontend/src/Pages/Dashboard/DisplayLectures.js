@@ -114,7 +114,7 @@ const DisplayLectures = () => {
             </div>
           </section>
 
-          <section className="h-fit min-w-0 rounded-xl border border-slate-800 bg-[#0d1119] p-3 shadow-lg shadow-black/20 sm:p-4">
+          <section className="h-fit min-w-0 rounded-xl border border-slate-800 bg-[#0d1119] p-3 shadow-lg shadow-black/20 sm:p-4 lg:sticky lg:top-24">
             <header className="mb-3 flex items-center justify-between gap-2">
               <h2 className="font-semibold text-white">Course content</h2>
               {role === "ADMIN" && (
@@ -130,7 +130,7 @@ const DisplayLectures = () => {
                 </button>
               )}
             </header>
-            <ol className="max-h-[32rem] space-y-2 overflow-y-auto pr-1">
+            <ol className="max-h-[32rem] space-y-2 overflow-y-auto pr-1 lg:max-h-[calc(100vh-10rem)]">
               {lectures?.map((element, index) => (
                 <li key={element._id}>
                   <div className={`flex items-start gap-2 rounded-lg border p-2 transition ${currentVideoIndex === index ? "border-blue-500/60 bg-blue-950/30" : "border-transparent hover:border-slate-700 hover:bg-[#111720]"}`}>

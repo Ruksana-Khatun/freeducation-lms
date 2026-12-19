@@ -9,9 +9,22 @@ import logo from "../../Assets/Images/QuotesPersonalityImage/logo.webp";
 const Courses = () => {
   const dispatch = useDispatch();
   const courses = useSelector((state) => state?.course?.coursesData || []);
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const selectedCategory = searchParams.get("category")?.trim().toLowerCase() || "";
   const [searchTerm, setSearchTerm] = useState("");
+
+  const categories = useMemo(() => {
+    const availableCategories = new Map();
+
+    courses.forEach((course) => {
+      const category = course.category?.trim();
+      if (category) availableCategories.set(category.toLowerCase(), category);
+    });
+
+    return Array.from(availableCategories.values()).sort((first, second) =>
+      first.localeCompare(second)
+    );
+  }, [courses]);
 
   useEffect(() => {
     dispatch(getAllCourses());
@@ -47,17 +60,40 @@ const Courses = () => {
               Explore practical courses and find a path that helps you build useful skills at your own pace.
             </p>
 
-            <label className="mx-auto mt-7 flex max-w-xl items-center gap-3 rounded-md border border-slate-800 bg-[#111720] px-4 py-3 text-slate-400 focus-within:border-blue-500">
-              <FiSearch className="h-5 w-5 shrink-0" />
-              <input
-                type="search"
-                aria-label="Search courses"
-                placeholder="Search courses, topics, instructors..."
-                value={searchTerm}
-                onChange={(event) => setSearchTerm(event.target.value)}
-                className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
-              />
-            </label>
+            <div className="mx-auto mt-7 flex max-w-2xl flex-col gap-3 sm:flex-row">
+              <label className="flex min-w-0 flex-1 items-center gap-3 rounded-md border border-slate-800 bg-[#111720] px-4 py-3 text-slate-400 focus-within:border-blue-500">
+                <FiSearch className="h-5 w-5 shrink-0" />
+                <input
+                  type="search"
+                  aria-label="Search courses"
+                  placeholder="Search courses, topics, instructors..."
+                  value={searchTerm}
+                  onChange={(event) => setSearchTerm(event.target.value)}
+                  className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
+                />
+              </label>
+              <label className="sr-only" htmlFor="course-category-filter">Filter courses by category</label>
+              <select
+                id="course-category-filter"
+                aria-label="Filter courses by category"
+                value={selectedCategory}
+                onChange={(event) => {
+                  const nextSearchParams = new URLSearchParams(searchParams);
+                  if (event.target.value) {
+                    nextSearchParams.set("category", event.target.value);
+                  } else {
+                    nextSearchParams.delete("category");
+                  }
+                  setSearchParams(nextSearchParams);
+                }}
+                className="min-h-11 rounded-md border border-slate-800 bg-[#111720] px-3 text-sm text-slate-200 outline-none transition focus:border-blue-500 sm:w-52"
+              >
+                <option value="">All categories</option>
+                {categories.map((category) => (
+                  <option key={category} value={category.toLowerCase()}>{category}</option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <section className="mt-12" aria-labelledby="all-courses-heading">
@@ -73,11 +109,11 @@ const Courses = () => {
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {filteredCourses.map((course) => (
-                    <article key={course._id} className="group overflow-hidden rounded-lg border border-slate-800 bg-[#0d1119] transition hover:-translate-y-1 hover:border-blue-500/60">
+                    <article key={course._id} className="group h-full overflow-hidden rounded-lg border border-slate-800 bg-[#0d1119] transition hover:-translate-y-1 hover:border-blue-500/60">
                       <Link
                         to="/course/description"
                         state={{ ...course }}
-                        className="block"
+                        className="flex h-full flex-col"
                         aria-label={`View ${course.title}`}
                       >
                         <div className="aspect-[16/9] overflow-hidden bg-gradient-to-br from-blue-900/60 to-slate-950">
@@ -94,7 +130,7 @@ const Courses = () => {
                           )}
                         </div>
 
-                        <div className="p-4">
+                        <div className="flex flex-1 flex-col p-4">
                           <span className="rounded-full border border-slate-700 px-2.5 py-1 text-xs text-slate-300">
                             {course.category}
                           </span>
@@ -105,17 +141,22 @@ const Courses = () => {
                             {course.description}
                           </p>
 
-                          <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-800 pt-3 text-xs text-slate-400">
-                            <span className="truncate">{course.createdBy}</span>
-                            <span className="shrink-0">
-                              {course.numberOfLectures || 0} {course.numberOfLectures === 1 ? "lecture" : "lectures"}
-                            </span>
+                          <div className="mt-auto">
+                            <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-800 pt-3 text-xs text-slate-400">
+                              <span className="truncate">{course.createdBy}</span>
+                              <span className="shrink-0">
+                                {course.numberOfLectures || 0} {course.numberOfLectures === 1 ? "lecture" : "lectures"}
+                              </span>
+                            </div>
+                            <div className="mt-3 flex items-center justify-between gap-3">
+                              <p className="text-sm font-semibold text-blue-300">
+                                {Number(course.price ?? 0) > 0
+                                  ? `₹${Number(course.price).toLocaleString("en-IN")}`
+                                  : "Free"}
+                              </p>
+                              <span className="text-sm font-semibold text-blue-300 transition group-hover:text-blue-200">View course <span aria-hidden="true">→</span></span>
+                            </div>
                           </div>
-                          <p className="mt-3 text-sm font-semibold text-blue-300">
-                            {Number(course.price ?? 0) > 0
-                              ? `₹${Number(course.price).toLocaleString("en-IN")}`
-                              : "Free"}
-                          </p>
                         </div>
                       </Link>
                     </article>
@@ -128,6 +169,18 @@ const Courses = () => {
               <FiBookOpen className="mx-auto h-9 w-9 text-slate-500" />
               <p className="mt-4 text-base font-medium text-slate-200">No courses found</p>
               <p className="mt-2 text-sm text-slate-400">Try another search or browse all available courses.</p>
+              {(searchTerm || selectedCategory) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchTerm("");
+                    setSearchParams({});
+                  }}
+                  className="mt-5 rounded-md border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-blue-500 hover:text-white"
+                >
+                  Clear filters
+                </button>
+              )}
             </div>
           )}
         </section>
