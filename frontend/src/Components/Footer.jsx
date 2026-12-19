@@ -35,13 +35,9 @@ const Footer = () => {
             <Link className="hover:text-blue-300" to="/refund">Refund &amp; cancellation</Link>
           </div>
         </div>
-        <div>
-          <h2 className="text-sm font-semibold text-white">Your account</h2>
-          <div className="mt-4 flex flex-col gap-3 text-sm text-slate-400">
-            <Link className="hover:text-blue-300" to="/login">Log in</Link>
-            <Link className="hover:text-blue-300" to="/signup">Create account</Link>
-            <Link className="hover:text-blue-300" to="/forgetpassword">Reset password</Link>
-          </div>
+        <div className="flex flex-col items-start gap-3">
+          <Link className="ui-primary-button" to="/signup">Join Now</Link>
+          <Link className="ui-secondary-button" to="/login">Login</Link>
         </div>
         <div>
           <h2 className="text-sm font-semibold text-white">Keep learning</h2>
