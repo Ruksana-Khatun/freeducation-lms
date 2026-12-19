@@ -13,6 +13,7 @@ const Profile = () => {
   const [activeTab, setActiveTab] = useState("Overview");
   const [certificates, setCertificates] = useState([]);
   const [certificateStatus, setCertificateStatus] = useState("loading");
+  const [courseCertificateStatuses, setCourseCertificateStatuses] = useState(null);
   const userData = useSelector((state) => state.auth.data);
   const courses = useSelector((state) => state.course.coursesData || []);
   const progressEntries = useSelector((state) => state.courseProgress.entries);
@@ -58,6 +59,24 @@ const Profile = () => {
       isComplete: total > 0 && completed >= total,
     };
   });
+  const learningCourseIds = learningCourses.map((course) => String(course._id)).sort().join(",");
+
+  useEffect(() => {
+    if (certificateStatus !== "failed" || !learningCourseIds) return;
+    let active = true;
+    const courseIds = learningCourseIds.split(",");
+    Promise.all(courseIds.map(async (courseId) => {
+      try {
+        const response = await axiosInstance.get(`/certificates/${courseId}`);
+        return { courseId, ...response.data };
+      } catch {
+        return { courseId, unavailable: true };
+      }
+    })).then((statuses) => {
+      if (active) setCourseCertificateStatuses(statuses);
+    });
+    return () => { active = false; };
+  }, [certificateStatus, learningCourseIds]);
   const completedCourses = learningItems.filter((item) => item.isComplete).length;
   const completedLectures = learningItems.reduce((sum, item) => sum + item.completed, 0);
   const activeCourses = learningItems.length - completedCourses;
@@ -139,24 +158,50 @@ const Profile = () => {
             <section className="rounded-xl border border-slate-800 bg-[#111720] p-5">
               <h2 className="text-xl font-bold">Certificates</h2>
               {certificateStatus === "loading" && <p className="mt-4 text-slate-400">Loading certificates…</p>}
-              {certificateStatus === "failed" && <p role="alert" className="mt-4 text-amber-300">Could not load certificates. Refresh to try again.</p>}
-              {certificateStatus === "loaded" && (certificates.length ? (
+              {certificateStatus === "failed" && learningCourseIds && !courseCertificateStatuses &&
+                <p className="mt-4 text-slate-400">Checking course eligibility…</p>}
+              {certificateStatus !== "loading" && learningItems.length === 0 && progressStatus === "succeeded" &&
+                <p className="mt-4 text-sm text-slate-400">Enroll in a course to track certificate eligibility.</p>}
+              {certificateStatus !== "loading" && (
                 <ul className="mt-4 space-y-3">
-                  {certificates.map((certificate) => (
-                    <li key={certificate._id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-[#080b12] p-4">
+                  {learningItems.map(({ course, completed, total }) => {
+                    const issued = certificates.find((entry) => String(entry.courseId) === String(course._id));
+                    const status = courseCertificateStatuses?.find((entry) => entry.courseId === String(course._id));
+                    const certificate = issued || status?.certificate;
+                    const required = status?.requiredPercentage ?? course.certificateCompletionPercentage ?? 100;
+                    const percentage = status?.percentage ?? (total ? Math.floor(completed / total * 100) : 0);
+                    const eligible = status?.eligible ?? (total > 0 && percentage >= required);
+                    const unavailable = status?.unavailable || (!status && progressStatus === "failed");
+                    return (
+                      <li key={course._id} className="rounded-lg border border-slate-800 bg-[#080b12] p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold">{course.title}</span>
+                          {(certificate || (eligible && !unavailable)) && (
+                            <Link to={`/course/certificate/${course._id}`} className="text-sm font-semibold text-blue-300">
+                              {certificate ? "View certificate" : "Get certificate"}
+                            </Link>
+                          )}
+                        </div>
+                        {!certificate && (unavailable ? (
+                          <p className="mt-2 text-sm text-slate-400">Eligibility is currently unavailable. <Link className="text-blue-300" to={`/course/certificate/${course._id}`}>Check status</Link></p>
+                        ) : !eligible && (
+                          <p className="mt-2 text-sm text-slate-400">
+                            Not eligible yet. Complete {required}% of the course to unlock your certificate. ({percentage}% complete)
+                          </p>
+                        ))}
+                      </li>
+                    );
+                  })}
+                  {certificates.filter((certificate) => !learningItems.some(
+                    (item) => String(item.course._id) === String(certificate.courseId)
+                  )).map((certificate) => (
+                    <li key={certificate._id} className="rounded-lg border border-slate-800 p-4">
                       <span className="font-semibold">{certificate.courseTitle}</span>
-                      <Link to={`/course/certificate/${certificate.courseId}`} className="text-sm font-semibold text-blue-300">View certificate</Link>
+                      <Link to={`/course/certificate/${certificate.courseId}`} className="ml-3 text-sm text-blue-300">View certificate</Link>
                     </li>
                   ))}
                 </ul>
-              ) : <p className="mt-4 text-sm text-slate-400">No issued certificates yet. Open a course to check its certificate requirements.</p>)}
-              {certificateStatus === "loaded" && learningItems.filter((item) => !certificates.some(
-                (certificate) => String(certificate.courseId) === String(item.course._id)
-              )).map(({ course }) => (
-                <Link key={course._id} to={`/course/certificate/${course._id}`} className="mt-3 block rounded-lg border border-slate-800 p-4 text-sm text-blue-300">
-                  Check certificate · {course.title}
-                </Link>
-              ))}
+              )}
             </section>
           )}
         </div>
