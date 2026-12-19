@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
-import { FiChevronLeft, FiChevronRight, FiFileText, FiRefreshCw } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiDownload, FiFileText, FiRefreshCw } from "react-icons/fi";
 import Layout from "../../Layout/Layout";
 import {
   deleteCourseLecture,
@@ -25,7 +25,13 @@ const getLectureDownloadUrl = (lecture) => {
   if (!streamUrl) return "";
   if (lecture?.fileType === "telegram") {
     const safeTitle = `${lecture?.title || "lecture"}.mp4`.replace(/[^\w.\- ]+/g, "_");
-    return `${streamUrl}?download=1&filename=${encodeURIComponent(safeTitle)}`;
+    const downloadUrl = new URL(streamUrl);
+    downloadUrl.searchParams.set("download", "1");
+    downloadUrl.searchParams.set("filename", safeTitle);
+    return downloadUrl.toString();
+  }
+  if (streamUrl.includes("res.cloudinary.com/") && streamUrl.includes("/video/upload/")) {
+    return streamUrl.replace("/video/upload/", "/video/upload/fl_attachment/");
   }
   return streamUrl;
 };
@@ -291,8 +297,9 @@ const DisplayLectures = () => {
               )}
 
               {currentLecture && !isPdfLecture && lectureStreamUrl && !hasVideoError && (
-                <a href={getLectureDownloadUrl(currentLecture)} download className={`inline-flex w-full items-center justify-center rounded-md border border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-200 transition-colors hover:border-blue-500 hover:text-white ${keyboardFocusStyles}`}>
-                  Download lecture
+                <a href={getLectureDownloadUrl(currentLecture)} className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-slate-700 bg-[#111720] px-4 py-2.5 text-sm font-semibold text-slate-200 transition-colors hover:border-blue-500 hover:bg-blue-950/30 hover:text-white ${keyboardFocusStyles}`}>
+                  <FiDownload className="h-4 w-4" aria-hidden="true" />
+                  Download video
                 </a>
               )}
             </section>
