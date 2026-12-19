@@ -3,8 +3,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   FiCheck,
-  FiAward,
-  FiBarChart2,
   FiCheckCircle,
   FiBookmark,
   FiBookOpen,
@@ -12,7 +10,6 @@ import {
   FiChevronRight,
   FiDownload,
   FiFileText,
-  FiLayers,
   FiMessageCircle,
   FiPlus,
   FiRefreshCw,
@@ -47,15 +44,6 @@ import {
 } from "../../Redux/practiceSlice";
 
 const keyboardFocusStyles = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d1119]";
-
-const studyTools = [
-  { id: "overview", label: "Overview", icon: FiLayers },
-  { id: "notes", label: "Notes", icon: FiFileText },
-  { id: "bookmarks", label: "Bookmarks", icon: FiBookmark },
-  { id: "progress", label: "Progress", icon: FiBarChart2 },
-  { id: "resources", label: "Resources", icon: FiBookOpen },
-  { id: "practice", label: "Practice", icon: FiTarget },
-];
 
 const getLectureStreamUrl = (secureUrl) => {
   if (!secureUrl) return "";
@@ -470,7 +458,7 @@ const DisplayLectures = () => {
             <p className="text-sm text-slate-400">{lectures.length} {lectures.length === 1 ? "lecture" : "lectures"}</p>
           </header>
 
-          <div className={"grid w-full items-start gap-5 " + (isSidebarCollapsed ? "lg:grid-cols-[3.5rem_minmax(0,1200px)_4.5rem]" : "lg:grid-cols-[18.75rem_minmax(0,1200px)_4.5rem]")}>
+          <div className={"grid w-full items-start gap-5 " + (isSidebarCollapsed ? "lg:grid-cols-[3.5rem_minmax(0,1fr)]" : "lg:grid-cols-[18.75rem_minmax(0,1fr)]")}>
             <aside aria-label="Course lessons" className="rounded-xl border border-white/10 bg-[#111720] p-3 lg:sticky lg:top-24">
               <div className="flex items-center justify-between gap-2">
                 <h2 className={isSidebarCollapsed ? "sr-only" : "font-semibold text-slate-100"}>Course content</h2>
@@ -675,8 +663,27 @@ const DisplayLectures = () => {
 
             </section>
 
-            <section id="study-tools-panel" className="h-fit min-w-0 scroll-mt-24 rounded-xl border border-white/10 bg-[#111720] p-3 sm:p-4">
-              <header className="mb-3"><h2 className="font-semibold text-white">{studyTools.find((tool) => tool.id === studyTab)?.label || "Study tools"}</h2></header>
+            <section className="h-fit min-w-0 rounded-xl border border-white/10 bg-[#111720] p-3 sm:p-4">
+              <header className="mb-3"><h2 className="font-semibold text-white">Study tools</h2></header>
+              <><nav className="mb-4 flex gap-1 overflow-x-auto rounded-lg bg-[#080b12] p-1" aria-label="Study tools">
+                {[
+                  ["overview", "Overview"],
+                  ["notes", "Notes"],
+                  ["bookmarks", "Bookmarks"],
+                  ["resources", "Resources"],
+                  ["practice", "Practice"],
+                ].map(([tabId, tabLabel]) => (
+                  <button
+                    key={tabId}
+                    type="button"
+                    onClick={() => setStudyTab(tabId)}
+                    aria-pressed={studyTab === tabId}
+                    className={`min-h-11 flex-1 basis-20 rounded-md px-2 text-xs font-semibold transition sm:text-sm ${studyTab === tabId ? "bg-blue-600 text-white" : "text-slate-400 hover:bg-slate-800 hover:text-white"} ${keyboardFocusStyles}`}
+                  >
+                    {tabLabel}
+                  </button>
+                ))}
+              </nav>
               <div className="mb-4 rounded-lg border border-slate-800 bg-[#080b12] p-3">
                 <div className="flex items-center justify-between gap-3 text-xs">
                   <span className="font-medium text-slate-300">Course progress</span>
@@ -894,17 +901,9 @@ const DisplayLectures = () => {
                     </section>
                   </li>
                 )}
-              </ol>
+              </ol></>}
             </section>
             </div>
-            <nav aria-label="Study tools" className="flex gap-1 overflow-x-auto rounded-xl border border-white/10 bg-[#111720] p-2 lg:sticky lg:top-24 lg:flex-col lg:overflow-visible">
-              {studyTools.map(({ id, label, icon: Icon }) => (
-                <button key={id} type="button" aria-pressed={studyTab === id} onClick={() => { setStudyTab(id); document.getElementById("study-tools-panel")?.scrollIntoView({ block: "start", behavior: "smooth" }); }} className={"flex min-h-14 min-w-16 flex-col items-center justify-center gap-1 rounded-lg px-2 text-xs font-medium focus-visible:ring-2 focus-visible:ring-blue-400 " + (studyTab === id ? "bg-blue-600/20 text-blue-300" : "text-slate-400 hover:bg-slate-800 hover:text-white")}>
-                  <Icon className="h-5 w-5" aria-hidden="true" />{label}
-                </button>
-              ))}
-              <button type="button" onClick={() => navigate("/course/certificate/" + courseId)} className="flex min-h-14 min-w-16 flex-col items-center justify-center gap-1 rounded-lg px-2 text-xs text-slate-400 hover:bg-slate-800 hover:text-white"><FiAward className="h-5 w-5" aria-hidden="true" />Certificate</button>
-            </nav>
           </div>
         </div>
       </main>
