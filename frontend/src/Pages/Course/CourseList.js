@@ -56,7 +56,6 @@ const Courses = () => {
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h2 id="all-courses-heading" className="text-xl font-bold text-slate-100 sm:text-2xl">All courses</h2>
-                <p className="mt-1 text-sm text-slate-400">Browse the full course library.</p>
               </div>
               <span className="rounded-full border border-blue-900/70 bg-blue-950/40 px-3 py-1 text-xs text-blue-300">
                 {filteredCourses.length} {filteredCourses.length === 1 ? "course" : "courses"}
