@@ -458,7 +458,7 @@ const DisplayLectures = () => {
             <p className="text-sm text-slate-400">{lectures.length} {lectures.length === 1 ? "lecture" : "lectures"}</p>
           </header>
 
-          <div className={"grid w-full items-start gap-5 " + (isSidebarCollapsed ? "lg:grid-cols-[3.5rem_minmax(0,1fr)]" : "lg:grid-cols-[minmax(17rem,18vw)_minmax(0,1fr)]")}>
+          <div className={"grid w-full items-start gap-5 " + (isSidebarCollapsed ? "lg:grid-cols-[3.5rem_minmax(0,1fr)]" : "lg:grid-cols-[18.75rem_minmax(0,1fr)]")}>
             <aside aria-label="Course lessons" className="rounded-xl border border-white/10 bg-[#111720] p-3 lg:sticky lg:top-24">
               <div className="flex items-center justify-between gap-2">
                 <h2 className={isSidebarCollapsed ? "sr-only" : "font-semibold text-slate-100"}>Course content</h2>
@@ -482,8 +482,8 @@ const DisplayLectures = () => {
                 </ol>
               </div>}
             </aside>
-            <div className="min-w-0 space-y-5">
-            <section id="lesson-player" tabIndex={-1} className="min-w-0 space-y-4 rounded-xl border border-white/10 bg-[#111720] p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 sm:p-4" aria-label="Current lesson player">
+            <div className="w-full min-w-0 max-w-[1200px] space-y-5">
+            <section id="lesson-player" tabIndex={-1} className="min-w-0 space-y-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400" aria-label="Current lesson player">
               {lectureStatus === "loading" && !currentLecture ? (
                 <div className="flex aspect-video items-center justify-center rounded-lg bg-[#080b12] text-sm text-slate-300" role="status">
                   Loading course lessons...
