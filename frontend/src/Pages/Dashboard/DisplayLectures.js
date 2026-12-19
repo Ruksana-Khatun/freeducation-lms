@@ -629,15 +629,7 @@ const DisplayLectures = () => {
                       <h3 id="lesson-notes-heading" className="font-semibold text-slate-100">My notes</h3>
                       <p className="mt-1 text-xs text-slate-400">Private to your account and saved for this lesson.</p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={handleToggleBookmark}
-                      aria-pressed={isCurrentLessonBookmarked}
-                      className={`inline-flex min-h-9 items-center gap-2 rounded-md border px-3 text-sm font-semibold transition ${isCurrentLessonBookmarked ? "border-blue-500/50 bg-blue-500/10 text-blue-200" : "border-slate-700 text-slate-300 hover:border-blue-500 hover:text-white"} ${keyboardFocusStyles}`}
-                    >
-                      <FiBookmark aria-hidden="true" />
-                      {isCurrentLessonBookmarked ? "Bookmarked" : "Bookmark lesson"}
-                    </button>
+
                   </div>
                   <textarea
                     value={noteDraft}
@@ -748,6 +740,20 @@ const DisplayLectures = () => {
                 {studyTab === "lessons" && lectureStatus === "succeeded" && filteredLectures.length === 0 && (
                   <li className="rounded-lg border border-dashed border-slate-700 p-5 text-center text-sm text-slate-400">
                     {lectures.length === 0 ? "No lessons have been added yet." : "No lessons match these filters."}
+                  </li>
+                )}
+                {studyTab === "bookmarks" && currentLecture && (
+                  <li className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 p-3">
+                    <span className="text-sm font-medium text-slate-200">Current lesson: {currentLecture.title}</span>
+                    <button
+                      type="button"
+                      onClick={handleToggleBookmark}
+                      aria-pressed={isCurrentLessonBookmarked}
+                      className={`inline-flex min-h-9 items-center gap-2 rounded-md border px-3 text-sm font-semibold transition ${isCurrentLessonBookmarked ? "border-blue-500/50 bg-blue-500/10 text-blue-200" : "border-slate-700 text-slate-300 hover:border-blue-500 hover:text-white"} ${keyboardFocusStyles}`}
+                    >
+                      <FiBookmark aria-hidden="true" />
+                      {isCurrentLessonBookmarked ? "Bookmarked" : "Bookmark lesson"}
+                    </button>
                   </li>
                 )}
                 {studyTab === "bookmarks" && bookmarkedLectures.map((lecture) => (
