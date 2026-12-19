@@ -352,7 +352,7 @@ const DisplayLectures = () => {
                       href={getLectureDownloadUrl(currentLecture)}
                       aria-label="Download video"
                       title="Download video"
-                      className={`absolute bottom-8 right-9 z-10 inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-blue-600 ${keyboardFocusStyles}`}
+                      className={`absolute bottom-8 right-24 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-blue-600 ${keyboardFocusStyles}`}
                     >
                       <FiDownload className="h-4 w-4" aria-hidden="true" />
                     </a>
