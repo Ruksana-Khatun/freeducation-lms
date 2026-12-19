@@ -1,13 +1,22 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
-import { FiChevronLeft, FiChevronRight, FiDownload, FiFileText, FiRefreshCw } from "react-icons/fi";
+import {
+  FiCheck,
+  FiCheckCircle,
+  FiChevronLeft,
+  FiChevronRight,
+  FiDownload,
+  FiFileText,
+  FiRefreshCw,
+} from "react-icons/fi";
 import Layout from "../../Layout/Layout";
 import {
   deleteCourseLecture,
   getCourseLecture,
 } from "../../Redux/lectureSlice";
 import axiosInstance from "../../Helper/axiosInstance";
+import { getCourseProgress, saveCourseProgress } from "../../Redux/courseProgressSlice";
 
 const keyboardFocusStyles = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d1119]";
 
@@ -61,6 +70,11 @@ const DisplayLectures = () => {
     (state) => state.lecture
   );
   const { role, data: userData } = useSelector((state) => state.auth);
+  const {
+    current: courseProgress,
+    currentCourseId: progressCourseId,
+    currentStatus: progressStatus,
+  } = useSelector((state) => state.courseProgress);
   const learnerId = userData?._id || userData?.id;
 
   const [currentVideoIndex, setCurrentVideoIndex] = useState(0);
@@ -70,11 +84,18 @@ const DisplayLectures = () => {
   const [videoDuration, setVideoDuration] = useState(0);
   const [playbackTime, setPlaybackTime] = useState(0);
   const [resumeMessage, setResumeMessage] = useState("");
+  const [isProgressRestored, setIsProgressRestored] = useState(false);
 
   const currentLecture = lectures[currentVideoIndex];
   const hasCurrentLecture = Boolean(currentLecture);
   const isPdfLecture = currentLecture?.fileType === "pdf";
   const lectureStreamUrl = getLectureStreamUrl(currentLecture?.file?.secure_url);
+  const completedLectureIds = courseProgress?.completedLectureIds || [];
+  const completedLessons = completedLectureIds.length;
+  const courseProgressPercent = lectures.length
+    ? Math.round((completedLessons / lectures.length) * 100)
+    : 0;
+  const isCurrentLessonComplete = completedLectureIds.includes(String(currentLecture?._id));
   const playbackStorageKey = useMemo(() => {
     if (!learnerId || !courseId || !currentLecture?._id) return "";
     return `freeEducationPlayback:${learnerId}:${courseId}:${currentLecture._id}`;
@@ -86,7 +107,41 @@ const DisplayLectures = () => {
       return;
     }
     dispatch(getCourseLecture(courseId));
+    setIsProgressRestored(false);
+    dispatch(getCourseProgress(courseId));
   }, [courseId, dispatch, navigate]);
+
+  useEffect(() => {
+    if (
+      lectureStatus !== "succeeded" ||
+      progressStatus === "idle" ||
+      progressStatus === "loading"
+    ) return;
+    if (String(progressCourseId) !== String(courseId)) return;
+    if (isProgressRestored) return;
+
+    if (
+      progressStatus === "succeeded" &&
+      String(courseProgress?.courseId) === String(courseId)
+    ) {
+      const lastWatchedIndex = lectures.findIndex(
+        (lecture) => String(lecture._id) === String(courseProgress.lastWatchedLectureId)
+      );
+      if (lastWatchedIndex >= 0) {
+        setCurrentVideoIndex(lastWatchedIndex);
+      }
+    }
+
+    setIsProgressRestored(true);
+  }, [
+    courseId,
+    courseProgress,
+    isProgressRestored,
+    lectures,
+    lectureStatus,
+    progressCourseId,
+    progressStatus,
+  ]);
 
   useEffect(() => {
     if (lectures.length > 0 && currentVideoIndex >= lectures.length) {
@@ -102,6 +157,30 @@ const DisplayLectures = () => {
     lastSavedSecond.current = 0;
     setIsVideoLoading(Boolean(hasCurrentLecture && !isPdfLecture && lectureStreamUrl));
   }, [currentLecture?._id, hasCurrentLecture, isPdfLecture, lectureStreamUrl, retryCount]);
+
+  useEffect(() => {
+    if (!isProgressRestored || !currentLecture?._id) return;
+    if (
+      progressStatus === "succeeded" &&
+      String(courseProgress?.lastWatchedLectureId) === String(currentLecture._id)
+    ) {
+      return;
+    }
+
+    dispatch(
+      saveCourseProgress({
+        courseId,
+        lastWatchedLectureId: currentLecture._id,
+      })
+    );
+  }, [
+    courseId,
+    courseProgress?.lastWatchedLectureId,
+    currentLecture?._id,
+    dispatch,
+    isProgressRestored,
+    progressStatus,
+  ]);
 
   const handleLectureDelete = async (lectureId) => {
     await dispatch(deleteCourseLecture({ courseId, lectureId }));
@@ -170,6 +249,17 @@ const DisplayLectures = () => {
     setHasVideoError(false);
     setIsVideoLoading(true);
     setRetryCount((previousCount) => previousCount + 1);
+  };
+
+  const handleToggleLessonCompletion = () => {
+    if (!currentLecture?._id) return;
+    dispatch(
+      saveCourseProgress({
+        courseId,
+        completedLectureId: currentLecture._id,
+        isCompleted: !isCurrentLessonComplete,
+      })
+    );
   };
 
   const goToLesson = (lessonIndex) => {
@@ -306,6 +396,20 @@ const DisplayLectures = () => {
                 </div>
               )}
 
+              {currentLecture && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={handleToggleLessonCompletion}
+                    aria-pressed={isCurrentLessonComplete}
+                    className={`inline-flex min-h-10 items-center gap-2 rounded-md border px-3 text-sm font-semibold transition ${isCurrentLessonComplete ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20" : "border-slate-700 text-slate-200 hover:border-blue-500 hover:text-white"} ${keyboardFocusStyles}`}
+                  >
+                    <FiCheckCircle aria-hidden="true" />
+                    {isCurrentLessonComplete ? "Mark as incomplete" : "Mark lesson complete"}
+                  </button>
+                </div>
+              )}
+
             </section>
 
             <section className="h-fit min-w-0 rounded-xl border border-slate-800 bg-[#0d1119] p-3 shadow-lg shadow-black/20 sm:p-4 lg:sticky lg:top-24">
@@ -324,6 +428,22 @@ const DisplayLectures = () => {
                   </button>
                 )}
               </header>
+              <div className="mb-4 rounded-lg border border-slate-800 bg-[#080b12] p-3">
+                <div className="flex items-center justify-between gap-3 text-xs">
+                  <span className="font-medium text-slate-300">Course progress</span>
+                  <span className="text-slate-400">{completedLessons} of {lectures.length} lessons · {courseProgressPercent}%</span>
+                </div>
+                <div
+                  className="mt-2 h-2 overflow-hidden rounded-full bg-slate-800"
+                  role="progressbar"
+                  aria-label="Course completion"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={courseProgressPercent}
+                >
+                  <div className="h-full rounded-full bg-blue-500 transition-all" style={{ width: `${courseProgressPercent}%` }} />
+                </div>
+              </div>
               <ol className="max-h-[32rem] space-y-2 overflow-y-auto pr-1 lg:max-h-[calc(100vh-10rem)]" aria-label="Course lessons">
                 {lectureStatus === "loading" && (
                   <li className="rounded-lg border border-slate-800 p-4 text-sm text-slate-400" role="status">Loading course lessons...</li>
@@ -335,10 +455,14 @@ const DisplayLectures = () => {
                   <li key={lecture._id}>
                     <div className={`flex items-start gap-2 rounded-lg border p-2 transition ${currentVideoIndex === index ? "border-blue-500/60 bg-blue-950/30" : "border-transparent hover:border-slate-700 hover:bg-[#111720]"}`}>
                       <button type="button" onClick={() => goToLesson(index)} aria-current={currentVideoIndex === index ? "true" : undefined} className={`flex min-w-0 flex-1 items-start gap-3 text-left ${keyboardFocusStyles}`}>
-                        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-semibold ${currentVideoIndex === index ? "bg-blue-600 text-white" : "bg-slate-800 text-slate-300"}`}>{index + 1}</span>
+                        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-semibold ${completedLectureIds.includes(String(lecture._id)) ? "bg-emerald-500/15 text-emerald-300" : currentVideoIndex === index ? "bg-blue-600 text-white" : "bg-slate-800 text-slate-300"}`}>
+                          {completedLectureIds.includes(String(lecture._id)) ? <FiCheck aria-hidden="true" /> : index + 1}
+                        </span>
                         <span className="min-w-0 flex-1">
                           <span className="block break-words text-sm leading-5 text-slate-200">{lecture.title}</span>
-                          <span className="mt-1 block text-xs text-slate-500">{lecture.fileType === "pdf" ? "PDF" : "Video"}</span>
+                          <span className="mt-1 block text-xs text-slate-500">
+                            {completedLectureIds.includes(String(lecture._id)) ? "Completed" : lecture.fileType === "pdf" ? "PDF" : "Video"}
+                          </span>
                         </span>
                       </button>
                       {role === "ADMIN" && <button type="button" onClick={() => handleLectureDelete(lecture._id)} className={`shrink-0 rounded px-2 py-1 text-xs font-medium text-red-300 transition hover:bg-red-500/10 ${keyboardFocusStyles}`}>Delete</button>}

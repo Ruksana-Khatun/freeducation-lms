@@ -10,6 +10,7 @@ import courseRoutes from './routes/course.routes.js';
 import paymentRoutes from './routes/payment.routes.js';
 import contactRoutes from './routes/contact.routes.js';
 import telegramRoutes from './routes/telegram.routes.js';
+import courseProgressRoutes from './routes/courseProgress.routes.js';
 import upload from "./middlewares/multer.middleware.js";
 import { login, register } from "./controllers/user.controller.js";
 
@@ -67,6 +68,7 @@ app.use("/api/v1/admin", adminRoutes);
 
 // Course routes
 app.use("/api/v1/course", courseRoutes);
+app.use("/api/v1/progress", courseProgressRoutes);
 
 // Payment routes (mount under both /payment and /payments for frontend compatibility)
 app.use("/api/v1/payment", paymentRoutes);
