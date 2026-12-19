@@ -103,13 +103,28 @@ const createCourse = async (req, res,next) => {
 }
 console.log("Course created successfully2:");
 const updateCourse = async (req, res,next) => {
-  const { title, description, category, thumbnail } = req.body;
+  const { title, description, category, createdBy, price } = req.body;
   const id = req.params.id;
   try {
+    const updates = {};
+    if (title !== undefined) updates.title = title;
+    if (description !== undefined) updates.description = description;
+    if (category !== undefined) updates.category = category;
+    if (createdBy !== undefined) updates.createdBy = createdBy;
+    if (price !== undefined) updates.price = Number(price);
+    if (req.file) {
+      const filePath = path.join(req.file.destination, req.file.filename);
+      try {
+        const image = await cloudinary.uploader.upload(filePath, { folder: "courses" });
+        updates.thumbnail = { public_id: image.public_id, secure_url: image.secure_url };
+      } finally {
+        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+      }
+    }
     const course = await Course.findByIdAndUpdate(
       id,
       {
-        $set: req.body,
+        $set: updates,
       },
       {
         new:true,

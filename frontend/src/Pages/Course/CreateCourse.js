@@ -13,9 +13,6 @@ const CreateCourse = () => {
   // for getting the data from location of previous component
   const { initialCourseData } = useLocation().state;
 
-  // for toggling disable of image input box
-  const [isDisabled, setIsDisabled] = useState(!initialCourseData?.newCourse);
-
   // for storing the user input
   const [userInput, setUserInput] = useState({
     title: initialCourseData?.title,
@@ -114,7 +111,6 @@ const CreateCourse = () => {
         previewImage: "",
       });
 
-      setIsDisabled(false);
 
       // redirecting the user to admin dashboard
       navigate("/admin/dashboard");
@@ -144,13 +140,7 @@ const CreateCourse = () => {
           <main className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* for course basic details */}
             <div className="space-y-6">
-              <div
-                onClick={() =>
-                  !initialCourseData.newCourse
-                    ? toast.error("Cannot update thumbnail image")
-                    : ""
-                }
-              >
+              <div>
                 {/* input for image file */}
                 <label className="cursor-pointer" htmlFor="image_uploads">
                   {userInput.previewImage ? (
@@ -167,6 +157,9 @@ const CreateCourse = () => {
                     </div>
                   )}
                 </label>
+                <label htmlFor="image_uploads" className="mt-2 inline-block cursor-pointer text-sm font-medium text-blue-300">
+                  {initialCourseData.newCourse ? "Choose thumbnail" : "Replace thumbnail"}
+                </label>
                 <input
                   onChange={getImage}
                   className="hidden"
@@ -174,7 +167,6 @@ const CreateCourse = () => {
                   id="image_uploads"
                   name="image_uploads"
                   accept=".jpg, .jpeg, .png"
-                  disabled={isDisabled}
                 />
               </div>
 

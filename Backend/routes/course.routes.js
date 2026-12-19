@@ -24,6 +24,7 @@ router.route('/:id')
 .put(
     isLoggedIn,
    authorizedRoles("admin"),
+    upload.single("thumbnail"),
     updateCourse
 )
 .delete(isLoggedIn,
