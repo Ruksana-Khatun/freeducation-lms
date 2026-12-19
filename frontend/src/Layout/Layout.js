@@ -147,9 +147,11 @@ const Layout = ({ children }) => {
           <img src={logo} alt="FreeEducation logo" className="h-8 w-8 rounded-full bg-white object-cover" />
           FreeEducation
         </Link>
-        <button onClick={openMobileMenu} aria-label="Open menu">
-          <FiMenu size={28} className="text-white" />
-        </button>
+        <div className="flex items-center gap-3">
+          <button onClick={openMobileMenu} aria-label="Open menu">
+            <FiMenu size={28} className="text-white" />
+          </button>
+        </div>
       </header>
 
       {isMobileMenuOpen && (

@@ -4,7 +4,6 @@ import Layout from "../Layout/Layout";
 
 const documents = {
   terms: {
-    eyebrow: "Legal",
     title: "Terms & Conditions",
     intro: "These terms explain the basic rules for using FreeEducation and its learning services.",
     sections: [
@@ -16,7 +15,6 @@ const documents = {
     ]
   },
   privacy: {
-    eyebrow: "Legal",
     title: "Privacy Policy",
     intro: "This policy describes the information FreeEducation uses to provide and improve your learning experience.",
     sections: [
@@ -28,7 +26,6 @@ const documents = {
     ]
   },
   refund: {
-    eyebrow: "Help center",
     title: "Refund & Cancellation",
     intro: "Review the cancellation and refund information that applies to purchases made through FreeEducation.",
     sections: [
@@ -47,7 +44,6 @@ export default function LegalPage({ type }) {
     <Layout>
       <main className="min-h-screen bg-[#080b12] px-5 py-14 text-white sm:px-8">
         <article className="mx-auto max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-400">{page.eyebrow}</p>
           <h1 className="mt-3 text-4xl font-bold sm:text-5xl">{page.title}</h1>
           <p className="mt-5 border-b border-slate-800 pb-8 text-base leading-7 text-slate-400">{page.intro}</p>
           <div className="divide-y divide-slate-800">

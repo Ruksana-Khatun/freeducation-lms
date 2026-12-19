@@ -41,7 +41,6 @@ const CourseDescription = () => {
 
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] xl:grid-cols-[minmax(0,1fr)_22rem] xl:gap-12">
             <section className="min-w-0 py-2 sm:py-8">
-              {course.category && <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-400">{course.category}</p>}
               <h1 className="mt-4 max-w-3xl break-words text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{course.title}</h1>
               <section className="mt-5 max-w-3xl" aria-label="Course description">
                 <div className="mt-3 space-y-3 break-words text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">

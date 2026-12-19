@@ -15,6 +15,7 @@ import ResetPassword from "./Pages/Password/ResetPassword";
 import AdminDashboard from "./Pages/Dashboard/AdminDashboard";
 import CourseDescription from "./Pages/Course/CourseDescription";
 import Profile from "./Pages/User/Profile";
+import Notifications from "./Pages/User/Notifications";
 import CourseCertificate from "./Pages/User/CourseCertificate";
 import ChangePassword from "./Pages/Password/ChangePassword";
 import EditProfile from "./Pages/User/EditProfile";
@@ -53,6 +54,7 @@ const App = () => {
           <Route path="/checkout/fail" element={<CheckoutFail />} />
           <Route path="/changepassword" element={<ChangePassword />} />
           <Route path="/user/profile" element={<Profile />} />
+          <Route path="/notifications" element={<Notifications />} />
           <Route path="/course/certificate/:courseId" element={<CourseCertificate />} />
           <Route path="/user/editprofile" element={<EditProfile />} />
           <Route path="/course/displaylectures" element={<DisplayLectures />} />

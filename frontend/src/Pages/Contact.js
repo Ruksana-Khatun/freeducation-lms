@@ -1,9 +1,11 @@
 import React, { useState } from "react";
-import { toast } from "react-hot-toast";
+import { FiMail } from "react-icons/fi";
 import axiosInstance from "../Helper/axiosInstance";
 import Layout from "../Layout/Layout";
 
 const Contact = () => {
+  const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL?.trim();
+  const [submission, setSubmission] = useState({ state: "idle", message: "" });
   const [userInput, setUserInput] = useState({
     name: "",
     email: "",
@@ -21,7 +23,7 @@ const Contact = () => {
     event.preventDefault();
     // check for empty fields
     if (!userInput.email || !userInput.name || !userInput.message) {
-      toast.error("All fields are mandatory");
+      setSubmission({ state: "error", message: "Please complete all fields." });
       return;
     }
 
@@ -29,44 +31,50 @@ const Contact = () => {
     if (
       !userInput.email.match(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/)
     ) {
-      toast.error("Invalid email id");
+      setSubmission({ state: "error", message: "Please enter a valid email address." });
       return;
     }
 
     try {
-      const res = axiosInstance.post("/contact", { ...userInput });
-      toast.promise(res, {
-        loading: "Submitting your message...",
-        success: "Form submitted successfully",
-        error: "Failed to submit the form",
-      });
-      const response = await res;
+      setSubmission({ state: "sending", message: "" });
+      const response = await axiosInstance.post("/contact", { ...userInput });
 
       // clearing the input fields after successfull submission of form
       if (response?.data?.success) {
+        setSubmission({ state: "success", message: "Your message has been sent." });
         setUserInput({
           name: "",
           email: "",
           message: "",
         });
+      } else {
+        setSubmission({ state: "error", message: "Could not send your message. Please try again." });
       }
     } catch (error) {
-      toast.error("Operation failed...");
+      setSubmission({ state: "error", message: "Could not send your message. Please try again." });
     }
   };
 
   return (
     <Layout>
-      <div className="min-h-screen bg-[#080b12] px-5 py-14 text-white sm:px-8">
-        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <section>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-400">Contact us</p>
-            <h1 className="mt-3 text-4xl font-bold sm:text-5xl">We’re here to help.</h1>
-            <p className="mt-5 max-w-lg leading-7 text-slate-400">Have a question about courses, your account, or learning on FreeEducation? Send us a message and our team will get back to you.</p>
-            <div className="mt-8 rounded-xl border border-slate-800 bg-[#0d1119] p-5">
-              <p className="text-sm font-semibold text-white">Need help?</p>
-              <p className="mt-2 text-sm text-slate-400">Use the form and include enough detail so we can point you in the right direction.</p>
-            </div>
+      <div className="min-h-screen bg-[#080b12] px-5 py-10 text-white sm:px-8 sm:py-14">
+        <div className="mx-auto max-w-3xl">
+          <section className="pb-10 text-center">
+            <p className="text-sm font-semibold uppercase tracking-wider text-blue-400">Student support</p>
+            <h1 className="mt-3 text-4xl font-bold sm:text-5xl">
+              Need <span className="text-blue-500">help?</span>
+            </h1>
+            <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-slate-400 sm:text-lg">
+              Have a question about your courses or learning on FreeEducation?{" "}
+              {supportEmail
+                ? <>Email us at <a href={`mailto:${supportEmail}`} className="font-semibold text-blue-400">{supportEmail}</a> or send us a message below.</>
+                : "Send us a message using the form below and we’ll get back to you."}
+            </p>
+            {supportEmail && (
+              <a href={`mailto:${supportEmail}`} className="mt-6 inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-200">
+                <FiMail aria-hidden="true" /> Email support
+              </a>
+            )}
           </section>
         <form
           onSubmit={handleFormSubmit}
@@ -120,11 +128,17 @@ const Contact = () => {
           </div>
 
           <button
+            disabled={submission.state === "sending"}
             className="w-full cursor-pointer rounded-md bg-gradient-to-r from-blue-500 to-blue-700 py-3 text-lg font-semibold transition hover:brightness-110"
             type="submit"
           >
-            Submit
+            {submission.state === "sending" ? "Sending…" : "Send message"}
           </button>
+          {submission.message && (
+            <p role="status" className={submission.state === "error" ? "text-sm text-red-300" : "text-sm text-emerald-300"}>
+              {submission.message}
+            </p>
+          )}
         </form>
         </div>
       </div>
