@@ -658,11 +658,12 @@ const DisplayLectures = () => {
                   if (!lecture) return null;
                   return (
                     <li key={note._id || note.lectureId}>
-                      <button type="button" onClick={() => selectLecture(lecture._id)} className={`w-full rounded-lg border border-slate-800 p-3 text-left transition hover:border-blue-500 ${keyboardFocusStyles}`}>
-                        <span className="block font-medium text-slate-100">{lecture.title}</span>
-                        <span className="mt-1 line-clamp-3 block whitespace-pre-wrap text-xs leading-5 text-slate-400">{note.content}</span>
-                        <span className="mt-2 block text-xs font-semibold text-blue-300">Open this lesson’s note</span>
-                      </button>
+                      <article className="rounded-lg border border-slate-800 p-3">
+                        <button type="button" onClick={() => selectLecture(lecture._id)} className={`text-left font-semibold text-blue-300 hover:text-white ${keyboardFocusStyles}`}>
+                          {lecture.title} <span aria-hidden="true">↗</span>
+                        </button>
+                        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-300">{note.content}</p>
+                      </article>
                     </li>
                   );
                 })}
