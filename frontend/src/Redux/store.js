@@ -6,6 +6,7 @@ import razorpaySliceReducer from "./razorpaySlice";
 import statSliceReducer from "./statSlice";
 import courseProgressSliceReducer from "./courseProgressSlice";
 import learnerStudySliceReducer from "./learnerStudySlice";
+import practiceSliceReducer from "./practiceSlice";
 
 const store = configureStore({
   reducer: {
@@ -16,6 +17,7 @@ const store = configureStore({
     stat: statSliceReducer,
     courseProgress: courseProgressSliceReducer,
     learnerStudy: learnerStudySliceReducer,
+    practice: practiceSliceReducer,
   },
 });
 

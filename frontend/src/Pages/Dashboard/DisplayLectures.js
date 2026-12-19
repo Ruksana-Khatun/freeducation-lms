@@ -10,9 +10,13 @@ import {
   FiChevronRight,
   FiDownload,
   FiFileText,
+  FiMessageCircle,
+  FiPlus,
   FiRefreshCw,
   FiSave,
+  FiSend,
   FiSearch,
+  FiTarget,
   FiTrash2,
 } from "react-icons/fi";
 import Layout from "../../Layout/Layout";
@@ -29,6 +33,15 @@ import {
   saveLearnerNote,
   setLessonBookmark,
 } from "../../Redux/learnerStudySlice";
+import {
+  createDiscussion,
+  createQuiz,
+  getLessonPractice,
+  getMyQuizAttempts,
+  moderateDiscussion,
+  replyToDiscussion,
+  submitQuizAttempt,
+} from "../../Redux/practiceSlice";
 
 const keyboardFocusStyles = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d1119]";
 
@@ -57,6 +70,8 @@ const getLectureDownloadUrl = (lecture) => {
   return streamUrl;
 };
 
+const createEmptyQuestion = () => ({ prompt: "", options: ["", "", "", ""], correctOption: 0, explanation: "" });
+
 const formatDuration = (seconds) => {
   if (!Number.isFinite(seconds) || seconds < 0) return "--:--";
   const totalSeconds = Math.floor(seconds);
@@ -82,6 +97,7 @@ const DisplayLectures = () => {
     (state) => state.lecture
   );
   const { role, data: userData } = useSelector((state) => state.auth);
+  const practice = useSelector((state) => state.practice);
   const {
     notes,
     bookmarkedLectureIds,
@@ -111,6 +127,12 @@ const DisplayLectures = () => {
   const [lessonSearch, setLessonSearch] = useState("");
   const [lessonFilter, setLessonFilter] = useState("all");
   const [noteDraft, setNoteDraft] = useState("");
+  const [discussionDraft, setDiscussionDraft] = useState("");
+  const [replyDrafts, setReplyDrafts] = useState({});
+  const [discussionSort, setDiscussionSort] = useState("latest");
+  const [quizTitleDraft, setQuizTitleDraft] = useState("");
+  const [quizQuestionDrafts, setQuizQuestionDrafts] = useState([createEmptyQuestion()]);
+  const [quizAnswers, setQuizAnswers] = useState({});
 
   const currentLecture = lectures[currentVideoIndex];
   const hasCurrentLecture = Boolean(currentLecture);
@@ -165,6 +187,11 @@ const DisplayLectures = () => {
   useEffect(() => {
     dispatch(noteLessonChanged());
   }, [currentLecture?._id, dispatch]);
+
+  useEffect(() => {
+    if (!courseId || !currentLecture?._id) return;
+    dispatch(getLessonPractice({ courseId, lectureId: currentLecture._id, sort: discussionSort }));
+  }, [courseId, currentLecture?._id, discussionSort, dispatch]);
 
   useEffect(() => {
     if (
@@ -364,6 +391,55 @@ const DisplayLectures = () => {
     if (lectureError?.status === 401) return "Your sign-in session may have expired. Sign in again to continue.";
     if (lectureError?.status === 403) return "This course is not available for this account.";
     return lectureError?.message || "Course lessons could not be loaded. Please try again.";
+  };
+
+  const handleCreateDiscussion = async (event) => {
+    event.preventDefault();
+    if (!discussionDraft.trim() || !currentLecture?._id) return;
+    const result = await dispatch(createDiscussion({ courseId, lectureId: currentLecture._id, text: discussionDraft }));
+    if (result.meta.requestStatus === "fulfilled") setDiscussionDraft("");
+  };
+
+  const handleReply = async (event, discussionId) => {
+    event.preventDefault();
+    const text = replyDrafts[discussionId] || "";
+    if (!text.trim()) return;
+    const result = await dispatch(replyToDiscussion({ discussionId, text }));
+    if (result.meta.requestStatus === "fulfilled") {
+      setReplyDrafts((drafts) => ({ ...drafts, [discussionId]: "" }));
+    }
+  };
+
+  const handleCreateQuiz = async (event) => {
+    event.preventDefault();
+    const validQuestions = quizQuestionDrafts.every((question) =>
+      question.prompt.trim() && question.options.length >= 2 && question.options.every((option) => option.trim())
+    );
+    if (!quizTitleDraft.trim() || !validQuestions || !currentLecture?._id) return;
+    const result = await dispatch(createQuiz({
+      courseId,
+      lectureId: currentLecture._id,
+      title: quizTitleDraft,
+      questions: quizQuestionDrafts,
+    }));
+    if (result.meta.requestStatus === "fulfilled") {
+      setQuizTitleDraft("");
+      setQuizQuestionDrafts([createEmptyQuestion()]);
+    }
+  };
+
+  const handleQuizAnswer = (quizId, questionIndex, optionIndex) => {
+    setQuizAnswers((answers) => ({
+      ...answers,
+      [quizId]: { ...(answers[quizId] || {}), [questionIndex]: optionIndex },
+    }));
+  };
+
+  const handleSubmitQuiz = (event, quiz) => {
+    event.preventDefault();
+    const answers = quiz.questions.map((_, index) => quizAnswers[quiz._id]?.[index]);
+    if (answers.some((answer) => !Number.isInteger(answer))) return;
+    dispatch(submitQuizAttempt({ quizId: quiz._id, answers }));
   };
 
   return (
@@ -575,12 +651,13 @@ const DisplayLectures = () => {
                   </button>
                 )}
               </header>
-              <nav className="mb-4 grid grid-cols-4 gap-1 rounded-lg bg-[#080b12] p-1" aria-label="Study tools">
+              <nav className="mb-4 grid grid-cols-5 gap-1 rounded-lg bg-[#080b12] p-1" aria-label="Study tools">
                 {[
                   ["lessons", "Lessons"],
                   ["notes", "Notes"],
                   ["bookmarks", "Bookmarks"],
                   ["resources", "Resources"],
+                  ["practice", "Practice"],
                 ].map(([tabId, tabLabel]) => (
                   <button
                     key={tabId}
@@ -704,6 +781,110 @@ const DisplayLectures = () => {
                 ))}
                 {studyTab === "resources" && lectureResources.length === 0 && (
                   <li className="rounded-lg border border-dashed border-slate-700 p-5 text-center text-sm text-slate-400">No resources have been added to these lessons yet.</li>
+                )}
+                {studyTab === "practice" && (
+                  <li className="space-y-4">
+                    {practice.status === "loading" && <p className="rounded-lg border border-slate-800 p-3 text-sm text-slate-400" role="status">Loading quizzes and discussions…</p>}
+                    {practice.status === "failed" && <p className="rounded-lg border border-red-900/60 bg-red-950/20 p-3 text-sm text-red-200" role="alert">{practice.error || "Practice content could not be loaded."}</p>}
+                    {practice.actionError && <p className="rounded-lg border border-red-900/60 bg-red-950/20 p-3 text-sm text-red-200" role="alert">{practice.actionError}</p>}
+
+                    <section className="space-y-3" aria-labelledby="lesson-quizzes-heading">
+                      <h3 id="lesson-quizzes-heading" className="flex items-center gap-2 font-semibold text-white"><FiTarget aria-hidden="true" /> Quizzes</h3>
+                      {practice.status === "succeeded" && practice.quizzes.length === 0 && role !== "ADMIN" && <p className="text-sm text-slate-400">There are no quizzes for this lesson yet.</p>}
+                      {practice.quizzes.map((quiz) => {
+                        const latestAttempt = practice.latestAttemptByQuiz[quiz._id];
+                        const selectedAnswers = quizAnswers[quiz._id] || {};
+                        return (
+                          <article key={quiz._id} className="space-y-3 rounded-lg border border-slate-800 bg-[#080b12] p-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <h4 className="font-medium text-slate-100">{quiz.title}</h4>
+                              <span className="text-xs text-slate-400">{quiz.questions.length} {quiz.questions.length === 1 ? "question" : "questions"}</span>
+                            </div>
+                            <form onSubmit={(event) => handleSubmitQuiz(event, quiz)} className="space-y-4">
+                              {quiz.questions.map((question, questionIndex) => (
+                                <fieldset key={`${quiz._id}-${questionIndex}`} className="space-y-2">
+                                  <legend className="text-sm font-medium leading-5 text-slate-200">{questionIndex + 1}. {question.prompt}</legend>
+                                  {question.options.map((option, optionIndex) => (
+                                    <label key={`${optionIndex}-${option}`} className="flex cursor-pointer items-start gap-2 rounded-md border border-slate-800 p-2 text-sm text-slate-300 hover:border-slate-600">
+                                      <input type="radio" name={`${quiz._id}-${questionIndex}`} checked={selectedAnswers[questionIndex] === optionIndex} onChange={() => handleQuizAnswer(quiz._id, questionIndex, optionIndex)} className="mt-1 accent-blue-500" />
+                                      <span>{option}</span>
+                                    </label>
+                                  ))}
+                                </fieldset>
+                              ))}
+                              <button type="submit" disabled={quiz.questions.some((_, index) => !Number.isInteger(selectedAnswers[index]))} className={`min-h-10 w-full rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50 ${keyboardFocusStyles}`}>Submit answers</button>
+                            </form>
+                            <button type="button" onClick={() => dispatch(getMyQuizAttempts(quiz._id))} className={`text-xs font-medium text-blue-300 hover:text-white ${keyboardFocusStyles}`}>View my previous attempts</button>
+                            {latestAttempt && (
+                              <div className="space-y-2 rounded-md border border-blue-900/60 bg-blue-950/20 p-3" aria-live="polite">
+                                <p className="text-sm font-semibold text-slate-100">Latest score: {latestAttempt.score} / {latestAttempt.total}</p>
+                                {latestAttempt.feedback?.map((answerFeedback, index) => (
+                                  <p key={index} className="text-xs leading-5 text-slate-300">Question {index + 1}: {answerFeedback.correct ? "Correct" : "Review this answer"}{answerFeedback.explanation ? ` — ${answerFeedback.explanation}` : ""}</p>
+                                ))}
+                              </div>
+                            )}
+                            {(practice.attemptsByQuiz[quiz._id] || []).length > 0 && (
+                              <details className="text-xs text-slate-400">
+                                <summary className="cursor-pointer py-1 font-medium text-slate-300">Attempt history ({practice.attemptsByQuiz[quiz._id].length})</summary>
+                                <ul className="mt-2 space-y-1">
+                                  {practice.attemptsByQuiz[quiz._id].map((attempt) => <li key={attempt._id}>{attempt.createdAt ? new Date(attempt.createdAt).toLocaleString() : "Attempt"} · {attempt.score}/{attempt.total}</li>)}
+                                </ul>
+                              </details>
+                            )}
+                          </article>
+                        );
+                      })}
+                      {role === "ADMIN" && (
+                        <form onSubmit={handleCreateQuiz} className="space-y-3 rounded-lg border border-slate-800 bg-[#080b12] p-3">
+                          <h4 className="font-medium text-slate-100">Create a lesson quiz</h4>
+                          <input value={quizTitleDraft} onChange={(event) => setQuizTitleDraft(event.target.value)} maxLength={120} required placeholder="Quiz title" aria-label="Quiz title" className="min-h-10 w-full rounded-md border border-slate-700 bg-[#0d1119] px-3 text-sm text-white outline-none focus:border-blue-500" />
+                          {quizQuestionDrafts.map((question, questionIndex) => (
+                            <fieldset key={questionIndex} className="space-y-2 rounded-md border border-slate-800 p-3">
+                              <legend className="px-1 text-xs font-semibold text-slate-400">Question {questionIndex + 1}</legend>
+                              <input value={question.prompt} onChange={(event) => setQuizQuestionDrafts((items) => items.map((item, index) => index === questionIndex ? { ...item, prompt: event.target.value } : item))} maxLength={2000} required placeholder="Write the question" aria-label={`Question ${questionIndex + 1}`} className="min-h-10 w-full rounded-md border border-slate-700 bg-[#0d1119] px-3 text-sm text-white outline-none focus:border-blue-500" />
+                              {question.options.map((option, optionIndex) => (
+                                <div key={optionIndex} className="flex items-center gap-2">
+                                  <input type="radio" name={`correct-${questionIndex}`} checked={question.correctOption === optionIndex} onChange={() => setQuizQuestionDrafts((items) => items.map((item, index) => index === questionIndex ? { ...item, correctOption: optionIndex } : item))} aria-label={`Mark option ${optionIndex + 1} correct`} className="accent-blue-500" />
+                                  <input value={option} onChange={(event) => setQuizQuestionDrafts((items) => items.map((item, index) => index === questionIndex ? { ...item, options: item.options.map((value, answerIndex) => answerIndex === optionIndex ? event.target.value : value) } : item))} maxLength={500} required placeholder={`Answer option ${optionIndex + 1}`} aria-label={`Question ${questionIndex + 1}, answer ${optionIndex + 1}`} className="min-h-9 min-w-0 flex-1 rounded-md border border-slate-700 bg-[#0d1119] px-3 text-sm text-white outline-none focus:border-blue-500" />
+                                </div>
+                              ))}
+                              <input value={question.explanation} onChange={(event) => setQuizQuestionDrafts((items) => items.map((item, index) => index === questionIndex ? { ...item, explanation: event.target.value } : item))} maxLength={2000} placeholder="Optional answer explanation" aria-label={`Question ${questionIndex + 1} explanation`} className="min-h-9 w-full rounded-md border border-slate-700 bg-[#0d1119] px-3 text-sm text-white outline-none focus:border-blue-500" />
+                            </fieldset>
+                          ))}
+                          <button type="button" onClick={() => setQuizQuestionDrafts((items) => [...items, createEmptyQuestion()])} className={`inline-flex min-h-9 items-center gap-2 rounded-md border border-slate-700 px-3 text-sm text-slate-200 hover:border-blue-500 ${keyboardFocusStyles}`}><FiPlus aria-hidden="true" /> Add question</button>
+                          <button type="submit" className={`min-h-10 w-full rounded-md bg-blue-600 px-3 text-sm font-semibold text-white hover:bg-blue-500 ${keyboardFocusStyles}`}>Publish quiz</button>
+                        </form>
+                      )}
+                    </section>
+
+                    <section className="space-y-3 border-t border-slate-800 pt-4" aria-labelledby="lesson-discussions-heading">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 id="lesson-discussions-heading" className="flex items-center gap-2 font-semibold text-white"><FiMessageCircle aria-hidden="true" /> Lesson discussion</h3>
+                        <select value={discussionSort} onChange={(event) => setDiscussionSort(event.target.value)} aria-label="Sort discussion" className="min-h-9 rounded-md border border-slate-700 bg-[#080b12] px-2 text-xs text-slate-200 outline-none focus:border-blue-500"><option value="latest">Newest first</option><option value="oldest">Oldest first</option></select>
+                      </div>
+                      <form onSubmit={handleCreateDiscussion} className="space-y-2">
+                        <textarea value={discussionDraft} onChange={(event) => setDiscussionDraft(event.target.value)} maxLength={5000} rows={3} placeholder="Ask a question about this lesson" aria-label="Write a discussion question" className="w-full rounded-md border border-slate-700 bg-[#080b12] p-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-blue-500" />
+                        <button type="submit" disabled={!discussionDraft.trim()} className={`inline-flex min-h-9 items-center gap-2 rounded-md bg-blue-600 px-3 text-sm font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50 ${keyboardFocusStyles}`}><FiSend aria-hidden="true" /> Post question</button>
+                      </form>
+                      {practice.status === "succeeded" && practice.discussions.length === 0 && <p className="rounded-lg border border-dashed border-slate-700 p-4 text-center text-sm text-slate-400">No questions yet. Start the discussion for this lesson.</p>}
+                      <div className="space-y-3">
+                        {practice.discussions.map((discussion) => (
+                          <article key={discussion._id} className="space-y-3 rounded-lg border border-slate-800 bg-[#080b12] p-3">
+                            <div>
+                              <p className="text-xs font-medium text-blue-300">{discussion.userId?.fullName || "Learner"} <time className="font-normal text-slate-500" dateTime={discussion.createdAt}>{discussion.createdAt ? new Date(discussion.createdAt).toLocaleString() : ""}</time></p>
+                              <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-5 text-slate-200">{discussion.text}</p>
+                            </div>
+                            {discussion.replies?.map((reply) => <div key={reply._id} className="ml-3 border-l border-slate-700 pl-3"><p className="text-xs font-medium text-slate-400">{reply.userId?.fullName || "Learner"}</p><p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-300">{reply.text}</p></div>)}
+                            <form onSubmit={(event) => handleReply(event, discussion._id)} className="flex gap-2">
+                              <input value={replyDrafts[discussion._id] || ""} onChange={(event) => setReplyDrafts((drafts) => ({ ...drafts, [discussion._id]: event.target.value }))} maxLength={5000} placeholder="Write a reply" aria-label="Write a reply" className="min-h-9 min-w-0 flex-1 rounded-md border border-slate-700 bg-[#0d1119] px-3 text-sm text-white outline-none placeholder:text-slate-500 focus:border-blue-500" />
+                              <button type="submit" disabled={!(replyDrafts[discussion._id] || "").trim()} aria-label="Send reply" className={`min-h-9 rounded-md bg-slate-800 px-3 text-sm text-white hover:bg-blue-600 disabled:opacity-50 ${keyboardFocusStyles}`}><FiSend aria-hidden="true" /></button>
+                            </form>
+                            {role === "ADMIN" && <button type="button" onClick={() => dispatch(moderateDiscussion({ discussionId: discussion._id, status: discussion.status === "hidden" ? "visible" : "hidden" }))} className={`text-xs font-medium text-amber-300 hover:text-amber-200 ${keyboardFocusStyles}`}>{discussion.status === "hidden" ? "Restore discussion" : "Hide discussion"}</button>}
+                          </article>
+                        ))}
+                      </div>
+                    </section>
+                  </li>
                 )}
               </ol>
             </section>
