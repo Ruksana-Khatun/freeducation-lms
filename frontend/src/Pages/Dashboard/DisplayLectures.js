@@ -445,8 +445,8 @@ const DisplayLectures = () => {
 
   return (
     <Layout>
-      <main className="min-h-[90vh] bg-[#080b12] px-4 py-6 text-white sm:px-6 lg:px-8">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-5">
+      <main className="min-h-[90vh] w-full bg-[#080b12] px-4 py-5 text-white lg:px-6">
+        <div className="flex w-full flex-col gap-5">
           <a href="#lesson-player" className="sr-only rounded-md bg-blue-600 px-4 py-2 text-white focus:not-sr-only focus:self-start">
             Skip to lesson player
           </a>
@@ -458,7 +458,7 @@ const DisplayLectures = () => {
             <p className="text-sm text-slate-400">{lectures.length} {lectures.length === 1 ? "lecture" : "lectures"}</p>
           </header>
 
-          <div className={"grid items-start gap-5 " + (isSidebarCollapsed ? "lg:grid-cols-[3.5rem_minmax(0,1fr)]" : "lg:grid-cols-[20rem_minmax(0,1fr)]")}>
+          <div className={"grid w-full items-start gap-5 " + (isSidebarCollapsed ? "lg:grid-cols-[3.5rem_minmax(0,1fr)]" : "lg:grid-cols-[minmax(17rem,18vw)_minmax(0,1fr)]")}>
             <aside aria-label="Course lessons" className="rounded-xl border border-white/10 bg-[#111720] p-3 lg:sticky lg:top-24">
               <div className="flex items-center justify-between gap-2">
                 <h2 className={isSidebarCollapsed ? "sr-only" : "font-semibold text-slate-100"}>Course content</h2>
