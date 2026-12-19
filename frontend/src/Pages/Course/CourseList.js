@@ -4,7 +4,6 @@ import { useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import Layout from "../../Layout/Layout";
 import { getAllCourses } from "../../Redux/courseSlice";
-import logo from "../../Assets/Images/QuotesPersonalityImage/logo.webp";
 import CatalogCourseCard from "../../Components/CatalogCourseCard";
 
 const Courses = () => {
@@ -49,12 +48,7 @@ const Courses = () => {
       <main className="min-h-screen bg-[#080b12] px-5 pb-16 pt-8 text-white sm:px-8 sm:pt-12">
         <section className="mx-auto max-w-7xl">
           <div className="rounded-3xl border border-slate-800 bg-gradient-to-br from-[#14213b] via-[#101720] to-[#0b1018] px-5 py-9 text-left sm:px-10 sm:py-12">
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-800 bg-[#111720] px-3 py-1.5 text-xs text-slate-300">
-              <img src={logo} alt="" className="h-6 w-6 rounded-full bg-white object-cover" />
-              <span>Programs by FreeEducation</span>
-            </div>
-
-            <h1 className="mt-6 text-4xl font-extrabold tracking-tight sm:text-5xl">
+            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
               Choose your <span className="bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent">learning path</span>
             </h1>
             <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-400 sm:text-base">
