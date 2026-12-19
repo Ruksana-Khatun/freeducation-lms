@@ -1,11 +1,12 @@
 import React from "react";
 import certificateLogo from "../../Assets/Images/QuotesPersonalityImage/logo.webp";
+import certificateSignature from "../../Assets/Images/certificate-signature.png";
 
 const certificateBranding = {
   companyName: "FreeEducation",
   logo: certificateLogo,
   sealText: "FE",
-  signatureImage: "",
+  signatureImage: certificateSignature,
   signatoryName: "",
   signatoryTitle: "Authorized Signatory",
 };
@@ -69,7 +70,7 @@ const CertificateArtwork = ({ certificate, artworkRef }) => {
             {certificateBranding.sealText}
           </text>
           {certificateBranding.signatureImage && (
-            <image href={certificateBranding.signatureImage} x="850" y="630" width="120" height="52" />
+            <image href={certificateBranding.signatureImage} x="805" y="625" width="210" height="60" />
           )}
           <text x="910" y="681" fontFamily="Arial, sans-serif" fontSize="23" fontWeight="700">
             {certificateBranding.signatoryName}
