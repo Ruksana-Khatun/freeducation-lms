@@ -2,6 +2,7 @@ import express from "express";
 import { isLoggedIn, authorizedRoles } from "../middlewares/auth.middlewares.js";
 import {
   getCertificateStatus,
+  getMyCertificates,
   issueCertificate,
   updateCertificateRule,
   getAdminLearningProgress,
@@ -9,6 +10,7 @@ import {
 
 const router = express.Router();
 router.use(isLoggedIn);
+router.get("/mine", getMyCertificates);
 router.get("/admin/progress", authorizedRoles("admin"), getAdminLearningProgress);
 router.patch("/admin/:courseId", authorizedRoles("admin"), updateCertificateRule);
 router.get("/:courseId", getCertificateStatus);

@@ -21,6 +21,16 @@ const getCompletion = (course, progress) => {
   };
 };
 
+export const getMyCertificates = async (req, res, next) => {
+  try {
+    const certificates = await CourseCertificate.find({ userId: req.user._id })
+      .sort({ createdAt: -1 });
+    res.json({ success: true, certificates });
+  } catch (error) {
+    return next(new ErrorApp(error.message || "Could not load certificates", 500));
+  }
+};
+
 export const getCertificateStatus = async (req, res, next) => {
   try {
     const { courseId } = req.params;
