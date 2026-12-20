@@ -1,61 +1,76 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { FiArrowRight, FiMail } from "react-icons/fi";
 import Layout from "../Layout/Layout";
 
 const documents = {
   terms: {
     title: "Terms & Conditions",
-    intro: "These terms explain the basic rules for using FreeEducation and its learning services.",
+    intro: "These terms describe how to use FreeEducation, access courses and make purchases on the platform.",
     sections: [
-      ["Using this website", "You may browse courses, create an account, and use the learning features for lawful purposes. Keep your account details secure and provide accurate information."],
-      ["Courses and access", "Course content is provided for personal learning. Access may depend on enrollment, payment, or account status. Please do not copy, resell, or redistribute course materials without permission."],
-      ["Payments", "Prices and included features are shown during checkout. Payments are processed through the payment provider presented at checkout; their terms also apply."],
-      ["Accounts and security", "You are responsible for activity on your account. Contact us if you believe your account has been accessed without permission."],
-      ["Changes and contact", "We may update these terms as the service changes. For questions, please use our contact page."]
-    ]
+      ["Using FreeEducation", "By using the platform, you agree to use it lawfully and respect these terms. If you do not agree, please stop using the service."],
+      ["Your account", "Provide accurate information when creating an account and keep your sign-in details private. Contact us if you believe someone else has used your account."],
+      ["Courses and access", "Course pages describe the available lessons and included materials. Access depends on the course and your enrollment or purchase. Availability may change as courses are updated."],
+      ["Learning materials", "Course videos, documents and other materials are for your personal learning. Do not reproduce, resell or share them without permission from the relevant rights holder."],
+      ["Purchases and refunds", "Review the course price and details before paying. The payment provider may have separate checkout terms. For cancellation and refund requests, read our Refund & Cancellation policy."],
+      ["Community participation", "When posting in lesson discussions, keep comments relevant and respectful. Do not share another person’s private information or material you do not have permission to post."],
+      ["Changes and questions", "We may revise these terms as the platform changes. The updated text will appear on this page. Contact us if you have questions about these terms. Your applicable statutory rights remain unaffected."],
+    ],
   },
   privacy: {
     title: "Privacy Policy",
-    intro: "This policy describes the information FreeEducation uses to provide and improve your learning experience.",
+    intro: "Learn what information FreeEducation uses when you create an account, study, purchase a course or contact us.",
     sections: [
-      ["Information you provide", "When you register, contact us, or use the platform, we may collect details such as your name, email address, account credentials, and messages."],
-      ["How information is used", "We use account information to provide course access, process purchases, respond to support requests, protect the service, and communicate important account updates."],
-      ["Payments and service providers", "Payment details are handled by the payment provider shown at checkout. We use service providers to host the platform and support its features."],
-      ["Security and retention", "We take reasonable steps to protect information and keep it only as long as needed to provide the service, meet legal requirements, and resolve disputes."],
-      ["Your choices", "You can update some account details in your profile or contact us with a privacy question or request."]
-    ]
+      ["Information we collect", "We use account details you provide, such as your name and email, along with information about enrollments, lesson progress, notes, bookmarks, quiz attempts and certificates. We also receive messages you send through the contact form."],
+      ["How we use it", "We use this information to manage your account, provide course access, remember learning activity, issue certificates, respond to requests and operate the platform."],
+      ["Payments and providers", "When you purchase a course, the payment provider handles checkout information. We retain payment records needed to manage purchases and access. Service providers may process information to deliver platform services."],
+      ["Cookies and local storage", "The platform uses browser storage and session information for features such as staying signed in and remembering notification preferences. You can manage browser storage in your browser settings. Some features may stop working if it is disabled."],
+      ["Sharing and retention", "We share information where needed to provide services or meet legal obligations. We retain information for as long as needed for the relevant purpose, including handling purchases and resolving requests."],
+      ["Your choices and requests", "Contact us to ask about access, correction or deletion of your personal information. We may need to verify the request and retain certain records where required by law."],
+      ["Policy updates", "We may update this policy as our services change. Please check this page for the current version or contact us with a privacy question."],
+    ],
   },
   refund: {
     title: "Refund & Cancellation",
-    intro: "Review the cancellation and refund information that applies to purchases made through FreeEducation.",
+    intro: "Find out how to request help with a course purchase, cancellation or refund.",
     sections: [
-      ["Before you purchase", "Please review the course description, included content, and price before completing checkout."],
-      ["Requesting help", "If you have a payment or access issue, contact us with the email used at checkout and any relevant transaction details. Never send full card or banking credentials."],
-      ["Refund eligibility", "Refund eligibility depends on the specific course offer and applicable law. Any offer-specific refund terms shown during checkout take priority."],
-      ["Processing", "Approved refunds are returned through the original payment method. Processing times depend on your bank or payment provider."],
-      ["Contact support", "Use our contact page to ask about a purchase, cancellation, or refund request."]
-    ]
-  }
+      ["Digital Course Purchases – No Refund Policy", "All our courses are digital products and are non-refundable. Once a course has been purchased, we do not offer refunds under any circumstances unless explicitly mentioned.\n\nTo help you make an informed decision:\n• Most courses offer free sample videos for preview.\n• Check out the free courses."],
+      ["No Refunds on Sale or Discounted Courses", "Courses purchased at a discounted price or during special sales are not eligible for refunds under any condition. Nothing in this policy limits rights that cannot be excluded under applicable law."],
+      ["Payment or access issues", "If you were charged more than once or paid but cannot access your course, contact us so we can review the transaction and enrollment."],
+      ["How to request a refund", "Use the contact form with the email used for the purchase, the course name and the payment reference if available. Explain the issue so we can review your request. Do not include card numbers, passwords or banking credentials."],
+      ["Request review", "We review requests against this policy, any explicitly stated offer conditions and applicable consumer rights. If more information is needed, we may contact you using the email you provided."],
+      ["Refund processing", "If a refund is approved, it is returned through the original payment method. The time for funds to appear depends on the payment provider and your bank."],
+    ],
+  },
 };
 
 export default function LegalPage({ type }) {
   const page = documents[type];
+
   return (
     <Layout>
-      <main className="min-h-screen bg-[#080b12] px-5 py-14 text-white sm:px-8">
-        <article className="mx-auto max-w-3xl">
-          <h1 className="mt-3 text-4xl font-bold sm:text-5xl">{page.title}</h1>
-          <p className="mt-5 border-b border-slate-800 pb-8 text-base leading-7 text-slate-400">{page.intro}</p>
-          <div className="divide-y divide-slate-800">
-            {page.sections.map(([heading, body]) => (
-              <section key={heading} className="py-7">
-                <h2 className="text-lg font-semibold text-slate-100">{heading}</h2>
-                <p className="mt-3 leading-7 text-slate-400">{body}</p>
-              </section>
-            ))}
+      <main className="min-h-screen bg-[#080b12] px-4 py-10 text-slate-100 sm:px-8 sm:py-14">
+        <div className="mx-auto max-w-6xl">
+          <header className="rounded-2xl border border-blue-800/60 bg-gradient-to-br from-[#203956] to-[#111b2d] p-6 sm:p-9">
+            <h1 className="text-3xl font-bold tracking-tight text-white sm:text-5xl">{page.title}</h1>
+            <p className="mt-4 max-w-3xl text-base leading-7 text-slate-300">{page.intro}</p>
+          </header>
+          <div className="mt-6">
+            <article className="rounded-2xl border border-slate-800 bg-[#111720] px-5 sm:px-8">
+              <div className="divide-y divide-slate-800">
+                {page.sections.map(([heading, body], index) => (
+                  <section key={heading} id={`section-${index + 1}`} className="scroll-mt-20 py-6">
+                    <h2 className="text-xl font-semibold text-white">{index + 1}. {heading}</h2>
+                    <p className="mt-3 whitespace-pre-line leading-7 text-slate-300">{body}</p>
+                  </section>
+                ))}
+              </div>
+              <div className="border-t border-slate-800 py-6">
+                <Link to="/contact" className="ui-primary-button"><FiMail aria-hidden="true" /> Contact us <FiArrowRight aria-hidden="true" /></Link>
+              </div>
+            </article>
           </div>
-          <Link to="/contact" className="mt-4 inline-flex rounded-md bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500">Contact us</Link>
-        </article>
+        </div>
       </main>
     </Layout>
   );
