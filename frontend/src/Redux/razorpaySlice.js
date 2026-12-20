@@ -18,7 +18,7 @@ export const getRazorPayId = createAsyncThunk("/razorPayId/get", async () => {
   try {
     const res = await axiosInstance.get("/payment/razorpay_key");
     return res.data;
-  } catch (error) {
+  } catch {
     toast.error("Failed to load data");
   }
 });
@@ -48,7 +48,7 @@ export const verifyUserPayment = createAsyncThunk(
       });
       return res?.data;
     } catch (error) {
-      toast.error("error?.response?.data?.message");
+      toast.error(error?.response?.data?.message || "Payment verification failed");
     }
   }
 );
@@ -106,7 +106,7 @@ export const getPaymentRecord = createAsyncThunk("paymentrecord", async () => {
 
     const response = await res;
     return response.data;
-  } catch (error) {
+  } catch {
     toast.error("Operation failed");
   }
 });
@@ -165,5 +165,4 @@ const razorpaySlice = createSlice({
   },
 });
 
-export const {} = razorpaySlice.actions;
 export default razorpaySlice.reducer;

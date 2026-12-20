@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useEffectEvent, useRef, useState } from "react";
 import Layout from "../../Layout/Layout";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -128,6 +128,12 @@ const Checkout = ({ selectedCourse, onClose }) => {
     pollPaymentStatus();
   };
 
+  const startCheckout = useEffectEvent(() => {
+    handleBuyCourse().catch(() => {
+      setCheckoutError("Could not open payment checkout. Please try again.");
+    });
+  });
+
   useEffect(() => {
     if (!course) {
       navigate("/courses", { replace: true });
@@ -152,9 +158,7 @@ const Checkout = ({ selectedCourse, onClose }) => {
     if (!course || !orderReady || checkoutStarted.current) return;
     if (!razorPayKey || !order_id || courseIdForOrder !== course._id) return;
     checkoutStarted.current = true;
-    handleBuyCourse().catch(() => {
-      setCheckoutError("Could not open payment checkout. Please try again.");
-    });
+    startCheckout();
   }, [course, orderReady, razorPayKey, order_id, courseIdForOrder]);
 
   if (!course) return null;

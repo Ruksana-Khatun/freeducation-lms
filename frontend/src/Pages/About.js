@@ -52,7 +52,7 @@ const About = () => {
                 { title: "Shared knowledge", icon: FiUsers, text: "Give teachers and learners a place to share ideas and skills." },
               ].map(({ title, icon: Icon, text }) => (
                 <article key={title} className="rounded-xl border border-white/10 bg-[#111720] p-5">
-                  <Icon className="h-6 w-6 text-blue-300" aria-hidden="true" />
+                  {React.createElement(Icon, { className: "h-6 w-6 text-blue-300", "aria-hidden": true })}
                   <h3 className="mt-3 font-semibold">{title}</h3>
                   <p className="mt-2 text-sm leading-6 text-slate-400">{text}</p>
                 </article>

@@ -19,12 +19,14 @@ const AdminCourses = ({ courses, onDelete }) => {
   const pageCount = Math.max(1, Math.ceil(filteredCourses.length / pageSize));
   const currentPage = Math.min(page, pageCount);
   const visibleCourses = filteredCourses.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const paidCourses = courses.filter((course) => Number(course.price) > 0).length;
+  const totalLectures = courses.reduce((count, course) => count + (course.numberOfLectures ?? course.lectures?.length ?? 0), 0);
 
   return (
     <section className="rounded-xl border border-slate-800 bg-[#111720]">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 p-5">
+      <div className="flex w-full flex-wrap items-center justify-between gap-4 rounded-t-xl border-b-2 border-blue-600/70 border-l-4 border-l-blue-400 bg-[#203956] px-5 py-4 sm:px-6">
         <div>
-          <h2 className="text-lg font-semibold">Course management</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-white">Course management</h2>
           <p className="mt-1 text-sm text-slate-400">{filteredCourses.length} of {courses.length} courses</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -43,6 +45,14 @@ const AdminCourses = ({ courses, onDelete }) => {
           </select>
         </div>
       </div>
+      <div className="grid grid-cols-2 gap-3 border-b border-slate-800 p-5 sm:grid-cols-4">
+        {[["Total courses", courses.length], ["Free courses", courses.length - paidCourses], ["Paid courses", paidCourses], ["Lectures", totalLectures]].map(([label, value]) => (
+          <div key={label} className="rounded-lg border border-slate-800 bg-[#080b12] p-3">
+            <p className="text-xs text-slate-400">{label}</p>
+            <p className="mt-1 text-xl font-semibold text-slate-100">{value}</p>
+          </div>
+        ))}
+      </div>
       <div className="divide-y divide-slate-800">
         {visibleCourses.map((course) => (
           <article key={course._id} className="flex flex-wrap items-center gap-4 p-4 sm:px-5">
@@ -52,9 +62,14 @@ const AdminCourses = ({ courses, onDelete }) => {
                 : <FiBookOpen size={22} />}
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="break-words font-semibold">{course.title}</h3>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="break-words font-semibold">{course.title}</h3>
+                <span className="rounded-full bg-blue-500/10 px-2 py-0.5 text-xs text-blue-300">
+                  {Number(course.price) > 0 ? "Paid" : "Free"}
+                </span>
+              </div>
               <p className="mt-1 text-sm text-slate-400">{course.createdBy || "No instructor"} · {course.numberOfLectures ?? course.lectures?.length ?? 0} lectures</p>
-              <p className="mt-1 text-xs text-slate-400">{Number(course.price) > 0 ? `₹${Number(course.price).toLocaleString("en-IN")}` : "Free"}</p>
+              <p className="mt-1 text-xs text-slate-400">{course.category || "Uncategorized"} · {Number(course.price) > 0 ? `₹${Number(course.price).toLocaleString("en-IN")}` : "Free"}</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <button onClick={() => navigate("/course/create", { state: { initialCourseData: { newCourse: false, ...course } } })}
@@ -72,7 +87,10 @@ const AdminCourses = ({ courses, onDelete }) => {
             </div>
           </article>
         ))}
-        {visibleCourses.length === 0 && <p className="p-5 text-sm text-slate-400">No matching courses.</p>}
+        {visibleCourses.length === 0 && <div className="p-5 text-sm text-slate-400">
+          <p>No matching courses.</p>
+          {(search || priceFilter !== "all") && <button onClick={() => { setSearch(""); setPriceFilter("all"); setPage(1); }} className="mt-2 text-blue-300 hover:text-blue-200">Clear filters</button>}
+        </div>}
       </div>
       {pageCount > 1 && (
         <div className="flex items-center justify-end gap-3 border-t border-slate-800 p-4 text-sm">

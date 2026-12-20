@@ -127,7 +127,7 @@ const Profile = () => {
           <section aria-label="Learning statistics" className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {stats.map(({ label, value, icon: Icon }) => (
               <div key={label} className="rounded-xl border border-slate-800 bg-[#111720] p-5">
-                <Icon className="text-xl text-blue-300" aria-hidden="true" />
+                {React.createElement(Icon, { className: "text-xl text-blue-300", "aria-hidden": true })}
                 <p className="mt-3 text-3xl font-bold">{progressStatus === "loading" ? "—" : value}</p>
                 <p className="mt-1 text-sm text-slate-400">{label}</p>
               </div>

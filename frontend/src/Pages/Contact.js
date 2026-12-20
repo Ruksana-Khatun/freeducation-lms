@@ -28,8 +28,8 @@ const Contact = () => {
     }
 
     // email validation using regex
-    if (
-      !userInput.email.match(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/)
+  if (
+      !userInput.email.match(/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/)
     ) {
       setSubmission({ state: "error", message: "Please enter a valid email address." });
       return;
@@ -50,7 +50,7 @@ const Contact = () => {
       } else {
         setSubmission({ state: "error", message: "Could not send your message. Please try again." });
       }
-    } catch (error) {
+    } catch {
       setSubmission({ state: "error", message: "Could not send your message. Please try again." });
     }
   };
