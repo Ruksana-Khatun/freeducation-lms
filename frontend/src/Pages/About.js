@@ -26,13 +26,12 @@ const About = () => {
         <div className="mx-auto max-w-6xl space-y-10">
           <section className="grid items-center gap-6 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#111b2d] to-[#111720] p-6 sm:p-10 md:grid-cols-2">
             <div>
-              <p className="text-sm font-semibold text-blue-300">About FreeEducation</p>
-              <h1 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">
-                Quality learning, accessible to everyone
+              <h1 className="text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">
+                About FreeEducation
               </h1>
               <p className="mt-4 max-w-xl text-base leading-7 text-slate-300">
-                FreeEducation brings learners and teachers together to share practical skills and knowledge through courses.
-                Our goal is to make quality education affordable and easy to explore.
+                FreeEducation is a learning platform for exploring practical courses at your own pace.
+                Discover lessons, keep track of your progress and build skills through structured learning.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link to="/courses" className="ui-primary-button">Explore courses <FiArrowRight aria-hidden="true" /></Link>
@@ -41,6 +40,23 @@ const About = () => {
             </div>
             <img src={aboutMainImage} alt="Illustration of a tree of learning"
               className="mx-auto w-full max-w-xs object-contain sm:max-w-sm" />
+          </section>
+
+          <section aria-labelledby="about-learning" className="rounded-2xl border border-blue-800/40 bg-[#111720] p-6 sm:p-8">
+            <h2 id="about-learning" className="text-2xl font-bold text-white">How learning works</h2>
+            <div className="mt-5 grid gap-3 md:grid-cols-3">
+              {[
+                ["Explore courses", "Browse the library and review course details before choosing a course."],
+                ["Study at your pace", "Watch lessons, save notes and bookmarks, and practice with available quizzes."],
+                ["Track your progress", "Return to your learning profile to see completed lessons and earned certificates."],
+              ].map(([title, description], index) => (
+                <article key={title} className="rounded-xl border border-slate-800 bg-[#080b12] p-4">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/15 text-sm font-semibold text-blue-300">{index + 1}</span>
+                  <h3 className="mt-3 font-semibold text-white">{title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-400">{description}</p>
+                </article>
+              ))}
+            </div>
           </section>
 
           <section aria-labelledby="about-mission">
