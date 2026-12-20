@@ -4,6 +4,7 @@
   "type": "module",
   "main": "server.js",
   "scripts": {
+    "test": "node --test tests/*.test.js",
     "start": "node server.js",
     "dev": "nodemon server.js",
     "telegram:session": "node scripts/generateTelegramSession.js"

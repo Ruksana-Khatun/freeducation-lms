@@ -3,29 +3,37 @@ import Course from "../models/course.model.js";
 import CourseProgress from "../models/courseProgress.model.js";
 import CourseCertificate from "../models/courseCertificate.model.js";
 import ErrorApp from "../utils/error.utils.js";
-
-const getCompletion = (course, progress) => {
-  const lessonIds = new Set((course.lectures || []).map((lesson) => String(lesson._id)));
-  const completedIds = new Set((progress?.completedLectureIds || []).map(String));
-  const completedCount = [...completedIds].filter((id) => lessonIds.has(id)).length;
-  const totalLessons = lessonIds.size;
-  const requiredPercentage = course.certificateCompletionPercentage ?? 100;
-  const percentage = totalLessons ? Math.floor((completedCount / totalLessons) * 100) : 0;
-
-  return {
-    completedCount,
-    totalLessons,
-    percentage,
-    requiredPercentage,
-    eligible: totalLessons > 0 && percentage >= requiredPercentage,
-  };
-};
+import { getCompletion } from "../utils/courseCompletion.js";
 
 export const getMyCertificates = async (req, res, next) => {
   try {
     const certificates = await CourseCertificate.find({ userId: req.user._id })
       .sort({ createdAt: -1 });
     res.json({ success: true, certificates });
+  } catch (error) {
+    return next(new ErrorApp(error.message || "Could not load certificates", 500));
+  }
+};
+
+export const getAdminCertificates = async (req, res, next) => {
+  try {
+    const page = Math.max(1, Math.floor(Number(req.query.page) || 1));
+    const pageSize = 10;
+    const search = String(req.query.search || "").trim().slice(0, 100);
+    const filter = {};
+    if (search) {
+      const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.$or = [
+        { learnerName: { $regex: escaped, $options: "i" } },
+        { courseTitle: { $regex: escaped, $options: "i" } },
+      ];
+    }
+    const [count, certificates] = await Promise.all([
+      CourseCertificate.countDocuments(filter),
+      CourseCertificate.find(filter).sort({ createdAt: -1, _id: -1 })
+        .skip((page - 1) * pageSize).limit(pageSize).lean(),
+    ]);
+    res.json({ success: true, certificates, count, pageCount: Math.max(1, Math.ceil(count / pageSize)) });
   } catch (error) {
     return next(new ErrorApp(error.message || "Could not load certificates", 500));
   }

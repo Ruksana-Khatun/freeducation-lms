@@ -1,13 +1,12 @@
 import React, { useState } from "react";
 import { toast } from "react-hot-toast";
 import { useDispatch } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import Layout from "../../Layout/Layout";
 import { forgetPassword } from "../../Redux/authSlice";
 
 const ForgetPassword = () => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
 
@@ -22,13 +21,13 @@ const ForgetPassword = () => {
     }
 
     // email validation using regex
-    if (!email.match(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/)) {
+    if (!email.match(/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/)) {
       toast.error("Invalid email id");
       return;
     }
 
     // calling the api from auth slice
-    const res = await dispatch(forgetPassword(email));
+    await dispatch(forgetPassword(email));
 
     // clearing the input fields
     setEmail("");

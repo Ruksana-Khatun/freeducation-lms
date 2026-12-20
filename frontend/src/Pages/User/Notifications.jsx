@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { FiAward, FiCheckCircle } from "react-icons/fi";
@@ -12,7 +12,7 @@ const Notifications = () => {
   const progress = useSelector((state) => state.courseProgress.entries);
   const progressStatus = useSelector((state) => state.courseProgress.overviewStatus);
   const [certificates, setCertificates] = useState([]);
-  const [readIds, setReadIds] = useState([]);
+  const [readState, setReadState] = useState(null);
   const [certificateUnavailable, setCertificateUnavailable] = useState(false);
   const storageKey = userId ? `learning-notifications-read:${userId}` : null;
 
@@ -29,14 +29,15 @@ const Notifications = () => {
     return () => { active = false; };
   }, [dispatch]);
 
-  useEffect(() => {
-    if (!storageKey) return;
+  const storedReadIds = useMemo(() => {
+    if (!storageKey) return [];
     try {
-      setReadIds(JSON.parse(localStorage.getItem(storageKey) || "[]"));
+      return JSON.parse(localStorage.getItem(storageKey) || "[]");
     } catch {
-      setReadIds([]);
+      return [];
     }
   }, [storageKey]);
+  const readIds = readState?.key === storageKey ? readState.ids : storedReadIds;
 
   const notifications = [
     ...progress.filter((entry) => entry.totalLessons > 0 && entry.completedCount >= entry.totalLessons)
@@ -60,7 +61,7 @@ const Notifications = () => {
 
   const markAllRead = () => {
     const updatedIds = notifications.map((notification) => notification.id);
-    setReadIds(updatedIds);
+    setReadState({ key: storageKey, ids: updatedIds });
     if (storageKey) localStorage.setItem(storageKey, JSON.stringify(updatedIds));
   };
 
@@ -80,7 +81,7 @@ const Notifications = () => {
               {notifications.map(({ id, title, detail, date, link, icon: Icon }) => (
                 <li key={id}>
                   <Link to={link} className="flex items-start gap-3 rounded-xl border border-slate-800 bg-[#111720] p-4 hover:border-blue-500/60">
-                    <Icon className="mt-1 shrink-0 text-blue-300" aria-hidden="true" />
+                    {React.createElement(Icon, { className: "mt-1 shrink-0 text-blue-300", "aria-hidden": true })}
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{title}</p>
                       <p className="text-sm text-slate-400">{detail}</p>

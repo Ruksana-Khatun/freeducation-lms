@@ -3,6 +3,7 @@ import { FiCreditCard, FiSearch } from "react-icons/fi";
 import axiosInstance from "../../Helper/axiosInstance";
 
 const formatAmount = (amount) => `₹${((Number(amount) || 0) / 100).toLocaleString("en-IN")}`;
+const formatRevenue = (amount) => `₹${Number(amount || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 
 const AdminPayments = ({ report }) => {
   const [search, setSearch] = useState("");
@@ -16,9 +17,9 @@ const AdminPayments = ({ report }) => {
 
   useEffect(() => {
     let active = true;
-    setStatus("loading");
-    setLoadError("");
     const timer = setTimeout(async () => {
+      setStatus("loading");
+      setLoadError("");
       try {
         const response = await axiosInstance.get("/admin/payments/history", {
           params: { page, search, status: statusFilter, type: typeFilter },
@@ -39,19 +40,20 @@ const AdminPayments = ({ report }) => {
 
   return (
     <section className="rounded-xl border border-slate-800 bg-[#111720]">
-      <div className="border-b border-slate-800 p-5">
+      <div className="rounded-t-xl border-b-2 border-blue-600/70 border-l-4 border-l-blue-400 bg-[#203956] p-5 sm:px-6">
         <div className="flex items-center gap-3">
           <span className="rounded-lg bg-emerald-500/10 p-2 text-emerald-400"><FiCreditCard size={20} /></span>
           <div>
-            <h2 className="text-lg font-semibold">Payments and revenue</h2>
-            <p className="text-sm text-slate-400">Revenue includes paid and active records.</p>
+            <h2 className="text-2xl font-bold tracking-tight text-white">Payments and revenue</h2>
+            <p className="text-sm text-slate-400">All-time totals. Received revenue includes paid and active records.</p>
           </div>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {[
-            ["Received revenue", report ? `₹${report.revenue.toLocaleString("en-IN")}` : "—"],
+            ["Received revenue", report ? formatRevenue(report.revenue) : "—"],
             ["Received payments", report?.receivedCount ?? "—"],
             ["Other payments", report ? report.paymentCount - report.receivedCount : "—"],
+            ["Average received payment", report?.receivedCount ? formatRevenue(report.revenue / report.receivedCount) : "—"],
           ].map(([label, value]) => (
             <div key={label} className="rounded-lg border border-slate-800 bg-[#080b12] p-3">
               <p className="text-xs text-slate-400">{label}</p>
@@ -80,7 +82,12 @@ const AdminPayments = ({ report }) => {
           <option value="one-time">One-time</option>
           <option value="subscription">Subscription</option>
         </select>
+        {(search || statusFilter !== "all" || typeFilter !== "all") && (
+          <button onClick={() => { setSearch(""); setStatusFilter("all"); setTypeFilter("all"); setPage(1); }}
+            className="rounded-lg px-3 py-2 text-sm text-blue-300 hover:bg-blue-500/10">Clear filters</button>
+        )}
       </div>
+      {status === "loaded" && <p className="px-5 pb-3 text-xs text-slate-400">{history.count ?? history.records.length} matching payment records · Newest first</p>}
       {status === "loading" && <p className="p-5 text-sm text-slate-400">Loading payments…</p>}
       {status === "failed" && (
         <p role="alert" className="p-5 text-sm text-amber-300">
@@ -97,7 +104,10 @@ const AdminPayments = ({ report }) => {
               <tbody>
                 {history.records.map((payment) => (
                   <tr key={payment._id} className="border-t border-slate-800">
-                    <td className="px-5 py-3">{payment.userId?.fullName || "Learner unavailable"}</td>
+                    <td className="px-5 py-3">
+                      <p className="font-medium">{payment.userId?.fullName || "Learner unavailable"}</p>
+                      {payment.userId?.email && <p className="text-xs text-slate-400">{payment.userId.email}</p>}
+                    </td>
                     <td className="px-5 py-3 text-slate-400">{payment.createdAt ? new Date(payment.createdAt).toLocaleDateString("en-IN") : "—"}</td>
                     <td className="px-5 py-3 text-slate-300">{payment.type}</td>
                     <td className="px-5 py-3 font-semibold">{formatAmount(payment.amount)}</td>
