@@ -35,8 +35,32 @@ const getLecturesCourseById = async (req, res, next) => {
     return next(new ErrorApp(e.message, 500));
   }
 };
+
+const uploadCourseDescriptionImage = async (req, res, next) => {
+  if (!req.file) {
+    return next(new ErrorApp("Please choose a JPG, PNG, WebP, or AVIF image", 400));
+  }
+
+  const filePath = path.join(req.file.destination, req.file.filename);
+  try {
+    const image = await cloudinary.uploader.upload(filePath, {
+      folder: "course-descriptions",
+      resource_type: "image",
+    });
+    return res.status(201).json({
+      success: true,
+      image: { public_id: image.public_id, secure_url: image.secure_url },
+    });
+  } catch (error) {
+    return next(new ErrorApp(error.message || "Description image upload failed", 500));
+  } finally {
+    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+  }
+};
+
 const createCourse = async (req, res,next) => {
   const { title, description,createdBy, category, thumbnail } = req.body;
+  const featured = req.body.featured === true || req.body.featured === "true";
   const price = Number(req.body.price);
 
   if (!title || !description || !category || !createdBy || !req.file || !Number.isFinite(price) || price < 0) {
@@ -52,6 +76,7 @@ const createCourse = async (req, res,next) => {
       category,
       createdBy,
       price,
+      featured,
       thumbnail:{
         public_id: "DummyId",
         secure_url: "DummyUrl",
@@ -112,6 +137,7 @@ const updateCourse = async (req, res,next) => {
     if (category !== undefined) updates.category = category;
     if (createdBy !== undefined) updates.createdBy = createdBy;
     if (price !== undefined) updates.price = Number(price);
+    if (req.body.featured !== undefined) updates.featured = req.body.featured === true || req.body.featured === "true";
     if (req.file) {
       const filePath = path.join(req.file.destination, req.file.filename);
       try {
@@ -316,6 +342,7 @@ const deleteLectureFromCourse = async (req, res, next) => {
 export{
     getAllCourses,
     getLecturesCourseById,
+    uploadCourseDescriptionImage,
     createCourse,
     updateCourse,
     removeCourse,

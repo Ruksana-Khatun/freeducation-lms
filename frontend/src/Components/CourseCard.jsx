@@ -1,4 +1,5 @@
 import React from "react";
+import { getCourseDescriptionText } from "./courseDescriptionUtils";
 import { useNavigate } from "react-router-dom";
 
 const CourseCard = ({ data }) => {
@@ -22,7 +23,7 @@ const CourseCard = ({ data }) => {
         <h2 className="text-xl font-bold text-blue-400 line-clamp-2">
           {data?.title}
         </h2>
-        <p className="line-clamp-2">{data?.description}</p>
+        <p className="line-clamp-2">{getCourseDescriptionText(data?.description || "")}</p>
         <p className="font-semibold">
           <span className="text-blue-400 font-bold">Category : </span>
           {data?.category}

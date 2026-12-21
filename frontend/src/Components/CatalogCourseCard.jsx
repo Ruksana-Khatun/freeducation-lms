@@ -1,4 +1,5 @@
 import React from "react";
+import { getCourseDescriptionText } from "./courseDescriptionUtils";
 import { Link } from "react-router-dom";
 import { FiArrowUpRight, FiBookOpen, FiUser } from "react-icons/fi";
 
@@ -23,7 +24,7 @@ const CatalogCourseCard = ({ course }) => {
         </div>
         <div className="flex flex-1 flex-col p-5">
           <h3 className="line-clamp-2 text-lg font-bold leading-snug text-slate-100">{course.title}</h3>
-          {course.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-400">{course.description}</p>}
+          {course.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-400">{getCourseDescriptionText(course.description)}</p>}
           <div className="mt-auto pt-5">
             <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-400">
               {course.createdBy && <span className="flex min-w-0 items-center gap-1.5"><FiUser className="shrink-0 text-blue-300" /> <span className="truncate">{course.createdBy}</span></span>}

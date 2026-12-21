@@ -46,6 +46,7 @@ export const createNewCourse = createAsyncThunk(
     formData.append("category", data?.category);
     formData.append("createdBy", data?.createdBy);
     formData.append("price", data?.price);
+    formData.append("featured", String(Boolean(data?.featured)));
     formData.append("thumbnail", data?.thumbnail);
 
     let res = axiosInstance.post("/course", formData);
@@ -85,6 +86,7 @@ export const updateCourse = createAsyncThunk("/course/update", async (data) => {
   formData.append("createdBy", data.createdBy);
   formData.append("description", data.description);
   formData.append("price", data.price);
+  formData.append("featured", String(Boolean(data.featured)));
   if (data.thumbnail) formData.append("thumbnail", data.thumbnail);
 
     const courseDetails = {
@@ -93,6 +95,7 @@ export const updateCourse = createAsyncThunk("/course/update", async (data) => {
       createdBy: data.createdBy,
       description: data.description,
       price: Number(data.price),
+      featured: Boolean(data.featured),
     };
     let res = axiosInstance.put(`/course/${data.id}`, data.thumbnail ? formData : courseDetails);
 

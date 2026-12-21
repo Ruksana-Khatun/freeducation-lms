@@ -4,12 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import Layout from "../../Layout/Layout";
 import Checkout from "../Payment/Checkout";
-
-const formatDescriptionLines = (description = "") =>
-  description
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean);
+import { CourseDescriptionContent } from "../../Components/CourseDescriptionEditor";
 
 const CourseDescription = () => {
   const { state: course } = useLocation();
@@ -20,7 +15,7 @@ const CourseDescription = () => {
   const isEnrolled = enrolledCourseIds.some((id) => String(id) === String(course?._id));
   const coursePrice = Number(course?.price ?? 0);
   const canStartLearning = coursePrice === 0 || isEnrolled;
-  const descriptionLines = formatDescriptionLines(course?.description || "");
+
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -43,17 +38,7 @@ const CourseDescription = () => {
             <section className="min-w-0 py-2 sm:py-8">
               <h1 className="mt-4 max-w-3xl break-words text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{course.title}</h1>
               <section className="mt-5 max-w-3xl" aria-label="Course description">
-                <div className="mt-3 space-y-3 break-words text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
-                  {descriptionLines.map((line, index) => {
-                    const isBullet = /^[-*•]\s+/.test(line);
-                    const content = isBullet ? line.replace(/^[-*•]\s+/, "") : line;
-                    return isBullet ? (
-                      <p key={`${index}-${line}`} className="flex gap-3"><span className="text-blue-400">•</span><span>{content}</span></p>
-                    ) : (
-                      <p key={`${index}-${line}`}>{line}</p>
-                    );
-                  })}
-                </div>
+                <CourseDescriptionContent description={course?.description || ""} />
               </section>
 
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-y border-slate-800 py-5 text-sm text-slate-300">

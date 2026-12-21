@@ -45,4 +45,17 @@ const upload = multer({
   },
 });
 
+export const descriptionImageUpload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
+    if (!allowedTypes.has(file.mimetype)) {
+      cb(new Error("Description images must be JPG, PNG, WebP, or AVIF"), false);
+      return;
+    }
+    cb(null, true);
+  },
+});
+
 export default upload;
