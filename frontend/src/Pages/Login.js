@@ -55,8 +55,8 @@ const Login = () => {
         setOtpStep(2);
         setResendTimer(60);
       }
-    } catch (error) {
-      console.error("Error sending login OTP:", error);
+    } catch {
+      // The async thunk displays the request error to the learner.
     } finally {
       setIsSubmitting(false);
     }
@@ -80,8 +80,8 @@ const Login = () => {
       if (verifyOtpResponse?.payload?.success) {
         navigate("/");
       }
-    } catch (error) {
-      console.error("Error verifying login OTP:", error);
+    } catch {
+      // The async thunk displays the request error to the learner.
     } finally {
       setIsSubmitting(false);
     }
@@ -102,8 +102,8 @@ const Login = () => {
       if (loginResponse?.payload?.success) {
         navigate("/");
       }
-    } catch (error) {
-      console.error("Error logging in with password:", error);
+    } catch {
+      // The async thunk displays the request error to the learner.
     } finally {
       setIsSubmitting(false);
     }

@@ -86,8 +86,8 @@ const Signup = () => {
         setStep(2);
         setResendTimer(60);
       }
-    } catch (error) {
-      console.error("Error sending signup OTP:", error);
+    } catch {
+      // The async thunk displays the request error to the learner.
     } finally {
       setIsSubmitting(false);
     }
@@ -106,8 +106,8 @@ const Signup = () => {
       if (resendResponse?.payload?.success) {
         setResendTimer(60);
       }
-    } catch (error) {
-      console.error("Error resending signup OTP:", error);
+    } catch {
+      // The async thunk displays the request error to the learner.
     } finally {
       setIsSubmitting(false);
     }
@@ -143,8 +143,8 @@ const Signup = () => {
           navigate("/login");
         }
       }
-    } catch (error) {
-      console.error("Error verifying signup OTP:", error);
+    } catch {
+      // The async thunk displays the request error to the learner.
     } finally {
       setIsSubmitting(false);
     }

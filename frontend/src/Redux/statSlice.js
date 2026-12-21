@@ -9,21 +9,17 @@ const initialState = {
 
 // function to get the stats data from backend
 export const getStatsData = createAsyncThunk("getstat", async () => {
-  try {
-    let res = axiosInstance.get("/admin/stats/users");
+  let res = axiosInstance.get("/admin/stats/users");
     toast.promise(res, {
       loading: "Getting the stats...",
       success: (data) => {
         return data?.data?.message;
       },
-      error: "Failed to load stats",
+      error: (error) => error?.response?.data?.message || "Failed to load stats",
     });
 
-    const response = await res;
-    return response.data;
-  } catch (error) {
-    toast.error(error?.response?.data?.message);
-  }
+  const response = await res;
+  return response.data;
 });
 
 const statSlice = createSlice({

@@ -13,7 +13,7 @@ const AuthDebug = () => {
   useEffect(() => {
     const wasFixed = fixRoleFormat();
     if (wasFixed) {
-      console.log("🔧 Role format fixed, refreshing page...");
+
       window.location.reload();
     }
   }, []);

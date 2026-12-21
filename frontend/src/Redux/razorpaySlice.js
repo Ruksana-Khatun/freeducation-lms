@@ -94,39 +94,31 @@ export const checkCourseOrderStatus = createAsyncThunk(
 
 // function to get all the payment record
 export const getPaymentRecord = createAsyncThunk("paymentrecord", async () => {
-  try {
-    let res = axiosInstance.get("/payments?count=100");
+  let res = axiosInstance.get("/payments?count=100");
     toast.promise(res, {
       loading: "Getting the payments record...",
       success: (data) => {
         return data?.data?.message;
       },
-      error: "Failed to get payment records",
+      error: (error) => error?.response?.data?.message || "Failed to get payment records",
     });
 
-    const response = await res;
-    return response.data;
-  } catch {
-    toast.error("Operation failed");
-  }
+  const response = await res;
+  return response.data;
 });
 
 // function to cancel the course bundle subscription
 export const cancelCourseBundle = createAsyncThunk(
   "/cancelCourse",
   async () => {
-    try {
-      let res = axiosInstance.post("/payments/unsubscribe");
+    let res = axiosInstance.post("/payments/unsubscribe");
       toast.promise(res, {
         loading: "Unsubscribing the bundle...",
         success: "Bundle unsubscibed successfully",
-        error: "Failed to unsubscibe the bundle",
+        error: (error) => error?.response?.data?.message || "Failed to unsubscribe the bundle",
       });
-      const response = await res;
-      return response.data;
-    } catch (error) {
-      toast.error(error?.response?.data?.message);
-    }
+    const response = await res;
+    return response.data;
   }
 );
 
@@ -136,9 +128,6 @@ const razorpaySlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(getRazorPayId.rejected, () => {
-        toast.error("Failed to get razor pay id");
-      })
       .addCase(getRazorPayId.fulfilled, (state, action) => {
         state.key = action?.payload?.key;
       })
@@ -150,7 +139,6 @@ const razorpaySlice = createSlice({
         state.isPaymentVerified = action?.payload?.success;
       })
       .addCase(verifyUserPayment.rejected, (state, action) => {
-        toast.error(action?.payload?.message);
         state.isPaymentVerified = action?.payload?.success;
       })
       .addCase(getPaymentRecord.fulfilled, (state, action) => {

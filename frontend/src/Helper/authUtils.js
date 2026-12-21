@@ -42,7 +42,7 @@ export const isValidToken = (token) => {
 export const fixRoleFormat = () => {
   const currentRole = localStorage.getItem("role");
   if (currentRole && currentRole !== currentRole.toUpperCase()) {
-    console.log("🔧 Fixing role format:", currentRole, "→", currentRole.toUpperCase());
+
     localStorage.setItem("role", currentRole.toUpperCase());
     return true;
   }

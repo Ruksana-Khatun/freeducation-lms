@@ -27,7 +27,7 @@ const cookieOptions = {
 const register = async (req, res, next) => {
     try {
         const { fullName, email, password } = req.body;
-        console.log("Request Body:", req.body);
+
 
         if (!fullName || !email || !password) {
             return next(new ErrorApp("Please provide all fields", 400));
@@ -42,8 +42,6 @@ const register = async (req, res, next) => {
         }
 
         // Create user with default avatar
-        const isAdminEmail = normalizedEmail === "admin@gmail.com"; // or use ENV if you want
-
         const user = await User.create({
           fullName,
           email: normalizedEmail,
@@ -52,7 +50,7 @@ const register = async (req, res, next) => {
             public_id: normalizedEmail,
             secure_url: '',
           },
-          role: isAdminEmail ? "admin" : "user",
+          role: "user",
         });
 
         if (!user) {
@@ -62,32 +60,32 @@ const register = async (req, res, next) => {
         // Handle file upload if present
         if (req.file) {
             try {
-                console.log("Processing file upload:", req.file);
-                
+
+
                 const filePath = path.join(req.file.destination, req.file.filename);
                 const normalizedPath = filePath.replace(/\\/g, '/');
-                
-                console.log("Uploading to Cloudinary:", normalizedPath);
+
+
 
                 // Basic upload with minimal options
                 const result = await cloudinary.uploader.upload(normalizedPath);
-                console.log("Uploaded =>", result);
-                console.log("Cloudinary upload result:", result);
+
+
 
                 if (result) {
                     user.avatar.public_id = result.public_id;
                     user.avatar.secure_url = result.secure_url;
-                    
+
                     // Delete the local file
                     fs.unlinkSync(normalizedPath);
-                    console.log("Local file deleted successfully");
+
                     try {
                       await user.save();
-                      console.log("User saved with updated avatar:", user);
+
                   } catch (error) {
                       console.error("Error saving user:", error);  // Log any errors during save
                   }
-                  
+
                 }
             } catch (uploadError) {
                 console.error("Cloudinary Upload Error:", uploadError);
@@ -170,11 +168,11 @@ const getProfile = async(req,res,next)=>{
     return next(new ErrorApp('fail to fetched to profile details',500))
 
   }
-  
+
 }
 const forgotPassword = async (req, res, next) => {
   const { email } = req.body;
-  
+
   if (!email) {
     return next(new ErrorApp('Email is required', 400));
   }
@@ -186,10 +184,10 @@ const forgotPassword = async (req, res, next) => {
 
  const resetToken = await user.generatePasswordResetToken(); 
   await user.save();
-  console.log("Raw reset token sent to user:", resetToken);
+
   const resetPasswordURL = `${process.env.FRONTEND_URL}/password-reset/${resetToken}`;
-    console.log("Reset Password URL:", resetPasswordURL);
-    
+
+
   try {
     await sendEmail({
       email,
@@ -211,27 +209,27 @@ const forgotPassword = async (req, res, next) => {
 };
 
 const resetPassword =async (req, res,next) => {
-  console.log("🔥 Hit resetPassword route");
+
   const {resetToken } = req.params;
   const { password } = req.body;
-    console.log("Received token:", resetToken);
-  console.log("Received password:", password);
+
+
     if (!resetToken || !password) {
       return res.status(400).json({ message: "Token and password are required" });
     }
     const hashedToken = crypto.createHash("sha256").update(resetToken).digest("hex");
-console.log("🔐 Hashed token from request:", hashedToken);
+
 
     const user = await User.findOne({
       forgotPasswordToken: hashedToken,
       forgotPasswordExpiryDate: { $gt: Date.now() },
     });
-    
+
   if (!user) {
-      
+
     return next(new ErrorApp('Token is invalid or has expired please try again', 400));
   }
-  console.log("Hashed token saved in DB:", user.forgotPasswordToken);
+
   user.password = password;
   user.forgotPasswordToken = undefined;
   user.forgotPasswordExpiryDate = undefined;
@@ -351,7 +349,6 @@ const verifySignupOtp = async (req, res, next) => {
       return next(new ErrorApp("Invalid or expired verification code", 400));
     }
 
-    const isAdminEmail = normalizedEmail === "admin@gmail.com";
     const user = await User.create({
       fullName: fullName.trim(),
       email: normalizedEmail,
@@ -365,7 +362,7 @@ const verifySignupOtp = async (req, res, next) => {
         public_id: normalizedEmail,
         secure_url: "",
       },
-      role: isAdminEmail ? "admin" : "user",
+      role: "user",
     });
 
     user.password = undefined;

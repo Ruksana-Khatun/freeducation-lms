@@ -16,27 +16,85 @@ import practiceRoutes from './routes/practice.routes.js';
 import courseCertificateRoutes from './routes/courseCertificate.routes.js';
 import upload from "./middlewares/multer.middleware.js";
 import { login, register } from "./controllers/user.controller.js";
+import {
+  loginRateLimit,
+  registerRateLimit,
+} from "./middlewares/rateLimit.middleware.js";
 
 config();
 const app = express();
+const isProduction = process.env.NODE_ENV === "production";
+const configuredOrigins = [
+  process.env.FRONTEND_URL,
+  ...(process.env.CORS_ORIGINS || "").split(","),
+]
+  .map((value) => value?.trim())
+  .filter(Boolean)
+  .map((value) => {
+    try {
+      const url = new URL(value);
+      if (url.protocol !== "https:" && url.protocol !== "http:") {
+        throw new Error("Only HTTP(S) frontend origins are supported.");
+      }
+      return url.origin;
+    } catch {
+      if (isProduction) {
+        throw new Error(`Invalid frontend origin configured for CORS: ${value}`);
+      }
+      return null;
+    }
+  })
+  .filter(Boolean);
+
+if (isProduction && configuredOrigins.length === 0) {
+  throw new Error("Set FRONTEND_URL or CORS_ORIGINS before starting the production API.");
+}
+
+const allowedOrigins = new Set(configuredOrigins);
+if (!isProduction) {
+  [
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5173",
+    "http://127.0.0.1:5174",
+  ].forEach((origin) => allowedOrigins.add(origin));
+}
+
+if (isProduction) {
+  morgan.token("safe-url", (req) =>
+    req.path.replace(/(\/reset\/)[^/]+$/, "$1[redacted]")
+  );
+}
+
+if (isProduction) app.set("trust proxy", 1);
 
 // middleware
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-// CORS – allow frontend dev server and tools to call the API
-// In development we accept any origin and send credentials (cookies).
-// For production, you can tighten this to a specific domain.
+// Reject unknown browser origins before route handlers run. CORS headers alone
+// do not prevent simple cross-origin requests from reaching the API.
+app.use((req, res, next) => {
+  const origin = req.get("Origin");
+  if (origin && !allowedOrigins.has(origin)) {
+    return res.status(403).json({ success: false, message: "Origin is not allowed" });
+  }
+  return next();
+});
+
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow server-to-server / Postman (no origin) and all browser origins in dev
-      callback(null, true);
+      callback(null, !origin || allowedOrigins.has(origin));
     },
     credentials: true,
   })
 );
 app.use(cookieParser());
-app.use(morgan("dev"));
+app.use(morgan(isProduction
+  ? ":method :safe-url :status :res[content-length] - :response-time ms"
+  : "dev", {
+  skip: (req) => isProduction && ["/", "/api", "/api/v1"].includes(req.path),
+}));
 
 // Health / status
 app.get("/", (req, res) => {
@@ -50,8 +108,8 @@ app.get("/api/v1", (req, res) => {
 });
 
 // Auth routes at /api/auth/* (explicit so they always match)
-app.post("/api/auth/login", login);
-app.post("/api/auth/register", upload.single("avatar"), register);
+app.post("/api/auth/login", loginRateLimit, login);
+app.post("/api/auth/register", registerRateLimit, upload.single("avatar"), register);
 
 // Fix malformed logout path (e.g. /user/%20logout -> /user/logout)
 app.use((req, res, next) => {

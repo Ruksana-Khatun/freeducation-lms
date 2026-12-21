@@ -6,6 +6,12 @@ import { createDefaultAdmin } from "./utils/createDefaultAdmin.js";
 import { initTelegramClient } from "./services/telegram.service.js";
 
 const PORT = process.env.PORT || 5000;
+if (
+    process.env.NODE_ENV === 'production' &&
+    (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32)
+) {
+    throw new Error('JWT_SECRET must be configured with at least 32 characters in production.');
+}
 
 // Initialize Cloudinary config if credentials are available
 if (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET) {
@@ -39,15 +45,13 @@ const initializeRazorpay = async () => {
 
 const startServer = async () => {
     try {
-        
+
         await connectionToDB();
         await createDefaultAdmin();
         await initializeRazorpay();
         await initTelegramClient();
-        console.log('Connected to MongoDB');
-        app.listen(PORT, () => {
-            console.log(`Server is running on port ${PORT} (${process.env.NODE_ENV || 'development'})`);
-        });
+
+        app.listen(PORT);
     } catch (error) {
         console.error('Error starting server:', error);
         process.exit(1);

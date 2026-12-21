@@ -15,6 +15,13 @@ import {
 } from '../controllers/user.controller.js'; 
 import upload from '../middlewares/multer.middleware.js';
 import { v2 as cloudinary } from 'cloudinary';
+import {
+  loginRateLimit,
+  otpSendRateLimit,
+  otpVerifyRateLimit,
+  passwordResetRateLimit,
+  registerRateLimit,
+} from '../middlewares/rateLimit.middleware.js';
 
 const router = express.Router(); 
 
@@ -34,16 +41,16 @@ router.get('/test-cloudinary', async (req, res) => {
 });
 
 router.get('/ logout', logout); // handle malformed path with space (e.g. %20)
-router.post('/register',upload.single("avatar"), register);
-router.post('/login',login)
-router.post('/send-otp', sendSignupOtp);
-router.post('/verify-otp', verifySignupOtp);
-router.post('/login-otp/send', sendLoginOtp);
-router.post('/login-otp/verify', verifyLoginOtp);
+router.post('/register', registerRateLimit, upload.single("avatar"), register);
+router.post('/login', loginRateLimit, login)
+router.post('/send-otp', otpSendRateLimit, sendSignupOtp);
+router.post('/verify-otp', otpVerifyRateLimit, verifySignupOtp);
+router.post('/login-otp/send', otpSendRateLimit, sendLoginOtp);
+router.post('/login-otp/verify', otpVerifyRateLimit, verifyLoginOtp);
 router.get('/logout', logout);
 router.post('/logout', logout);
 router.get('/me', isLoggedIn,getProfile)
-router.post('/reset',forgotPassword)
-router.post('/reset/:resetToken',resetPassword)
+router.post('/reset', passwordResetRateLimit, forgotPassword)
+router.post('/reset/:resetToken', passwordResetRateLimit, resetPassword)
 
 export default router;

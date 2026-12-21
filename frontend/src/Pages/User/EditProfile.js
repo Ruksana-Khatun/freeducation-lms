@@ -50,7 +50,7 @@ const EditProfile = () => {
       fileReader.addEventListener("load", function () {
         setImagePreview(this.result);
       });
-      console.log("📸 New image selected:", uploadedImage.name);
+
     }
   };
 
@@ -80,7 +80,7 @@ const EditProfile = () => {
     // creating the form data from the existing data
     const formData = new FormData();
     formData.append("fullName", data.fullName);
-    
+
     // Only append avatar if a new one was selected
     if (data.avatar) {
       formData.append("avatar", data.avatar);
@@ -88,11 +88,7 @@ const EditProfile = () => {
 
     const newUserData = [data.userID, formData];
 
-    console.log("🔄 Submitting profile update:", {
-      fullName: data.fullName,
-      hasAvatar: !!data.avatar,
-      userID: data.userID
-    });
+
 
     // dispatching the api call using the thunk
     await dispatch(updateProfile(newUserData));
@@ -132,7 +128,7 @@ const EditProfile = () => {
             name="image_uploads"
             accept=".jpg, .jpeg, .png"
           />
-          
+
           {/* Image selection indicator */}
           {data.avatar && (
             <p className="text-green-400 text-sm text-center">

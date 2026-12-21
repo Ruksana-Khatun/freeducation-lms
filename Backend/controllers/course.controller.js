@@ -38,7 +38,7 @@ const getLecturesCourseById = async (req, res, next) => {
 const createCourse = async (req, res,next) => {
   const { title, description,createdBy, category, thumbnail } = req.body;
   const price = Number(req.body.price);
-  console.log("BODY:", req.body);
+
   if (!title || !description || !category || !createdBy || !req.file || !Number.isFinite(price) || price < 0) {
     return res.status(400).json({
       success: false,
@@ -57,22 +57,22 @@ const createCourse = async (req, res,next) => {
         secure_url: "DummyUrl",
       },
     });
-    console.log("Course created:");
+
     if (!course) {
       return res.status(400).json({
         success: false,
         message: "Course could not be created",
       });
     }
-    console.log("Course created successfully:");
+
   if (req.file) {
       try {
-        console.log("Processing course thumbnail:", req.file);
+
 
         const filePath = path.join(req.file.destination, req.file.filename);
         const normalizedPath = filePath.replace(/\\/g, '/');
 
-        console.log("Uploading course thumbnail to Cloudinary:", normalizedPath);
+
 
         const result = await cloudinary.uploader.upload(normalizedPath, {
           folder: "courses",
@@ -83,7 +83,7 @@ const createCourse = async (req, res,next) => {
           course.thumbnail.secure_url = result.secure_url;
 
           fs.unlinkSync(normalizedPath);
-          console.log("Local file deleted successfully");
+
         }
       } catch (uploadError) {
         console.error("Cloudinary Upload Error:", uploadError);
@@ -101,7 +101,7 @@ const createCourse = async (req, res,next) => {
   }
 
 }
-console.log("Course created successfully2:");
+
 const updateCourse = async (req, res,next) => {
   const { title, description, category, createdBy, price } = req.body;
   const id = req.params.id;

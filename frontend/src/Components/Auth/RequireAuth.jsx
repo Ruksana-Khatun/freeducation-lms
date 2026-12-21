@@ -8,12 +8,7 @@ const RequireAuth = ({ allowedRoles }) => {
   // Check if user has an allowed role (roles are now stored in uppercase)
   const hasAllowedRole = allowedRoles.includes(role);
 
-  console.log("🔐 RequireAuth Debug:", {
-    isLoggedIn,
-    role,
-    allowedRoles,
-    hasAllowedRole
-  });
+
 
   return isLoggedIn && hasAllowedRole ? (
     <Outlet />

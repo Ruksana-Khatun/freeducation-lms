@@ -279,8 +279,8 @@ const DisplayLectures = () => {
     try {
       window.localStorage.setItem(playbackStorageKey, String(currentSecond));
       lastSavedSecond.current = currentSecond;
-    } catch (storageError) {
-      console.error("Could not save lesson playback position", storageError);
+    } catch {
+      // Playback continues when browser storage is unavailable.
     }
   };
 
@@ -301,8 +301,8 @@ const DisplayLectures = () => {
       } else if (savedPosition > 0) {
         window.localStorage.removeItem(playbackStorageKey);
       }
-    } catch (storageError) {
-      console.error("Could not restore lesson playback position", storageError);
+    } catch {
+      // Resume playback is optional when browser storage is unavailable.
     }
   };
 
@@ -320,8 +320,8 @@ const DisplayLectures = () => {
     if (playbackStorageKey) {
       try {
         window.localStorage.removeItem(playbackStorageKey);
-      } catch (storageError) {
-        console.error("Could not clear completed lesson playback position", storageError);
+      } catch {
+        // Ignore storage cleanup failures.
       }
     }
     setPlaybackTime(videoDuration);
