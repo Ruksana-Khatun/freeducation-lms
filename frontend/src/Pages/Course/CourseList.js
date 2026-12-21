@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo } from "react";
 import { FiBookOpen, FiSearch } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import Layout from "../../Layout/Layout";
 import { getAllCourses } from "../../Redux/courseSlice";
 import CatalogCourseCard from "../../Components/CatalogCourseCard";
@@ -8,7 +9,8 @@ import CatalogCourseCard from "../../Components/CatalogCourseCard";
 const Courses = () => {
   const dispatch = useDispatch();
   const courses = useSelector((state) => state?.course?.coursesData || []);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchTerm = searchParams.get("search") || "";
 
   useEffect(() => {
     dispatch(getAllCourses());
@@ -45,7 +47,10 @@ const Courses = () => {
                   aria-label="Search courses"
                   placeholder="Search courses, topics, instructors..."
                   value={searchTerm}
-                  onChange={(event) => setSearchTerm(event.target.value)}
+                  onChange={(event) => {
+                    const query = event.target.value;
+                    setSearchParams(query ? { search: query } : {}, { replace: true });
+                  }}
                   className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
                 />
               </label>
@@ -77,7 +82,7 @@ const Courses = () => {
               {searchTerm && (
                 <button
                   type="button"
-                  onClick={() => setSearchTerm("")}
+                  onClick={() => setSearchParams({}, { replace: true })}
                   className="ui-secondary-button mt-5"
                 >
                   Clear filters

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { FiChevronDown, FiLogOut, FiMenu, FiSearch, FiUser } from "react-icons/fi";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AiFillCloseCircle } from "react-icons/ai";
 import Footer from "../Components/Footer";
 import { useDispatch, useSelector } from "react-redux";
@@ -10,8 +10,10 @@ import logo from "../Assets/Images/QuotesPersonalityImage/logo.webp";
 const Layout = ({ children }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [courseSearch, setCourseSearch] = useState("");
   const profileMenuRef = useRef(null);
 
   const isLoggedIn = useSelector((state) => state?.auth?.isLoggedIn);
@@ -23,6 +25,9 @@ const Layout = ({ children }) => {
 
   const openMobileMenu = () => setIsMobileMenuOpen(true);
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
+
+  const routeSearch = new URLSearchParams(location.search).get("search") || "";
+  const displayedCourseSearch = location.pathname === "/courses" ? routeSearch : courseSearch;
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -47,6 +52,12 @@ const Layout = ({ children }) => {
     }
   };
 
+  const handleCourseSearch = (event) => {
+    event.preventDefault();
+    const query = courseSearch.trim();
+    navigate(query ? `/courses?search=${encodeURIComponent(query)}` : "/courses");
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-black">
       {/* Top navbar for medium+ screens */}
@@ -56,10 +67,17 @@ const Layout = ({ children }) => {
           FreeEducation
         </Link>
 
-        <label className="mx-8 flex w-full max-w-md items-center gap-3 rounded-md border border-slate-800 bg-[#111720] px-3 py-2 text-slate-400 focus-within:border-blue-500">
+        <form onSubmit={handleCourseSearch} role="search" className="mx-8 flex w-full max-w-md items-center gap-3 rounded-md border border-slate-800 bg-[#111720] px-3 py-2 text-slate-400 focus-within:border-blue-500">
           <FiSearch className="h-4 w-4" />
-          <input aria-label="Search courses" placeholder="Search courses" className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500" onKeyDown={(event) => event.key === "Enter" && navigate("/courses")} />
-        </label>
+          <input
+            type="search"
+            aria-label="Search courses"
+            placeholder="Search courses"
+            value={displayedCourseSearch}
+            onChange={(event) => setCourseSearch(event.target.value)}
+            className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
+          />
+        </form>
 
         <nav className="flex items-center gap-3 text-sm font-medium">
           {isLoggedIn && role === "ADMIN" && (

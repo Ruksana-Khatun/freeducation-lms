@@ -13,6 +13,7 @@ const accentSets = [
 const Homepage = () => {
   const dispatch = useDispatch();
   const courses = useSelector((state) => state?.course?.coursesData || []);
+  const isLoggedIn = useSelector((state) => state?.auth?.isLoggedIn);
 
   useEffect(() => {
     dispatch(getAllCourses());
@@ -45,17 +46,17 @@ const Homepage = () => {
                 Explore Courses
               </Link>
               <Link
-                to="/signup"
+                to={isLoggedIn ? "/courses" : "/signup"}
                 className="ui-secondary-button"
               >
-                Get Started
+                {isLoggedIn ? "Continue learning" : "Get Started"}
               </Link>
             </div>
           </div>
 
-          <div className="relative mx-auto mt-12 grid max-w-6xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredCourses.length > 0
-              ? featuredCourses.map((course, index) => (
+          {featuredCourses.length > 0 && (
+            <div className="relative mx-auto mt-12 grid max-w-6xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {featuredCourses.map((course, index) => (
                   <Link
                     key={course._id || course.title}
                     to="/course/description"
@@ -70,9 +71,7 @@ const Homepage = () => {
                           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                         />
                       ) : (
-                        <div className="flex h-full items-end p-5">
-                          <span className="text-2xl font-bold text-white/90">Featured course</span>
-                        </div>
+                        <div className="h-full w-full bg-gradient-to-br from-slate-800 to-slate-950" />
                       )}
                     </div>
                     <div className="p-4">
@@ -80,19 +79,9 @@ const Homepage = () => {
                       <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-400">{course.description}</p>
                     </div>
                   </Link>
-                ))
-              : ["Learn at your pace", "Build practical skills", "Start something new"].map((title, index) => (
-                  <Link
-                    key={title}
-                    to="/courses"
-                    className={`group flex min-h-52 flex-col justify-end overflow-hidden rounded-xl border border-slate-800 bg-gradient-to-br ${accentSets[index]} p-6 transition hover:-translate-y-1 hover:border-blue-500/60`}
-                  >
-                    <span className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-blue-200">FreeEducation</span>
-                    <span className="text-xl font-bold">{title}</span>
-                    <span className="mt-2 text-sm text-slate-300">Explore the course library</span>
-                  </Link>
-                ))}
-          </div>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="mx-auto mb-14 max-w-6xl px-5 sm:px-8">

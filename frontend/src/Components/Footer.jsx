@@ -21,7 +21,7 @@ const Footer = () => {
             <a aria-label="Facebook" className="transition hover:text-blue-400" href="https://www.facebook.com/"><BsFacebook /></a>
             <a aria-label="Instagram" className="transition hover:text-blue-400" href="https://www.instagram.com/"><BsInstagram /></a>
             <a aria-label="Twitter" className="transition hover:text-blue-400" href="https://www.twitter.com/"><BsTwitter /></a>
-            <a aria-label="LinkedIn" className="transition hover:text-blue-400" href="https://www.linkedin.com/in/ruksana-khatun/"><BsLinkedin /></a>
+            <span aria-label="LinkedIn" title="LinkedIn" className="text-slate-500"><BsLinkedin /></span>
           </div>
         </div>
         <div>
