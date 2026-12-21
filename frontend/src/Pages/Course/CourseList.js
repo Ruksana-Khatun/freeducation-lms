@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import Layout from "../../Layout/Layout";
 import { getAllCourses } from "../../Redux/courseSlice";
 import CatalogCourseCard from "../../Components/CatalogCourseCard";
+import { getCourseDescriptionText } from "../../Components/courseDescriptionUtils";
 
 const Courses = () => {
   const dispatch = useDispatch();
@@ -20,7 +21,7 @@ const Courses = () => {
     const normalizedSearch = searchTerm.trim().toLowerCase();
 
     return courses.filter((course) => {
-      const searchableText = `${course.title || ""} ${course.description || ""} ${course.category || ""} ${course.createdBy || ""}`.toLowerCase();
+      const searchableText = `${course.title || ""} ${getCourseDescriptionText(course.description || "")} ${course.category || ""} ${course.createdBy || ""}`.toLowerCase();
       const matchesSearch = !normalizedSearch || searchableText.includes(normalizedSearch);
 
       return matchesSearch;

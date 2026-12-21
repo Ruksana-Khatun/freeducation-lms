@@ -458,18 +458,17 @@ const DisplayLectures = () => {
           </header>
 
           <div className={"grid w-full items-start gap-5 " + (isSidebarCollapsed ? "lg:grid-cols-[3.5rem_minmax(0,1fr)]" : "lg:grid-cols-[18.75rem_minmax(0,1fr)]")}>
-            <aside aria-label="Course lessons" className="rounded-xl border border-white/10 bg-[#111720] p-3 lg:sticky lg:top-24">
+            <aside aria-label="Course lessons" className="rounded-xl border border-white/10 bg-[#111720] p-3">
               <div className="flex items-center justify-between gap-2">
-                <h2 className={isSidebarCollapsed ? "sr-only" : "font-semibold text-slate-100"}>Course content</h2>
+                <span className="sr-only">Lesson navigation</span>
                 <button type="button" onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)} aria-expanded={!isSidebarCollapsed} aria-label={isSidebarCollapsed ? "Expand lessons" : "Collapse lessons"} className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border border-slate-700 text-blue-300">
                   {isSidebarCollapsed ? <FiChevronRight /> : <FiChevronLeft />}
                 </button>
               </div>
               {!isSidebarCollapsed && <div className="mt-4 space-y-4">
                 <div><p className="text-xs text-slate-300">{courseProgressPercent}% complete</p><div className="mt-2 h-1.5 rounded-full bg-slate-800" role="progressbar" aria-label="Course completion" aria-valuenow={courseProgressPercent} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full bg-blue-600" style={{ width: courseProgressPercent + "%" }} /></div></div>
-                <label className="flex items-center gap-2 rounded-md border border-slate-700 bg-[#080b12] px-3 text-slate-400"><FiSearch /><input type="search" aria-label="Search course lessons" placeholder="Search lessons" value={lessonSearch} onChange={(event) => setLessonSearch(event.target.value)} className="min-h-11 min-w-0 w-full bg-transparent text-sm text-white outline-none" /></label>
                 <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-semibold text-slate-200">Course lessons ({completedLessons}/{lectures.length})</h3>{role === "ADMIN" && <button type="button" onClick={() => navigate("/course/addlecture", { state: { ...courseDetails } })} className="text-xs font-semibold text-blue-300"><FiPlus aria-hidden="true" /> Add</button>}</div>
-                <ol className="max-h-[55vh] space-y-1 overflow-y-auto">
+                <ol className="lesson-list-scroll max-h-[55vh] space-y-1 overflow-y-auto pr-1">
                   {lectureStatus === "loading" && <li className="text-sm text-slate-400">Loading lessons...</li>}
                   {lectureStatus === "failed" && <li role="alert" className="text-sm text-red-300">{getLectureLoadMessage()}</li>}
                   {filteredLectures.map((lecture) => {

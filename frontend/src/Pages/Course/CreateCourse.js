@@ -5,6 +5,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import Layout from "../../Layout/Layout";
 import { createNewCourse, updateCourse } from "../../Redux/courseSlice";
 import { AiOutlineArrowLeft } from "react-icons/ai";
+import CourseDescriptionEditor from "../../Components/CourseDescriptionEditor";
+import { hasCourseDescriptionContent } from "../../Components/courseDescriptionUtils";
 
 const CreateCourse = () => {
   const dispatch = useDispatch();
@@ -21,6 +23,7 @@ const CreateCourse = () => {
     createdBy: initialCourseData?.createdBy,
     description: initialCourseData?.description,
     price: initialCourseData?.price ?? "",
+    featured: Boolean(initialCourseData?.featured),
     thumbnail: null,
     previewImage: initialCourseData?.thumbnail?.secure_url,
   });
@@ -62,6 +65,10 @@ const CreateCourse = () => {
     event.preventDefault();
 
     let res = undefined;
+    if (!hasCourseDescriptionContent(userInput.description)) {
+      toast.error("Add some text to the course description");
+      return;
+    }
 
     // for creating a new course
     if (initialCourseData.newCourse) {
@@ -71,7 +78,6 @@ const CreateCourse = () => {
         !userInput.title ||
         !userInput.category ||
         !userInput.createdBy ||
-        !userInput.description ||
         !userInput.thumbnail ||
         userInput.price === "" ||
         Number(userInput.price) < 0
@@ -90,7 +96,6 @@ const CreateCourse = () => {
         !userInput.title ||
         !userInput.category ||
         !userInput.createdBy ||
-        !userInput.description ||
         userInput.price === "" || Number(userInput.price) < 0
       ) {
         toast.error("All fields are mandatory");
@@ -257,23 +262,25 @@ const CreateCourse = () => {
                 />
               </div>
 
-              <div className="flex flex-col gap-1">
-                <label className="text-lg font-semibold" htmlFor="description">
-                  Course Description
-                </label>
-                <textarea
-                  required
-                  type="text"
-                  name="description"
-                  id="description"
-                  placeholder={"Write the course description. Use a new line for each paragraph; start topic lines with - or • for bullets."}
-                  className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-white outline-none focus:border-blue-500 h-24 overflow-y-scroll resize-none"
-                  value={userInput.description}
-                  onChange={handleUserInput}
-                />
-              </div>
+              <CourseDescriptionEditor
+                value={userInput.description}
+                onChange={(description) => setUserInput((previousInput) => ({ ...previousInput, description }))}
+              />
             </div>
           </main>
+
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-700 bg-[#080b12] p-4">
+            <input
+              type="checkbox"
+              checked={userInput.featured}
+              onChange={(event) => setUserInput((previousInput) => ({ ...previousInput, featured: event.target.checked }))}
+              className="mt-1 h-4 w-4 accent-blue-600"
+            />
+            <span>
+              <span className="block font-semibold text-slate-100">Show on homepage</span>
+              <span className="mt-1 block text-sm text-slate-400">Feature this course in the homepage course section. Up to 3 featured courses are shown.</span>
+            </span>
+          </label>
 
           <button
             className="w-full bg-blue-600 hover:bg-blue-600 transition-all ease-in-out duration-300 rounded-sm py-2 font-semibold text-lg cursor-pointer"

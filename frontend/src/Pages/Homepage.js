@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import Layout from "../Layout/Layout";
+import { getCourseDescriptionText } from "../Components/courseDescriptionUtils";
 import { getAllCourses } from "../Redux/courseSlice";
 
 const accentSets = [
@@ -19,9 +20,10 @@ const Homepage = () => {
     dispatch(getAllCourses());
   }, [dispatch]);
 
-  const featuredCourses = [...courses]
-    .sort((first, second) => new Date(second.createdAt || 0) - new Date(first.createdAt || 0))
-    .slice(0, 3);
+  const newestCourses = [...courses]
+    .sort((first, second) => new Date(second.createdAt || 0) - new Date(first.createdAt || 0));
+  const selectedFeaturedCourses = newestCourses.filter((course) => course.featured);
+  const featuredCourses = (selectedFeaturedCourses.length ? selectedFeaturedCourses : newestCourses).slice(0, 3);
 
   return (
     <Layout>
@@ -76,7 +78,7 @@ const Homepage = () => {
                     </div>
                     <div className="p-4">
                       <h2 className="line-clamp-1 text-lg font-bold text-slate-100">{course.title}</h2>
-                      <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-400">{course.description}</p>
+                      <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-400">{getCourseDescriptionText(course.description || "")}</p>
                     </div>
                   </Link>
               ))}
