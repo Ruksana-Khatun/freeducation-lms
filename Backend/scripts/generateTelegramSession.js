@@ -44,10 +44,9 @@ const generateSession = async () => {
       },
     });
 
-    console.log("\nTelegram Session Generated. Add these to Backend/.env:\n");
-    console.log(`TELEGRAM_API_ID=${apiId}`);
-    console.log(`TELEGRAM_API_HASH=${apiHash}`);
-    console.log(`TELEGRAM_SESSION_STRING=${client.session.save()}\n`);
+    process.stdout.write(
+      `\nTelegram Session Generated. Add these to Backend/.env:\n\nTELEGRAM_API_ID=${apiId}\nTELEGRAM_API_HASH=${apiHash}\nTELEGRAM_SESSION_STRING=${client.session.save()}\n\n`,
+    );
 
     await client.disconnect();
   } catch (error) {

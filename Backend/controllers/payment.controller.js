@@ -47,8 +47,8 @@ export const buySubscription = async (req, res, next) => {
             customer_notify: 1,
              total_count: 12 
         });
-                   
-              
+
+
 
 
 
@@ -79,7 +79,7 @@ export const verifySubscription = async (req, res, next) => {
         if (!ensureRazorpayConfigured(next)) return;
 
         const { id } = req.user;
-        console.log('Request body:', req.body);
+
 
         const { razorpay_payment_id, razorpay_signature, razorpay_subscription } = req.body;
         const user = await User.findById(id);
@@ -124,7 +124,7 @@ export const cancelSubscribe = async (req, res, next) => {
     try {
         if (!ensureRazorpayConfigured(next)) return;
 
-        console.log("Step 1: Checking if req.user exists");
+
         const userId = req.user._id;
         const user = await User.findById(userId);
 
@@ -132,7 +132,7 @@ export const cancelSubscribe = async (req, res, next) => {
             return next(new ErrorApp('Unauthorized', 401));
         }
 
-        console.log("Step 2: Found user by ID:", userId);
+
 
         const subscriptionId = user.subscription?.id;
 
@@ -140,7 +140,7 @@ export const cancelSubscribe = async (req, res, next) => {
             return next(new ErrorApp('No active subscription found', 404));
         }
 
-        console.log("Step 3: Found subscription ID:", subscriptionId);
+
 
         await razorpay.subscriptions.cancel(subscriptionId);
         user.subscription.status = 'cancelled';

@@ -8,11 +8,11 @@ const connectionToDB = async () => {
         );
 
         if (connection) {
-            console.log(`Connected to MongoDB: ${connection.host}`);
-            console.log(process.env.MONGO_URI);
+
+
         }
     } catch (e) {
-        console.log(e);
+
         process.exit(1);
     }
 };

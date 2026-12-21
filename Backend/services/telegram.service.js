@@ -29,7 +29,7 @@ export const initTelegramClient = async () => {
       connectionRetries: 5,
     });
     await client.connect();
-    console.log("Connected to Telegram MTProto client");
+
     return client;
   } catch (error) {
     console.warn("Failed to connect Telegram client:", error.message);

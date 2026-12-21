@@ -18,7 +18,7 @@ const isLoggedIn = async (req, res, next) => {
 
     jwt.verify(token, process.env.JWT_SECRET, async (err, decoded) => {
       if (err) {
-        console.log("JWT Error:", err.message);
+
         return res
           .status(401)
           .json({ success: false, message: "Invalid or expired token" });

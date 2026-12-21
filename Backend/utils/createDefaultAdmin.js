@@ -2,8 +2,19 @@
 import User from "../models/user.model.js";
 
 export const createDefaultAdmin = async () => {
-  const adminEmail = process.env.ADMIN_EMAIL || "admin@gmail.com";
-  const adminPassword = process.env.ADMIN_PASSWORD || "Admin@123";
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD;
+
+  if (!adminEmail || !adminPassword) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD must be configured in production.");
+    }
+    return;
+  }
+
+  if (process.env.NODE_ENV === "production" && adminPassword.length < 12) {
+    throw new Error("ADMIN_PASSWORD must contain at least 12 characters in production.");
+  }
 
   let user = await User.findOne({ email: adminEmail });
 
@@ -15,12 +26,10 @@ export const createDefaultAdmin = async () => {
       password: adminPassword,
       role: "admin",
     });
-    console.log("✅ Default admin created:", adminEmail);
+
   } else if (user.role !== "admin") {
-    user.role = "admin";
-    await user.save();
-    console.log("✅ Existing user promoted to admin:", adminEmail);
-  } else {
-    console.log("ℹ️ Admin already exists:", adminEmail);
+    throw new Error(
+      "ADMIN_EMAIL belongs to a non-admin account. Promote the intended account manually before startup."
+    );
   }
 };

@@ -46,21 +46,17 @@ export const addCourseLecture = createAsyncThunk(
       formData.append("resourceUrl", data.resourceUrl.trim());
     }
 
-    try {
-      let res = axiosInstance.post(`/course/${data.id}`, formData);
+    let res = axiosInstance.post(`/course/${data.id}`, formData);
 
       toast.promise(res, {
         loading: "Adding the lecture...",
         success: "Lecture added successfully",
-        error: "Failed to add lecture",
+        error: (error) => error?.response?.data?.message || "Failed to add lecture",
       });
 
       const response = await res;
 
-      return response.data;
-    } catch (error) {
-      toast.error(error?.response?.data?.message);
-    }
+    return response.data;
   }
 );
 
@@ -68,23 +64,19 @@ export const addCourseLecture = createAsyncThunk(
 export const deleteCourseLecture = createAsyncThunk(
   "/course/lecture/delete",
   async (data) => {
-    console.log(data);
-    try {
-      let res = axiosInstance.delete(
-        `/course/?courseId=${data.courseId}&lectureId=${data.lectureId}`
-      );
+
+    let res = axiosInstance.delete(
+      `/course/?courseId=${data.courseId}&lectureId=${data.lectureId}`
+    );
 
       toast.promise(res, {
         loading: "Deleting the lecture...",
         success: "Lecture deleted successfully",
-        error: "Failed to delete lecture",
+        error: (error) => error?.response?.data?.message || "Failed to delete lecture",
       });
 
-      const response = await res;
-      return response.data;
-    } catch (error) {
-      toast.error(error?.response?.data?.message);
-    }
+    const response = await res;
+    return response.data;
   }
 );
 

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 import About from "./Pages/About";
 import Contact from "./Pages/Contact";
@@ -12,7 +12,6 @@ import CheckoutSuccess from "./Pages/Payment/CheckoutSuccess";
 import CheckoutFail from "./Pages/Payment/CheckoutFail";
 import ForgetPassword from "./Pages/Password/ForgetPassword";
 import ResetPassword from "./Pages/Password/ResetPassword";
-import AdminDashboard from "./Pages/Dashboard/AdminDashboard";
 import CourseDescription from "./Pages/Course/CourseDescription";
 import Profile from "./Pages/User/Profile";
 import Notifications from "./Pages/User/Notifications";
@@ -26,6 +25,8 @@ import RequireAuth from "./Components/Auth/RequireAuth";
 import NotRequireAuth from "./Components/Auth/NotRequireAuth";
 import Denied from "./Pages/Denied";
 import LegalPage from "./Pages/LegalPage";
+
+const AdminDashboard = lazy(() => import("./Pages/Dashboard/AdminDashboard"));
 
 const App = () => {
   return (
@@ -61,7 +62,20 @@ const App = () => {
         </Route>
 
         <Route element={<RequireAuth allowedRoles={["ADMIN"]} />}>
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route
+            path="/admin/dashboard"
+            element={
+              <Suspense
+                fallback={
+                  <div className="min-h-[50vh] p-6 text-center text-slate-400">
+                    Loading dashboard…
+                  </div>
+                }
+              >
+                <AdminDashboard />
+              </Suspense>
+            }
+          />
           <Route path="/course/addlecture" element={<AddLecture />} />
           <Route path="/course/create" element={<CreateCourse />} />
         </Route>
