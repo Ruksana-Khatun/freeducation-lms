@@ -30,6 +30,12 @@ const Layout = ({ children }) => {
   const displayedCourseSearch = location.pathname === "/courses" ? routeSearch : courseSearch;
 
   useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    setIsMobileMenuOpen(false);
+    setIsProfileMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
     const handleClickOutside = (event) => {
       if (
         profileMenuRef.current &&
