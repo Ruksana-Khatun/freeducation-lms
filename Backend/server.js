@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import './config/loadEnv.js';
 import app from "./app.js";
 import connectionToDB from "./config/dbConection.js";
 import cloudinary from './config/cloudinary.config.js';
