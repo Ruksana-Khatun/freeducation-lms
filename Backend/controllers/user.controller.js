@@ -185,7 +185,11 @@ const forgotPassword = async (req, res, next) => {
  const resetToken = await user.generatePasswordResetToken(); 
   await user.save();
 
-  const resetPasswordURL = `${process.env.FRONTEND_URL}/password-reset/${resetToken}`;
+  const frontendURL = process.env.FRONTEND_URL?.trim().replace(/\/+$/, '');
+  if (!frontendURL) {
+    return next(new ErrorApp('Password reset is not configured. Please contact support.', 503));
+  }
+  const resetPasswordURL = `${frontendURL}/password-reset/${resetToken}`;
 
 
   try {
