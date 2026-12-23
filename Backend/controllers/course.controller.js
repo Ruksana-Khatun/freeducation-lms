@@ -3,6 +3,7 @@ import fs from "fs";
 import Course from "../models/course.model.js";
 import ErrorApp from "../utils/error.utils.js";
 import path from "path";
+import mongoose from "mongoose";
 
 
 const getAllCourses= async (req, res,next) => {
@@ -339,6 +340,64 @@ const deleteLectureFromCourse = async (req, res, next) => {
   }
 };
 
+const updateLectureTitle = async (req, res, next) => {
+  try {
+    const { id: courseId, lectureId } = req.params;
+    const title = typeof req.body.title === "string" ? req.body.title.trim() : "";
+    if (!mongoose.isValidObjectId(courseId) || !mongoose.isValidObjectId(lectureId)) {
+      return next(new ErrorApp("Invalid course or lesson id", 400));
+    }
+    if (!title || title.length > 200) {
+      return next(new ErrorApp("Lesson title must be between 1 and 200 characters", 400));
+    }
+
+    const course = await Course.findById(courseId);
+    if (!course) return next(new ErrorApp("Course not found", 404));
+    const lecture = course.lectures.id(lectureId);
+    if (!lecture) return next(new ErrorApp("Lesson not found", 404));
+
+    lecture.title = title;
+    await course.save();
+    return res.status(200).json({
+      success: true,
+      message: "Lesson title updated successfully",
+      course,
+    });
+  } catch (error) {
+    return next(new ErrorApp(error.message || "Could not update lesson title", 500));
+  }
+};
+
+const updateLectureResource = async (req, res, next) => {
+  try {
+    const { id: courseId, lectureId, resourceId } = req.params;
+    const title = typeof req.body.title === "string" ? req.body.title.trim() : "";
+    const url = typeof req.body.url === "string" ? req.body.url.trim() : "";
+    if (![courseId, lectureId, resourceId].every(mongoose.isValidObjectId)) {
+      return next(new ErrorApp("Invalid course, lesson, or resource id", 400));
+    }
+    let parsedUrl;
+    try { parsedUrl = new URL(url); } catch {}
+    if (!title || title.length > 200 || !parsedUrl || !["http:", "https:"].includes(parsedUrl.protocol)) {
+      return next(new ErrorApp("Provide a resource title (up to 200 characters) and a valid HTTP or HTTPS link", 400));
+    }
+
+    const course = await Course.findById(courseId);
+    if (!course) return next(new ErrorApp("Course not found", 404));
+    const lecture = course.lectures.id(lectureId);
+    if (!lecture) return next(new ErrorApp("Lesson not found", 404));
+    const resource = lecture.resources.id(resourceId);
+    if (!resource) return next(new ErrorApp("Resource not found", 404));
+
+    resource.title = title;
+    resource.url = url;
+    await course.save();
+    return res.status(200).json({ success: true, message: "Resource updated successfully", course });
+  } catch (error) {
+    return next(new ErrorApp(error.message || "Could not update resource", 500));
+  }
+};
+
 export{
     getAllCourses,
     getLecturesCourseById,
@@ -347,5 +406,7 @@ export{
     updateCourse,
     removeCourse,
     addLectureToCourseBYid,
-    deleteLectureFromCourse
+    deleteLectureFromCourse,
+    updateLectureTitle,
+    updateLectureResource,
 }

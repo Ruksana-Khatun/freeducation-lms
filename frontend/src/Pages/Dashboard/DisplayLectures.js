@@ -9,6 +9,7 @@ import {
   FiChevronLeft,
   FiChevronRight,
   FiDownload,
+  FiEdit2,
   FiFileText,
   FiMessageCircle,
   FiPlus,
@@ -24,6 +25,8 @@ import Layout from "../../Layout/Layout";
 import {
   deleteCourseLecture,
   getCourseLecture,
+  updateCourseLectureResource,
+  updateCourseLectureTitle,
 } from "../../Redux/lectureSlice";
 import axiosInstance from "../../Helper/axiosInstance";
 import { getCourseProgress, saveCourseProgress } from "../../Redux/courseProgressSlice";
@@ -42,6 +45,7 @@ import {
   moderateDiscussion,
   replyToDiscussion,
   submitQuizAttempt,
+  updateQuiz,
 } from "../../Redux/practiceSlice";
 
 const keyboardFocusStyles = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d1119]";
@@ -72,6 +76,15 @@ const getLectureDownloadUrl = (lecture) => {
 };
 
 const createEmptyQuestion = () => ({ prompt: "", options: ["", "", "", ""], correctOption: 0, explanation: "" });
+const normalizeQuizQuestionDraft = (question) => {
+  const safeQuestion = question && typeof question === "object" ? question : {};
+  return {
+    ...safeQuestion,
+    correctOption: Number.isInteger(safeQuestion.correctOption)
+      ? safeQuestion.correctOption
+      : safeQuestion.correctOptionIndex,
+  };
+};
 
 const formatDuration = (seconds) => {
   if (!Number.isFinite(seconds) || seconds < 0) return "--:--";
@@ -128,6 +141,13 @@ const DisplayLectures = () => {
   const [studyTab, setStudyTab] = useState("overview");
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileLessonsOpen, setIsMobileLessonsOpen] = useState(false);
+  const [editingLectureId, setEditingLectureId] = useState("");
+  const [lectureTitleDraft, setLectureTitleDraft] = useState("");
+  const [isLectureTitleSaving, setIsLectureTitleSaving] = useState(false);
+  const [editingResourceId, setEditingResourceId] = useState("");
+  const [resourceTitleDraft, setResourceTitleDraft] = useState("");
+  const [resourceUrlDraft, setResourceUrlDraft] = useState("");
+  const [isResourceSaving, setIsResourceSaving] = useState(false);
   const [lessonSearch, setLessonSearch] = useState("");
   const [lessonFilter, setLessonFilter] = useState("all");
   const [noteDraft, setNoteDraft] = useState("");
@@ -135,7 +155,12 @@ const DisplayLectures = () => {
   const [replyDrafts, setReplyDrafts] = useState({});
   const [discussionSort, setDiscussionSort] = useState("latest");
   const [quizTitleDraft, setQuizTitleDraft] = useState("");
+  const [quizMaxAttemptsDraft, setQuizMaxAttemptsDraft] = useState(0);
   const [quizQuestionDrafts, setQuizQuestionDrafts] = useState([createEmptyQuestion()]);
+  const [quizInputMode, setQuizInputMode] = useState("form");
+  const [quizJsonDraft, setQuizJsonDraft] = useState("");
+  const [editingQuizId, setEditingQuizId] = useState("");
+  const [quizFormError, setQuizFormError] = useState("");
   const [quizAnswers, setQuizAnswers] = useState({});
 
   const currentLecture = lectures[currentVideoIndex];
@@ -160,7 +185,7 @@ const DisplayLectures = () => {
   );
   const savedNotes = notes.filter((note) => note.content?.trim());
   const lectureResources = lectures.flatMap((lecture) =>
-    (lecture.resources || []).map((resource) => ({ ...resource, lectureTitle: lecture.title }))
+    (lecture.resources || []).map((resource) => ({ ...resource, lectureId: lecture._id, lectureTitle: lecture.title }))
   );
   const filteredLectures = lectures.filter((lecture) => {
     const matchesSearch = lecture.title.toLowerCase().includes(lessonSearch.trim().toLowerCase());
@@ -281,6 +306,49 @@ const DisplayLectures = () => {
   const handleLectureDelete = async (lectureId) => {
     await dispatch(deleteCourseLecture({ courseId, lectureId }));
     await dispatch(getCourseLecture(courseId));
+  };
+
+  const startEditingLectureTitle = (lecture) => {
+    setEditingLectureId(String(lecture._id));
+    setLectureTitleDraft(lecture.title || "");
+  };
+
+  const handleLectureTitleSave = async (event, lectureId) => {
+    event.preventDefault();
+    const title = lectureTitleDraft.trim();
+    if (!title || isLectureTitleSaving) return;
+    setIsLectureTitleSaving(true);
+    const result = await dispatch(updateCourseLectureTitle({ courseId, lectureId, title }));
+    setIsLectureTitleSaving(false);
+    if (result.meta.requestStatus === "fulfilled") {
+      setEditingLectureId("");
+      setLectureTitleDraft("");
+    }
+  };
+
+  const startEditingResource = (resource) => {
+    setEditingResourceId(String(resource._id));
+    setResourceTitleDraft(resource.title || "");
+    setResourceUrlDraft(resource.url || "");
+  };
+
+  const handleResourceSave = async (event, resource) => {
+    event.preventDefault();
+    if (isResourceSaving) return;
+    setIsResourceSaving(true);
+    const result = await dispatch(updateCourseLectureResource({
+      courseId,
+      lectureId: resource.lectureId,
+      resourceId: resource._id,
+      title: resourceTitleDraft,
+      url: resourceUrlDraft,
+    }));
+    setIsResourceSaving(false);
+    if (result.meta.requestStatus === "fulfilled") {
+      setEditingResourceId("");
+      setResourceTitleDraft("");
+      setResourceUrlDraft("");
+    }
   };
 
   const savePlaybackPosition = (videoElement = videoRef.current) => {
@@ -428,20 +496,77 @@ const DisplayLectures = () => {
 
   const handleCreateQuiz = async (event) => {
     event.preventDefault();
-    const validQuestions = quizQuestionDrafts.every((question) =>
-      question.prompt.trim() && question.options.length >= 2 && question.options.every((option) => option.trim())
+    let payload;
+    if (quizInputMode === "json" && !editingQuizId) {
+      try {
+        const parsed = JSON.parse(quizJsonDraft);
+        const questions = (Array.isArray(parsed?.questions) ? parsed.questions : []).map(normalizeQuizQuestionDraft);
+        payload = { title: parsed?.title, questions, maxAttempts: Number(parsed?.maxAttempts ?? 0) };
+      } catch {
+        setQuizFormError("Paste valid quiz JSON before saving.");
+        return;
+      }
+    } else {
+      payload = {
+        title: quizTitleDraft,
+        questions: quizQuestionDrafts,
+        maxAttempts: Number(quizMaxAttemptsDraft),
+      };
+    }
+    const validQuestions = Array.isArray(payload.questions) && payload.questions.length > 0 && payload.questions.every((question) =>
+      question && typeof question.prompt === "string" && question.prompt.trim() &&
+      Array.isArray(question.options) && question.options.length >= 2 && question.options.length <= 6 &&
+      question.options.every((option) => typeof option === "string" && option.trim()) &&
+      Number.isInteger(question.correctOption) && question.correctOption >= 0 && question.correctOption < question.options.length
     );
-    if (!quizTitleDraft.trim() || !validQuestions || !currentLecture?._id) return;
-    const result = await dispatch(createQuiz({
+    if (typeof payload.title !== "string" || !payload.title.trim() || !validQuestions || !Number.isInteger(payload.maxAttempts) || payload.maxAttempts < 0 || payload.maxAttempts > 100 || !currentLecture?._id) {
+      setQuizFormError("Add a title, valid questions with a correct option, and a max-attempt value from 0 to 100.");
+      return;
+    }
+    setQuizFormError("");
+    const request = {
       courseId,
       lectureId: currentLecture._id,
-      title: quizTitleDraft,
-      questions: quizQuestionDrafts,
-    }));
+      title: payload.title.trim(),
+      questions: payload.questions,
+      maxAttempts: payload.maxAttempts,
+    };
+    const result = editingQuizId
+      ? await dispatch(updateQuiz({ quizId: editingQuizId, ...request }))
+      : await dispatch(createQuiz(request));
     if (result.meta.requestStatus === "fulfilled") {
       setQuizTitleDraft("");
+      setQuizMaxAttemptsDraft(0);
       setQuizQuestionDrafts([createEmptyQuestion()]);
+      setQuizJsonDraft("");
+      setEditingQuizId("");
     }
+  };
+
+  const startEditingQuiz = (quiz) => {
+    setQuizInputMode("form");
+    setEditingQuizId(String(quiz._id));
+    setQuizTitleDraft(quiz.title || "");
+    setQuizMaxAttemptsDraft(quiz.maxAttempts || 0);
+    setQuizQuestionDrafts(quiz.questions.map((question) => ({
+      ...question,
+      options: [...question.options],
+      correctOption: Number.isInteger(question.correctOption) ? question.correctOption : 0,
+      explanation: question.explanation || "",
+    })));
+    setQuizFormError("");
+  };
+
+  const handleQuizJsonUpload = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      setQuizJsonDraft(await file.text());
+      setQuizFormError("");
+    } catch {
+      setQuizFormError("Could not read that JSON file.");
+    }
+    event.target.value = "";
   };
 
   const handleQuizAnswer = (quizId, questionIndex, optionIndex) => {
@@ -451,11 +576,18 @@ const DisplayLectures = () => {
     }));
   };
 
-  const handleSubmitQuiz = (event, quiz) => {
+  const handleSubmitQuiz = async (event, quiz) => {
     event.preventDefault();
     const answers = quiz.questions.map((_, index) => quizAnswers[quiz._id]?.[index]);
     if (answers.some((answer) => !Number.isInteger(answer))) return;
-    dispatch(submitQuizAttempt({ quizId: quiz._id, answers }));
+    const result = await dispatch(submitQuizAttempt({ quizId: quiz._id, answers }));
+    if (result.meta.requestStatus === "fulfilled") {
+      setQuizAnswers((previousAnswers) => {
+        const nextAnswers = { ...previousAnswers };
+        delete nextAnswers[quiz._id];
+        return nextAnswers;
+      });
+    }
   };
 
   return (
@@ -486,14 +618,26 @@ const DisplayLectures = () => {
               </div>
               {(isMobileLessonsOpen || !isSidebarCollapsed) && <div className="mt-4 flex min-h-0 flex-1 flex-col gap-4">
                 <div><p className="text-xs text-slate-300">{courseProgressPercent}% complete</p><div className="mt-2 h-1.5 rounded-full bg-slate-800" role="progressbar" aria-label="Course completion" aria-valuenow={courseProgressPercent} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full bg-blue-600" style={{ width: courseProgressPercent + "%" }} /></div></div>
-                <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-semibold text-slate-200">Course lessons ({completedLessons}/{lectures.length})</h3>{role === "ADMIN" && <button type="button" onClick={() => navigate("/course/addlecture", { state: { ...courseDetails } })} className="text-xs font-semibold text-blue-300"><FiPlus aria-hidden="true" /> Add</button>}</div>
+                <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-semibold text-slate-200">Course lessons ({completedLessons}/{lectures.length})</h3>{role === "ADMIN" && <button type="button" onClick={() => navigate("/course/addlecture", { state: { ...courseDetails } })} className={`inline-flex min-h-9 items-center gap-1.5 rounded-md border border-blue-500/60 bg-blue-600 px-3 text-xs font-semibold text-white shadow-sm shadow-blue-950/40 transition hover:border-blue-300 hover:bg-blue-500 ${keyboardFocusStyles}`}><FiPlus aria-hidden="true" /> Add lesson</button>}</div>
                 <ol className="lesson-list-scroll min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-1">
                   {lectureStatus === "loading" && <li className="text-sm text-slate-400">Loading lessons...</li>}
                   {lectureStatus === "failed" && <li role="alert" className="text-sm text-red-300">{getLectureLoadMessage()}</li>}
                   {filteredLectures.map((lecture) => {
                     const index = lectures.findIndex((item) => String(item._id) === String(lecture._id));
                     const complete = completedLectureIds.includes(String(lecture._id));
-                    return <li key={lecture._id}><button type="button" onClick={() => goToLesson(index)} aria-current={index === currentVideoIndex ? "true" : undefined} className={"flex w-full items-start gap-3 rounded-md border-l-2 p-3 text-left focus-visible:ring-2 focus-visible:ring-blue-400 " + (index === currentVideoIndex ? "border-blue-600 bg-[#080b12]" : "border-transparent hover:bg-slate-800")}><span className="text-xs text-blue-300">{complete ? <FiCheck /> : index + 1}</span><span className="min-w-0"><span className="block break-words text-sm text-slate-100">{lecture.title}</span><span className="text-xs text-slate-400">{complete ? "Completed" : lecture.fileType === "pdf" ? "PDF" : "Video"}</span></span></button>{role === "ADMIN" && <button type="button" onClick={() => handleLectureDelete(lecture._id)} className="ml-3 text-xs text-red-300">Delete</button>}</li>;
+                    const isEditingTitle = editingLectureId === String(lecture._id);
+                    return (
+                      <li key={lecture._id} className="space-y-1">
+                        <div className={"rounded-md border-l-2 " + (index === currentVideoIndex ? "border-blue-600 bg-[#080b12]" : "border-transparent hover:bg-slate-800")}>
+                          <button type="button" onClick={() => goToLesson(index)} aria-current={index === currentVideoIndex ? "true" : undefined} className="flex w-full items-start gap-3 p-3 text-left focus-visible:ring-2 focus-visible:ring-blue-400">
+                            <span className="text-xs text-blue-300">{complete ? <FiCheck /> : index + 1}</span>
+                            <span className="min-w-0"><span className="block break-words text-sm text-slate-100">{lecture.title}</span><span className="text-xs text-slate-400">{complete ? "Completed" : lecture.fileType === "pdf" ? "PDF" : "Video"}</span></span>
+                          </button>
+                          {role === "ADMIN" && <div className="flex flex-wrap items-center gap-2 px-3 pb-3 pl-8"><button type="button" onClick={() => startEditingLectureTitle(lecture)} aria-label={`Edit title for ${lecture.title}`} className={`inline-flex min-h-8 items-center gap-1.5 rounded-md border border-blue-400/30 bg-blue-500/10 px-2.5 text-xs font-medium text-blue-200 transition hover:border-blue-400/70 hover:bg-blue-500/20 ${keyboardFocusStyles}`}><FiEdit2 aria-hidden="true" /> Edit title</button><button type="button" onClick={() => handleLectureDelete(lecture._id)} className={`inline-flex min-h-8 items-center rounded-md border border-rose-400/30 bg-rose-500/10 px-2.5 text-xs font-medium text-rose-200 transition hover:border-rose-400/70 hover:bg-rose-500/20 ${keyboardFocusStyles}`}>Delete</button></div>}
+                        </div>
+                        {role === "ADMIN" && isEditingTitle && <form onSubmit={(event) => handleLectureTitleSave(event, lecture._id)} className="space-y-2 rounded-md border border-blue-900/50 bg-slate-900/60 p-2"><label className="block text-xs text-slate-300">Lesson title<input autoFocus value={lectureTitleDraft} onChange={(event) => setLectureTitleDraft(event.target.value)} maxLength={200} required className="mt-1 min-h-9 w-full rounded-md border border-slate-700 bg-[#080b12] px-2 text-sm text-white outline-none focus:border-blue-500" /></label><div className="flex justify-end gap-2"><button type="button" onClick={() => { setEditingLectureId(""); setLectureTitleDraft(""); }} className="rounded-md border border-slate-700 px-2 py-1 text-xs text-slate-300">Cancel</button><button type="submit" disabled={isLectureTitleSaving || !lectureTitleDraft.trim()} className="rounded-md bg-blue-600 px-2 py-1 text-xs font-semibold text-white disabled:opacity-50">{isLectureTitleSaving ? "Saving…" : "Save title"}</button></div></form>}
+                      </li>
+                    );
                   })}
                   {lectureStatus === "succeeded" && filteredLectures.length === 0 && <li className="text-sm text-slate-400">No matching lessons.</li>}
                 </ol>
@@ -804,10 +948,21 @@ const DisplayLectures = () => {
                 )}
                 {studyTab === "resources" && lectureResources.map((resource) => (
                   <li key={`${resource.lectureTitle}-${resource.url}`}>
-                    <a href={resource.url} target="_blank" rel="noreferrer" className={`block rounded-lg border border-slate-800 p-3 text-sm transition hover:border-blue-500 ${keyboardFocusStyles}`}>
-                      <span className="block font-medium text-blue-300">{resource.title}</span>
-                      <span className="mt-1 block text-xs text-slate-400">{resource.lectureTitle}</span>
-                    </a>
+                    <div className="rounded-lg border border-slate-800 p-3 text-sm">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <a href={resource.url} target="_blank" rel="noreferrer" className={`min-w-0 flex-1 rounded-md transition hover:text-white ${keyboardFocusStyles}`}>
+                          <span className="block break-words font-medium text-blue-300">{resource.title}</span>
+                          <span className="mt-1 block break-all text-xs text-slate-400">{resource.url}</span>
+                          <span className="mt-1 block text-xs text-slate-500">Lesson: {resource.lectureTitle}</span>
+                        </a>
+                        {role === "ADMIN" && <button type="button" onClick={() => startEditingResource(resource)} className={`shrink-0 rounded-md border border-slate-700 px-3 py-2 text-xs font-semibold text-blue-300 hover:border-blue-500 ${keyboardFocusStyles}`}><FiEdit2 aria-hidden="true" className="mr-1 inline" />Edit resource</button>}
+                      </div>
+                      {role === "ADMIN" && editingResourceId === String(resource._id) && <form onSubmit={(event) => handleResourceSave(event, resource)} className="mt-3 grid gap-2 rounded-md border border-blue-900/50 bg-slate-900/60 p-3">
+                        <label className="block text-xs text-slate-300">Resource title<input value={resourceTitleDraft} onChange={(event) => setResourceTitleDraft(event.target.value)} maxLength={200} required className="mt-1 min-h-10 w-full rounded-md border border-slate-700 bg-[#080b12] px-3 text-sm text-white outline-none focus:border-blue-500" /></label>
+                        <label className="block text-xs text-slate-300">Resource URL<input type="url" value={resourceUrlDraft} onChange={(event) => setResourceUrlDraft(event.target.value)} required className="mt-1 min-h-10 w-full rounded-md border border-slate-700 bg-[#080b12] px-3 text-sm text-white outline-none focus:border-blue-500" /></label>
+                        <div className="flex justify-end gap-2"><button type="button" onClick={() => setEditingResourceId("")} className="rounded-md border border-slate-700 px-3 py-2 text-xs text-slate-300">Cancel</button><button type="submit" disabled={isResourceSaving || !resourceTitleDraft.trim() || !resourceUrlDraft.trim()} className="rounded-md bg-blue-600 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{isResourceSaving ? "Saving…" : "Save resource"}</button></div>
+                      </form>}
+                    </div>
                   </li>
                 ))}
                 {studyTab === "resources" && lectureResources.length === 0 && (
@@ -825,12 +980,19 @@ const DisplayLectures = () => {
                       {practice.quizzes.map((quiz) => {
                         const latestAttempt = practice.latestAttemptByQuiz[quiz._id];
                         const selectedAnswers = quizAnswers[quiz._id] || {};
+                        const attemptSummary = quiz.attemptSummary || { attemptsUsed: 0, bestScore: 0, latestScore: null, total: quiz.questions.length };
+                        const hasReachedAttemptLimit = quiz.maxAttempts > 0 && attemptSummary.attemptsUsed >= quiz.maxAttempts;
                         return (
                           <article key={quiz._id} className="space-y-3 rounded-lg border border-slate-800 bg-[#080b12] p-3">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <h4 className="font-medium text-slate-100">{quiz.title}</h4>
-                              <span className="text-xs text-slate-400">{quiz.questions.length} {quiz.questions.length === 1 ? "question" : "questions"}</span>
+                              <div className="flex items-center gap-3">
+                                <span className="text-xs text-slate-400">{quiz.questions.length} {quiz.questions.length === 1 ? "question" : "questions"}</span>
+                                {role === "ADMIN" && <button type="button" onClick={() => startEditingQuiz(quiz)} className={`rounded-md border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-blue-300 hover:border-blue-500 ${keyboardFocusStyles}`}>Edit quiz</button>}
+                              </div>
                             </div>
+                            <p className="text-xs text-slate-400">{quiz.maxAttempts > 0 ? `${attemptSummary.attemptsUsed} of ${quiz.maxAttempts} attempts used · ${attemptSummary.remainingAttempts ?? Math.max(quiz.maxAttempts - attemptSummary.attemptsUsed, 0)} remaining` : `${attemptSummary.attemptsUsed} attempts · Unlimited`}</p>
+                            {attemptSummary.attemptsUsed > 0 && <div className="flex flex-wrap gap-x-5 gap-y-1 rounded-md border border-slate-800 bg-slate-900/60 px-3 py-2 text-xs text-slate-300"><span>Latest: {attemptSummary.latestScore ?? latestAttempt?.score} / {attemptSummary.total || latestAttempt?.total}</span><span>Best: {attemptSummary.bestScore} / {attemptSummary.total || latestAttempt?.total}</span></div>}
                             <form onSubmit={(event) => handleSubmitQuiz(event, quiz)} className="space-y-4">
                               {quiz.questions.map((question, questionIndex) => (
                                 <fieldset key={`${quiz._id}-${questionIndex}`} className="space-y-2">
@@ -843,9 +1005,9 @@ const DisplayLectures = () => {
                                   ))}
                                 </fieldset>
                               ))}
-                              <button type="submit" disabled={quiz.questions.some((_, index) => !Number.isInteger(selectedAnswers[index]))} className={`min-h-10 w-full rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50 ${keyboardFocusStyles}`}>Submit answers</button>
+                              <button type="submit" disabled={hasReachedAttemptLimit || quiz.questions.some((_, index) => !Number.isInteger(selectedAnswers[index]))} className={`min-h-10 w-full rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50 ${keyboardFocusStyles}`}>{hasReachedAttemptLimit ? "Attempt limit reached" : "Submit answers"}</button>
                             </form>
-                            <button type="button" onClick={() => dispatch(getMyQuizAttempts(quiz._id))} className={`text-xs font-medium text-blue-300 hover:text-white ${keyboardFocusStyles}`}>View my previous attempts</button>
+                            {role !== "ADMIN" && <button type="button" onClick={() => dispatch(getMyQuizAttempts(quiz._id))} className={`text-xs font-medium text-blue-300 hover:text-white ${keyboardFocusStyles}`}>View my previous attempts</button>}
                             {latestAttempt && (
                               <div className="space-y-2 rounded-md border border-blue-900/60 bg-blue-950/20 p-3" aria-live="polite">
                                 <p className="text-sm font-semibold text-slate-100">Latest score: {latestAttempt.score} / {latestAttempt.total}</p>
@@ -867,11 +1029,14 @@ const DisplayLectures = () => {
                       })}
                       {role === "ADMIN" && (
                         <form onSubmit={handleCreateQuiz} className="space-y-3 rounded-lg border border-slate-800 bg-[#080b12] p-3">
-                          <h4 className="font-medium text-slate-100">Create a lesson quiz</h4>
+                          <div className="flex flex-wrap items-center justify-between gap-3"><h4 className="font-medium text-slate-100">{editingQuizId ? "Edit lesson quiz" : "Add a lesson quiz"}</h4>{editingQuizId && <button type="button" onClick={() => { setEditingQuizId(""); setQuizTitleDraft(""); setQuizMaxAttemptsDraft(0); setQuizQuestionDrafts([createEmptyQuestion()]); setQuizFormError(""); }} className={`text-xs text-slate-400 hover:text-white ${keyboardFocusStyles}`}>Cancel edit</button>}</div>
+                          {!editingQuizId && <div className="flex gap-2 rounded-lg border border-slate-800 bg-[#0d1119] p-1"><button type="button" onClick={() => setQuizInputMode("form")} aria-pressed={quizInputMode === "form"} className={`min-h-9 flex-1 rounded-md px-3 text-xs font-semibold ${quizInputMode === "form" ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white"}`}>Question form</button><button type="button" onClick={() => setQuizInputMode("json")} aria-pressed={quizInputMode === "json"} className={`min-h-9 flex-1 rounded-md px-3 text-xs font-semibold ${quizInputMode === "json" ? "bg-blue-600 text-white" : "text-slate-400 hover:text-white"}`}>Bulk JSON</button></div>}
+                          {quizInputMode === "form" || editingQuizId ? <>
                           <input value={quizTitleDraft} onChange={(event) => setQuizTitleDraft(event.target.value)} maxLength={120} required placeholder="Quiz title" aria-label="Quiz title" className="min-h-10 w-full rounded-md border border-slate-700 bg-[#0d1119] px-3 text-sm text-white outline-none focus:border-blue-500" />
+                          <label className="block space-y-1 text-xs text-slate-400">Maximum attempts <input type="number" min="0" max="100" step="1" value={quizMaxAttemptsDraft} onChange={(event) => setQuizMaxAttemptsDraft(event.target.value)} className="min-h-10 w-full rounded-md border border-slate-700 bg-[#0d1119] px-3 text-sm text-white outline-none focus:border-blue-500" /><span>Enter 0 for unlimited attempts.</span></label>
                           {quizQuestionDrafts.map((question, questionIndex) => (
                             <fieldset key={questionIndex} className="space-y-2 rounded-md border border-slate-800 p-3">
-                              <legend className="px-1 text-xs font-semibold text-slate-400">Question {questionIndex + 1}</legend>
+                              <legend className="px-1"><span className="text-xs font-semibold text-slate-400">Question {questionIndex + 1}</span><button type="button" disabled={quizQuestionDrafts.length <= 1} onClick={() => setQuizQuestionDrafts((items) => items.filter((_, index) => index !== questionIndex))} className={`ml-3 inline-flex items-center gap-1 text-xs text-red-300 hover:text-red-200 disabled:cursor-not-allowed disabled:opacity-40 ${keyboardFocusStyles}`}><FiTrash2 aria-hidden="true" /> Remove</button></legend>
                               <input value={question.prompt} onChange={(event) => setQuizQuestionDrafts((items) => items.map((item, index) => index === questionIndex ? { ...item, prompt: event.target.value } : item))} maxLength={2000} required placeholder="Write the question" aria-label={`Question ${questionIndex + 1}`} className="min-h-10 w-full rounded-md border border-slate-700 bg-[#0d1119] px-3 text-sm text-white outline-none focus:border-blue-500" />
                               {question.options.map((option, optionIndex) => (
                                 <div key={optionIndex} className="flex items-center gap-2">
@@ -883,7 +1048,9 @@ const DisplayLectures = () => {
                             </fieldset>
                           ))}
                           <button type="button" onClick={() => setQuizQuestionDrafts((items) => [...items, createEmptyQuestion()])} className={`inline-flex min-h-9 items-center gap-2 rounded-md border border-slate-700 px-3 text-sm text-slate-200 hover:border-blue-500 ${keyboardFocusStyles}`}><FiPlus aria-hidden="true" /> Add question</button>
-                          <button type="submit" className={`min-h-10 w-full rounded-md bg-blue-600 px-3 text-sm font-semibold text-white hover:bg-blue-500 ${keyboardFocusStyles}`}>Publish quiz</button>
+                          </> : <div className="space-y-2"><p className="text-xs leading-5 text-slate-400">Paste a quiz object with <code>title</code>, <code>maxAttempts</code> (0 = unlimited), and <code>questions</code>. Correct answer can use <code>correctOption</code> or <code>correctOptionIndex</code> (zero-based).</p><label className="block text-xs font-medium text-slate-300">Upload JSON file<input type="file" accept=".json,application/json" onChange={handleQuizJsonUpload} className="mt-1 block w-full text-xs text-slate-400 file:mr-3 file:rounded-md file:border file:border-slate-700 file:bg-slate-900 file:px-3 file:py-2 file:text-slate-200" /></label><textarea value={quizJsonDraft} onChange={(event) => { setQuizJsonDraft(event.target.value); setQuizFormError(""); }} rows={12} required={quizInputMode === "json"} placeholder={'{\n  "title": "JavaScript Basics",\n  "maxAttempts": 0,\n  "questions": [\n    {\n      "prompt": "What does const declare?",\n      "options": ["A constant binding", "A function", "A loop"],\n      "correctOption": 0,\n      "explanation": "The binding cannot be reassigned."\n    }\n  ]\n}'} aria-label="Quiz JSON" className="w-full rounded-md border border-slate-700 bg-[#0d1119] p-3 font-mono text-xs leading-5 text-white outline-none focus:border-blue-500" /></div>}
+                          {quizFormError && <p role="alert" className="text-xs text-red-300">{quizFormError}</p>}
+                          <button type="submit" disabled={practice.actionStatus === "loading"} className={`min-h-10 w-full rounded-md bg-blue-600 px-3 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-60 ${keyboardFocusStyles}`}>{practice.actionStatus === "loading" ? "Saving quiz…" : editingQuizId ? "Save quiz changes" : "Save quiz"}</button>
                         </form>
                       )}
                     </section>}

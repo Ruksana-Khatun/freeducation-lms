@@ -16,6 +16,7 @@ const quizSchema = new mongoose.Schema(
     lectureId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true },
     title: { type: String, required: true, trim: true, maxlength: 120 },
     questions: { type: [quizQuestionSchema], validate: (questions) => questions.length > 0 },
+    maxAttempts: { type: Number, min: 0, max: 100, default: 0 },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
   },
   { timestamps: true }
