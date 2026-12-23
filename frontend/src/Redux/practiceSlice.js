@@ -23,15 +23,27 @@ export const getLessonPractice = createAsyncThunk(
 
 export const createQuiz = createAsyncThunk(
   "practice/createQuiz",
-  async ({ courseId, lectureId, title, questions }, { rejectWithValue }) => {
+  async ({ courseId, lectureId, title, questions, maxAttempts = 0 }, { rejectWithValue }) => {
     try {
       const response = await axiosInstance.post(
         `/practice/${courseId}/lessons/${lectureId}/quizzes`,
-        { title, questions }
+        { title, questions, maxAttempts }
       );
       return { courseId, lectureId, quiz: response.data.quiz };
     } catch (error) {
       return rejectWithValue(error?.response?.data?.message || "Could not create quiz");
+    }
+  }
+);
+
+export const updateQuiz = createAsyncThunk(
+  "practice/updateQuiz",
+  async ({ quizId, title, questions, maxAttempts }, { rejectWithValue }) => {
+    try {
+      const response = await axiosInstance.put(`/practice/quizzes/${quizId}`, { title, questions, maxAttempts });
+      return response.data.quiz;
+    } catch (error) {
+      return rejectWithValue(error?.response?.data?.message || "Could not update quiz");
     }
   }
 );
@@ -129,6 +141,8 @@ const practiceSlice = createSlice({
         state.lectureId = action.meta.arg.lectureId;
         state.quizzes = [];
         state.discussions = [];
+        state.attemptsByQuiz = {};
+        state.latestAttemptByQuiz = {};
         state.status = "loading";
         state.error = null;
       })
@@ -147,17 +161,49 @@ const practiceSlice = createSlice({
           state.quizzes.push(action.payload.quiz);
         }
       })
+      .addCase(updateQuiz.fulfilled, (state, action) => {
+        const quizIndex = state.quizzes.findIndex((quiz) => String(quiz._id) === String(action.payload._id));
+        if (quizIndex >= 0) {
+          state.quizzes[quizIndex] = {
+            ...action.payload,
+            attemptSummary: state.quizzes[quizIndex].attemptSummary,
+          };
+        }
+      })
       .addCase(submitQuizAttempt.fulfilled, (state, action) => {
         state.latestAttemptByQuiz[action.payload.quizId] = action.payload.attempt;
         state.attemptsByQuiz[action.payload.quizId] = [
           action.payload.attempt,
           ...(state.attemptsByQuiz[action.payload.quizId] || []),
         ];
+        const quiz = state.quizzes.find((item) => String(item._id) === String(action.payload.quizId));
+        if (quiz) {
+          const summary = quiz.attemptSummary || { attemptsUsed: 0, bestScore: 0, total: action.payload.attempt.total };
+          summary.attemptsUsed += 1;
+          summary.latestScore = action.payload.attempt.score;
+          summary.bestScore = Math.max(summary.bestScore || 0, action.payload.attempt.score);
+          summary.total = action.payload.attempt.total;
+          summary.remainingAttempts = quiz.maxAttempts > 0 ? Math.max(quiz.maxAttempts - summary.attemptsUsed, 0) : null;
+          quiz.attemptSummary = summary;
+        }
       })
       .addCase(getMyQuizAttempts.fulfilled, (state, action) => {
         state.attemptsByQuiz[action.payload.quizId] = action.payload.attempts;
         if (!state.latestAttemptByQuiz[action.payload.quizId] && action.payload.attempts[0]) {
           state.latestAttemptByQuiz[action.payload.quizId] = action.payload.attempts[0];
+        }
+        const quiz = state.quizzes.find((item) => String(item._id) === String(action.payload.quizId));
+        if (quiz) {
+          const attempts = action.payload.attempts;
+          const latest = attempts[0];
+          const best = attempts.reduce((highest, attempt) => Math.max(highest, attempt.score || 0), 0);
+          quiz.attemptSummary = {
+            attemptsUsed: attempts.length,
+            bestScore: best,
+            latestScore: latest?.score ?? null,
+            total: latest?.total ?? quiz.questions.length,
+            remainingAttempts: quiz.maxAttempts > 0 ? Math.max(quiz.maxAttempts - attempts.length, 0) : null,
+          };
         }
       })
       .addCase(createDiscussion.fulfilled, (state, action) => {
@@ -176,6 +222,7 @@ const practiceSlice = createSlice({
       .addMatcher(
         isAnyOf(
           createQuiz.pending,
+          updateQuiz.pending,
           submitQuizAttempt.pending,
           getMyQuizAttempts.pending,
           createDiscussion.pending,
@@ -190,6 +237,7 @@ const practiceSlice = createSlice({
       .addMatcher(
         isAnyOf(
           createQuiz.fulfilled,
+          updateQuiz.fulfilled,
           submitQuizAttempt.fulfilled,
           getMyQuizAttempts.fulfilled,
           createDiscussion.fulfilled,
@@ -203,6 +251,7 @@ const practiceSlice = createSlice({
       .addMatcher(
         isAnyOf(
           createQuiz.rejected,
+          updateQuiz.rejected,
           submitQuizAttempt.rejected,
           getMyQuizAttempts.rejected,
           createDiscussion.rejected,

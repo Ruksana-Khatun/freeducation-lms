@@ -1,6 +1,6 @@
 
 import {Router} from 'express';
-import { getAllCourses, getLecturesCourseById, uploadCourseDescriptionImage, createCourse,updateCourse,removeCourse,addLectureToCourseBYid, deleteLectureFromCourse} from '../controllers/course.controller.js';
+import { getAllCourses, getLecturesCourseById, uploadCourseDescriptionImage, createCourse,updateCourse,removeCourse,addLectureToCourseBYid, deleteLectureFromCourse, updateLectureTitle, updateLectureResource} from '../controllers/course.controller.js';
 import { isLoggedIn,authorizedRoles } from '../middlewares/auth.middlewares.js';
 import upload, { descriptionImageUpload } from "../middlewares/multer.middleware.js";
 const router = Router();
@@ -42,6 +42,20 @@ router.route('/:id')
     authorizedRoles("admin"),
     upload.single("lecture"),
     addLectureToCourseBYid
+)
+
+router.patch(
+    '/:id/lectures/:lectureId',
+    isLoggedIn,
+    authorizedRoles("admin"),
+    updateLectureTitle
+)
+
+router.patch(
+    '/:id/lectures/:lectureId/resources/:resourceId',
+    isLoggedIn,
+    authorizedRoles("admin"),
+    updateLectureResource
 )
 
 

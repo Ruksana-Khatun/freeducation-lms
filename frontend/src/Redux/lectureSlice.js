@@ -80,6 +80,55 @@ export const deleteCourseLecture = createAsyncThunk(
   }
 );
 
+export const updateCourseLectureTitle = createAsyncThunk(
+  "/course/lecture/updateTitle",
+  async ({ courseId, lectureId, title }, { rejectWithValue }) => {
+    try {
+      const request = axiosInstance.patch(`/course/${courseId}/lectures/${lectureId}`, { title });
+      const response = await toast.promise(request, {
+        loading: "Updating lesson title...",
+        success: "Lesson title updated",
+        error: (error) => error?.response?.data?.message || "Could not update lesson title",
+      });
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error?.response?.data?.message || "Could not update lesson title");
+    }
+  }
+);
+
+export const updateCourseLectureResource = createAsyncThunk(
+  "/course/lecture/updateResource",
+  async ({ courseId, lectureId, resourceId, title, url }, { rejectWithValue }) => {
+    try {
+      const getErrorMessage = (error) => {
+        const status = error?.response?.status;
+        if (error?.response?.data?.message) return error.response.data.message;
+        if (status === 404) return "The backend does not have the resource edit route yet. Deploy the latest backend and try again.";
+        if (status === 401) return "Your session expired. Log in again, then retry.";
+        if (status === 403) return "Only an admin can edit lesson resources.";
+        if (!error?.response) return "Could not reach the backend. Check that the backend is running and try again.";
+        return `Could not update resource (HTTP ${status || "error"}).`;
+      };
+      const request = axiosInstance.patch(`/course/${courseId}/lectures/${lectureId}/resources/${resourceId}`, { title, url });
+      const response = await toast.promise(request, {
+        loading: "Updating resource...",
+        success: "Resource updated",
+        error: getErrorMessage,
+      });
+      return response.data;
+    } catch (error) {
+      const status = error?.response?.status;
+      const message = error?.response?.data?.message || (status === 404
+        ? "The backend does not have the resource edit route yet. Deploy the latest backend and try again."
+        : !error?.response
+          ? "Could not reach the backend. Check that the backend is running and try again."
+          : `Could not update resource (HTTP ${status || "error"}).`);
+      return rejectWithValue(message);
+    }
+  }
+);
+
 const lectureSlice = createSlice({
   name: "lecture",
   initialState,
@@ -106,6 +155,16 @@ const lectureSlice = createSlice({
         state.lectures = action?.payload?.course?.lectures;
       })
       .addCase(deleteCourseLecture.fulfilled, (state, action) => {
+        if (action?.payload?.course?.lectures) {
+          state.lectures = action.payload.course.lectures;
+        }
+      })
+      .addCase(updateCourseLectureTitle.fulfilled, (state, action) => {
+        if (action?.payload?.course?.lectures) {
+          state.lectures = action.payload.course.lectures;
+        }
+      })
+      .addCase(updateCourseLectureResource.fulfilled, (state, action) => {
         if (action?.payload?.course?.lectures) {
           state.lectures = action.payload.course.lectures;
         }

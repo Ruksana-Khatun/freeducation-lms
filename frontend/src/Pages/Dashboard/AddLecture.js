@@ -87,8 +87,10 @@ const AddLectures = () => {
         <div className="flex flex-col gap-5 p-4 border border-slate-800 bg-[#0d1119] shadow-xl shadow-black/20 w-full max-w-lg rounded-lg">
           <header className="flex items-center justify-center relative">
             <button
+              type="button"
               onClick={() => navigate(-1)}
-              className="absolute left-2 text-xl text-blue-400"
+              aria-label="Go back"
+              className="absolute left-0 inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-700 bg-slate-900 text-xl text-blue-300 transition hover:border-blue-500 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
             >
               <AiOutlineArrowLeft />
             </button>
@@ -103,17 +105,20 @@ const AddLectures = () => {
               value={userInput.title}
               onChange={handleInputChange}
               placeholder="Enter the title for lecture"
-              className="rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-white outline-none focus:border-blue-500"
+              aria-label="Lecture title"
+              required
+              className="min-h-11 rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-white outline-none transition placeholder:text-slate-500 hover:border-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
             />
 
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 gap-2 rounded-lg border border-slate-800 bg-[#080b12] p-1.5">
               <button
                 type="button"
                 onClick={() => setUserInput({ ...userInput, sourceType: "telegram", lecture: undefined, videoSrc: "" })}
-                className={`flex-1 py-1.5 text-sm font-semibold rounded border ${
+                aria-pressed={userInput.sourceType === "telegram"}
+                className={`min-h-10 rounded-md border px-2 py-2 text-xs font-semibold transition sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
                   userInput.sourceType === "telegram"
-                    ? "bg-blue-600 text-black border-blue-500"
-                    : "bg-transparent text-white border-gray-600"
+                    ? "border-blue-400 bg-blue-600 text-white shadow-sm shadow-blue-950/40"
+                    : "border-transparent bg-slate-900 text-slate-300 hover:border-slate-600 hover:bg-slate-800 hover:text-white"
                 }`}
               >
                 Telegram Stream Link
@@ -121,10 +126,11 @@ const AddLectures = () => {
               <button
                 type="button"
                 onClick={() => setUserInput({ ...userInput, sourceType: "file", telegramLink: "" })}
-                className={`flex-1 py-1.5 text-sm font-semibold rounded border ${
+                aria-pressed={userInput.sourceType === "file"}
+                className={`min-h-10 rounded-md border px-2 py-2 text-xs font-semibold transition sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
                   userInput.sourceType === "file"
-                    ? "bg-blue-600 text-black border-blue-500"
-                    : "bg-transparent text-white border-gray-600"
+                    ? "border-blue-400 bg-blue-600 text-white shadow-sm shadow-blue-950/40"
+                    : "border-transparent bg-slate-900 text-slate-300 hover:border-slate-600 hover:bg-slate-800 hover:text-white"
                 }`}
               >
                 Upload Video / PDF
@@ -138,7 +144,8 @@ const AddLectures = () => {
                 value={userInput.telegramLink}
                 onChange={handleInputChange}
                 placeholder="Paste Telegram link (e.g. https://t.me/c/1234567890/42)"
-                className="bg-transparent px-3 py-2 border text-sm"
+                aria-label="Telegram stream link"
+                className="min-h-10 rounded-md border border-slate-700 bg-[#080b12] px-3 py-2 text-sm text-white outline-none transition placeholder:text-slate-500 hover:border-slate-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
               />
             ) : userInput.videoSrc ? (
               <video
@@ -150,12 +157,14 @@ const AddLectures = () => {
                 className="object-fill rounded-tl-lg rounded-tr-lg w-full"
               ></video>
             ) : (
-              <div className="h-48 border flex items-center justify-center cursor-pointer">
+              <div className="relative flex min-h-40 items-center justify-center rounded-lg border border-dashed border-slate-700 bg-[#080b12] transition hover:border-blue-500 hover:bg-blue-950/10">
                 <label
                   htmlFor="lecture"
-                  className="font-semibold text-xl cursor-pointer"
+                  className="flex min-h-40 w-full cursor-pointer flex-col items-center justify-center gap-2 px-4 text-center font-semibold text-slate-200"
                 >
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-blue-400/30 bg-blue-500/10 text-xl text-blue-300">↑</span>
                   Choose your video or PDF
+                  <span className="text-xs font-normal text-slate-500">Select a file from your device</span>
                 </label>
                 <input
                   type="file"
@@ -188,7 +197,7 @@ const AddLectures = () => {
               />
             </div>
 
-            <button className="btn-primary py-1 font-semibold text-lg">
+            <button type="submit" className="min-h-11 rounded-md border border-blue-400/70 bg-blue-600 px-4 py-2 text-base font-semibold text-white shadow-sm shadow-blue-950/40 transition hover:border-blue-300 hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d1119]">
               Add Lecture
             </button>
           </form>
