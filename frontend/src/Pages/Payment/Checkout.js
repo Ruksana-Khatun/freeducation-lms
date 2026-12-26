@@ -11,6 +11,13 @@ import {
 import { refreshUserData } from "../../Redux/authSlice";
 import { toast } from "react-hot-toast";
 
+const getCheckoutContact = (phone) => {
+  const digits = String(phone || "").replace(/\D/g, "");
+  if (digits.length === 10) return `+91${digits}`;
+  if (digits.length === 12 && digits.startsWith("91")) return `+${digits}`;
+  return "";
+};
+
 const Checkout = ({ selectedCourse, onClose }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -61,14 +68,24 @@ const Checkout = ({ selectedCourse, onClose }) => {
     }
 
     let pollingActive = true;
+    let openingCourse = false;
+    const openPurchasedCourse = () => {
+      if (openingCourse) return;
+      openingCourse = true;
+      pollingActive = false;
+      if (selectedCourse && onClose) onClose();
+      navigate("/course/displaylectures", { state: course, replace: true });
+      // Refresh the account in the background so the player opens immediately.
+      dispatch(refreshUserData());
+    };
     const options = {
       key: razorPayKey,
       order_id: order_id,
-      name: "CourseEnrol",
+      name: "FreeEducation",
       description: course?.title || "Course purchase",
       handler: async function (response) {
         pollingActive = false;
-        toast.success("Payment Successful");
+        if (openingCourse) return;
         const res = await dispatch(
           verifyCoursePayment({
             razorpay_order_id: response.razorpay_order_id,
@@ -78,12 +95,9 @@ const Checkout = ({ selectedCourse, onClose }) => {
           })
         );
         if (res?.payload?.success) {
-          await dispatch(refreshUserData());
-          navigate("/course/displaylectures", {
-            state: course,
-            replace: true,
-          });
-        } else {
+          toast.success("Payment successful");
+          openPurchasedCourse();
+        } else if (!openingCourse) {
           navigate("/checkout/fail");
         }
       },
@@ -97,6 +111,7 @@ const Checkout = ({ selectedCourse, onClose }) => {
       prefill: {
         name: userData?.fullName ?? "",
         email: userData?.email ?? "",
+        contact: getCheckoutContact(userData?.phone),
       },
       theme: { color: "#F37254" },
     };
@@ -111,12 +126,7 @@ const Checkout = ({ selectedCourse, onClose }) => {
           })
         );
         if (result?.payload?.paid) {
-          pollingActive = false;
-          await dispatch(refreshUserData());
-          navigate("/course/displaylectures", {
-            state: course,
-            replace: true,
-          });
+          openPurchasedCourse();
           return;
         }
       } catch {
